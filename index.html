@@ -446,32 +446,24 @@
             </div>
         </section>
 
-        <!-- Carian & Pilihan Pantas Peranti Handheld eZpay (Key: NO. SIRI ASET dari Sheet ASET gid=1766422424) - Disembunyikan semasa cetakan -->
-        <div class="no-print mb-2.5 p-2.5 bg-blue-50/80 border border-blue-200 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs relative" id="devicePickerWrapper">
-            <div class="flex items-center gap-1.5 text-blue-900 font-semibold">
+        <!-- Pilihan Terminal eZpay (Sumber terus dari Sheet ASET gid=1766422424) - Disembunyikan semasa cetakan -->
+        <div class="no-print mb-2.5 p-2.5 bg-blue-50/80 border border-blue-200 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5 text-blue-900 font-semibold shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
-                <span>Cari / Pilih No. Siri Aset (Sheet ASET):</span>
+                <label for="devicePresetSelect">Pilih Terminal eZpay (Sheet ASET):</label>
             </div>
-            <div class="flex-1 min-w-[260px] relative">
-                <div class="flex items-center gap-1">
-                    <div class="relative flex-1">
-                        <input type="text" id="deviceSearchInput" autocomplete="off" onfocus="openDeviceDropdown(true)" oninput="filterDeviceDropdown(this.value)" placeholder="-- KLIK UNTUK PILIH ATAU TAIP NO. SIRI ASET (CTH: PB0B22CU20514) --" class="w-full bg-white border border-blue-300 text-slate-800 rounded-md pl-2.5 pr-8 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-400 uppercase">
-                        <button type="button" onclick="toggleDeviceDropdown()" title="Papar semua pilihan" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-500 hover:text-blue-700 cursor-pointer">
-                            ▼
-                        </button>
-                    </div>
-                    <button type="button" onclick="clearDeviceSearchInput()" title="Kosongkan pilihan" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 border border-blue-300 rounded-md font-semibold cursor-pointer">✕</button>
-                    <button type="button" onclick="syncAllFromSheetNow(true)" title="Muat semula data terkini dari Google Sheet ASET" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-semibold cursor-pointer">🔄</button>
-                </div>
-                <!-- Senarai Dropdown Boleh Tapis (Memaparkan semua 70+ No. Siri Aset dari Sheet ASET) -->
-                <div id="deviceDropdownMenu" class="hidden absolute left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white border border-blue-300 rounded-lg shadow-xl z-40 divide-y divide-slate-100"></div>
+            <div class="flex-1 min-w-[260px] flex items-center gap-1.5">
+                <select id="devicePresetSelect" onchange="applyDevicePreset(this.value, false)" class="w-full bg-white border border-blue-300 text-slate-800 rounded-md px-3 py-1.5 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer uppercase">
+                    <option value="">-- SILA PILIH TERMINAL HANDHELD (P5846 - P5915) --</option>
+                </select>
+                <button type="button" onclick="syncAllFromSheetNow(true)" title="Muat semula data terkini dari Google Sheet ASET" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-semibold cursor-pointer shrink-0">🔄</button>
             </div>
             <div id="deviceAvailabilityHint" class="w-full text-[11px] text-slate-600 hidden"></div>
         </div>
 
-        <!-- 3. Jadual Peranti & Maklumat (Dipadankan terus dengan Master Data PADANAN: Sheet E + Sheet F) -->
+        <!-- 3. Jadual Peranti & Maklumat (Dipadankan terus dengan Sheet ASET) -->
         <section class="mb-4">
             <table class="official-table text-[13.5px]">
                 <thead>
@@ -492,27 +484,27 @@ SUNMI P2</textarea>
                                 <div class="flex flex-wrap items-center">
                                     <span class="w-44 font-medium">NO. TERMINAL</span>
                                     <span class="mr-1.5">:</span>
-                                    <input type="text" id="devTerminal" value="P5846" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                    <input type="text" id="devTerminal" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                                 <div class="flex flex-wrap items-center">
                                     <span class="w-44 font-medium">NO. SIRI PENDAFTARAN</span>
                                     <span class="mr-1.5">:</span>
-                                    <input type="text" id="devNoPendaftaran" value="DBKL/JKEW/01/H/2024/07(S)" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                    <input type="text" id="devNoPendaftaran" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                                 <div class="flex flex-wrap items-center">
                                     <span class="w-44 font-medium">NO. SIRI ASET / S/N</span>
                                     <span class="mr-1.5">:</span>
-                                    <input type="text" id="devSn" value="PB0B22CU20514" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                    <input type="text" id="devSn" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                                 <div class="flex flex-wrap items-center">
                                     <span class="w-44 font-medium">IMEI 1</span>
                                     <span class="mr-1.5">:</span>
-                                    <input type="text" id="devImei" value="862318060158709" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                    <input type="text" id="devImei" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                                 <div class="flex flex-wrap items-center">
                                     <span class="w-44 font-medium">SIM CARD NO</span>
                                     <span class="mr-1.5">:</span>
-                                    <input type="text" id="devSim" value="8944502401191693096" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                    <input type="text" id="devSim" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                             </div>
                         </td>
@@ -881,7 +873,7 @@ SUNMI P2</textarea>
                 <div>
                     <label for="googleSheetWebhookUrl" class="block font-semibold text-slate-800 mb-1">URL Web App Google Apps Script:</label>
                     <input type="url" id="googleSheetWebhookUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 text-xs">
-                    <p class="text-[11px] text-slate-500 mt-1">Setiap kali butang <strong>Simpan Rekod</strong> diklik, rekod akan disimpan ke tab <strong>REKOD_PINJAMAN</strong> dalam Google Sheet <em>Templat_Rekod_eZpay_UMKB_GoogleSheet</em> (atau helaian yang dipilih) serta mengemaskini status Master Data <strong>PADANAN</strong>.</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Setiap kali butang <strong>Simpan Rekod</strong> diklik, rekod akan disimpan ke tab <strong>REKOD_PINJAMAN</strong> dalam Google Sheet <em>Templat_Rekod_eZpay_UMKB_GoogleSheet</em> serta mengemaskini status di tab <strong>ASET</strong>.</p>
                 </div>
 
                 <details class="bg-slate-50 border border-slate-200 rounded-xl p-3">
@@ -1134,14 +1126,9 @@ function doPost(e) {
         let lastSyncTimeStr = '';
 
         // =========================================================================
-        // MASTER DATA PADANAN (70 UNIT PERANTI HANDHELD EZPAY: SHEET E + SHEET F)
+        // MASTER DATA ASET (SUMBER UTAMA DARI GOOGLE SHEET ASET)
         // =========================================================================
-        const MASTER_DEVICES = [{"terminal":"P5846","noPendaftaran":"DBKL/JKEW/01/H/2024/07(S)","sn":"PB0B22CU20514","sim":"8944502401191693096","imei":"862318060158709"},{"terminal":"P5847","noPendaftaran":"DBKL/JKEW/01/H/2024/08(S)","sn":"PB0B22CU20868","sim":"8944502401191693088","imei":"862318060166223"},{"terminal":"P5848","noPendaftaran":"DBKL/JKEW/01/H/2024/09(S)","sn":"PB0B22CU20939","sim":"8944502401191693005","imei":"862318060161927"},{"terminal":"P5849","noPendaftaran":"DBKL/JKEW/01/H/2024/10(S)","sn":"PB0B22CU20988","sim":"8944502401191692890","imei":"862318060168369"},{"terminal":"P5850","noPendaftaran":"DBKL/JKEW/01/H/2024/11(S)","sn":"PB0B22CU20519","sim":"8944502401191692924","imei":"862318060158386"},{"terminal":"P5851","noPendaftaran":"DBKL/JKEW/01/H/2024/12(S)","sn":"PB0B22CT20040","sim":"8944502401191692932","imei":"862318060136887"},{"terminal":"P5852","noPendaftaran":"DBKL/JKEW/01/H/2024/13(S)","sn":"PB0B22CU20177","sim":"8944502401191693070","imei":"862318060147082"},{"terminal":"P5853","noPendaftaran":"DBKL/JKEW/01/H/2024/14(S)","sn":"PB0B22CU20699","sim":"8944502401191693104","imei":"862318060162701"},{"terminal":"P5854","noPendaftaran":"DBKL/JKEW/01/H/2024/15(S)","sn":"PB0B22CU20726","sim":"8944502401191692957","imei":"862318060157040"},{"terminal":"P5855","noPendaftaran":"DBKL/JKEW/01/H/2024/16(S)","sn":"PB0B22CT20077","sim":"8944502401191692940","imei":"862318060137661"},{"terminal":"P5856","noPendaftaran":"DBKL/JKEW/01/H/2024/17(S)","sn":"PB0B22CU21058","sim":"8944502401191693138","imei":"862318060169961"},{"terminal":"P5857","noPendaftaran":"DBKL/JKEW/01/H/2024/18(S)","sn":"PB0B22CU20697","sim":"8944502401191693120","imei":"862318060157289"},{"terminal":"P5858","noPendaftaran":"DBKL/JKEW/01/H/2024/19(S)","sn":"PB0B22CT20263","sim":"8944502401191693112","imei":"862318060141481"},{"terminal":"P5859","noPendaftaran":"DBKL/JKEW/01/H/2024/20(S)","sn":"PB0B22CU20776","sim":"8944502401191693153","imei":"862318060164509"},{"terminal":"P5860","noPendaftaran":"DBKL/JKEW/01/H/2024/21(S)","sn":"PB0B22CU20136","sim":"8944502401191693146","imei":"862318060148882"},{"terminal":"P5861","noPendaftaran":"DBKL/JKEW/01/H/2024/22(S)","sn":"PB0B231320002","sim":"8944502401191693187","imei":"862318060160325"},{"terminal":"P5862","noPendaftaran":"DBKL/JKEW/01/H/2024/23(S)","sn":"PB0B22CT20048","sim":"8944502401191693203","imei":"862318060136788"},{"terminal":"P5863","noPendaftaran":"DBKL/JKEW/01/H/2024/24(S)","sn":"PB0B22CT20001","sim":"8944502401191693195","imei":"862318060136044"},{"terminal":"P5864","noPendaftaran":"DBKL/JKEW/01/H/2024/25(S)","sn":"PB0B22CT20281","sim":"8944502401191693161","imei":"862318060141820"},{"terminal":"P5865","noPendaftaran":"DBKL/JKEW/01/H/2024/26(S)","sn":"PB0B22CU21122","sim":"8944502401191693179","imei":"862318060170183"},{"terminal":"P5866","noPendaftaran":"DBKL/JKEW/01/H/2024/27(S)","sn":"PB0B22CT20068","sim":"8944502401191693377","imei":"862318060137448"},{"terminal":"P5867","noPendaftaran":"DBKL/JKEW/01/H/2024/28(S)","sn":"PB0B22CU20977","sim":"8944502401191694896","imei":"862318060168120"},{"terminal":"P5868","noPendaftaran":"DBKL/JKEW/01/H/2024/29(S)","sn":"PB0B22CU20714","sim":"8944502401191694888","imei":"862318060163204"},{"terminal":"P5869","noPendaftaran":"DBKL/JKEW/01/H/2024/30(S)","sn":"PB0B22CS20045","sim":"8944502401191693393","imei":"862318060135665"},{"terminal":"P5870","noPendaftaran":"DBKL/JKEW/01/H/2024/31(S)","sn":"PB0B22CT20055","sim":"8944502401191693385","imei":"862318060137182"},{"terminal":"P5871","noPendaftaran":"DBKL/JKEW/01/H/2024/32(S)","sn":"PB0B22CT20457","sim":"8944502401191693427","imei":"862318060145029"},{"terminal":"P5872","noPendaftaran":"DBKL/JKEW/01/H/2024/33(S)","sn":"PB0B22CT20418","sim":"8944502401191693419","imei":"862318060144626"},{"terminal":"P5873","noPendaftaran":"DBKL/JKEW/01/H/2024/34(S)","sn":"PB0B22CT20375","sim":"8944502401191693401","imei":"862318060143362"},{"terminal":"P5874","noPendaftaran":"DBKL/JKEW/01/H/2024/35(S)","sn":"PB0B22CU20205","sim":"8944502401191693443","imei":"862318060150201"},{"terminal":"P5875","noPendaftaran":"DBKL/JKEW/01/H/2024/36(S)","sn":"PB0B22CT20236","sim":"8944502401191693435","imei":"862318060140665"},{"terminal":"P5876","noPendaftaran":"DBKL/JKEW/01/H/2024/37(S)","sn":"PB0B22CU20133","sim":"8944502401191693062","imei":"862318060148767"},{"terminal":"P5877","noPendaftaran":"DBKL/JKEW/01/H/2024/38(S)","sn":"PB0B22CU20778","sim":"8944502401191693054","imei":"862318060164681"},{"terminal":"P5878","noPendaftaran":"DBKL/JKEW/01/H/2024/39(S)","sn":"PB0B22CU20077","sim":"8944502401191693047","imei":"862318060145763"},{"terminal":"P5879","noPendaftaran":"DBKL/JKEW/01/H/2024/40(S)","sn":"PPB0B2CT20183","sim":"8944502401191693039","imei":"862318060139725"},{"terminal":"P5880","noPendaftaran":"DBKL/JKEW/01/H/2024/41(S)","sn":"PB0B22CU20080","sim":"8944502401191693021","imei":"862318060145821"},{"terminal":"P5881","noPendaftaran":"DBKL/JKEW/01/H/2024/42(S)","sn":"PB0B22CS20018","sim":"8944502401191693013","imei":"862318060134486"},{"terminal":"P5882","noPendaftaran":"DBKL/JKEW/01/H/2024/43(S)","sn":"PB0B22CS20043","sim":"8944502401191692922","imei":"862318060135707"},{"terminal":"P5883","noPendaftaran":"DBKL/JKEW/01/H/2024/44(S)","sn":"PB0B22CT20344","sim":"8944502401191692981","imei":"862318060142901"},{"terminal":"P5884","noPendaftaran":"DBKL/JKEW/01/H/2024/45(S)","sn":"PB0B22CU20901","sim":"8944502401191692973","imei":"862318060162685"},{"terminal":"P5885","noPendaftaran":"DBKL/JKEW/01/H/2024/46(S)","sn":"PB0B22CS20102","sim":"8944502401191692965","imei":"862318060134288"},{"terminal":"P5886","noPendaftaran":"DBKL/JKEW/01/H/2024/47(S)","sn":"PB0B22CU21296","sim":"8944502401191693328","imei":"862318060171264"},{"terminal":"P5887","noPendaftaran":"DBKL/JKEW/01/H/2024/48(S)","sn":"PB0B22CV20036","sim":"8944502401191693369","imei":"862318060144063"},{"terminal":"P5888","noPendaftaran":"DBKL/JKEW/01/H/2024/49(S)","sn":"PB0B231320009","sim":"8944502401191694995","imei":"862318060172262"},{"terminal":"P5889","noPendaftaran":"DBKL/JKEW/01/H/2024/50(S)","sn":"PB0B22CU20495","sim":"8944502401191693559","imei":"862318060154807"},{"terminal":"P5890","noPendaftaran":"DBKL/JKEW/01/H/2024/51(S)","sn":"PB0B231320033","sim":"8944502401191693484","imei":"862318060172783"},{"terminal":"P5891","noPendaftaran":"DBKL/JKEW/01/H/2024/52(S)","sn":"PB0B22CU21262","sim":"8944502401191693476","imei":"862318060154161"},{"terminal":"P5892","noPendaftaran":"DBKL/JKEW/01/H/2024/53(S)","sn":"PB0B22CV20025","sim":"8944502401191693351","imei":"862318060168823"},{"terminal":"P5893","noPendaftaran":"DBKL/JKEW/01/H/2024/54(S)","sn":"PB0B231420025","sim":"8944502401191693336","imei":"862318060173286"},{"terminal":"P5894","noPendaftaran":"DBKL/JKEW/01/H/2024/55(S)","sn":"PB0B22CU21308","sim":"8944502401191693344","imei":"862318060171488"},{"terminal":"P5895","noPendaftaran":"DBKL/JKEW/01/H/2024/56(S)","sn":"PB0B22CU20314","sim":"8944502401191693310","imei":"862318060152645"},{"terminal":"P5896","noPendaftaran":"DBKL/JKEW/01/H/2024/57(S)","sn":"PB0B22CU21077","sim":"8944502401191693450","imei":"862318060169144"},{"terminal":"P5897","noPendaftaran":"DBKL/JKEW/01/H/2024/58(S)","sn":"PB0B22CU21201","sim":"8944502401191693468","imei":"862318060166124"},{"terminal":"P5898","noPendaftaran":"DBKL/JKEW/01/H/2024/59(S)","sn":"PB0B22CU21225","sim":"8944502401191693567","imei":"862318060166744"},{"terminal":"P5899","noPendaftaran":"DBKL/JKEW/01/H/2024/60(S)","sn":"PB0B22CU21181","sim":"8944502401191693575","imei":"862318060159947"},{"terminal":"P5900","noPendaftaran":"DBKL/JKEW/01/H/2024/61(S)","sn":"PB0B22CU20014","sim":"8944502401191693591","imei":"862318060145664"},{"terminal":"P5901","noPendaftaran":"DBKL/JKEW/01/H/2024/62(S)","sn":"PB0B22CU20426","sim":"8944502401191693609","imei":"862318060155242"},{"terminal":"P5902","noPendaftaran":"DBKL/JKEW/01/H/2024/63(S)","sn":"PB0B22CT20214","sim":"8944502401191693583","imei":"862318060140541"},{"terminal":"P5903","noPendaftaran":"DBKL/JKEW/01/H/2024/64(S)","sn":"PB0B22CT20280","sim":"8944502401191693625","imei":"862318060141804"},{"terminal":"P5904","noPendaftaran":"DBKL/JKEW/01/H/2024/65(S)","sn":"PB0B22CU20070","sim":"8944502401191693617","imei":"862318060145482"},{"terminal":"P5905","noPendaftaran":"DBKL/JKEW/01/H/2024/66(S)","sn":"PB0B22CV20020","sim":"8944502401191693633","imei":"862318060172221"},{"terminal":"P5906","noPendaftaran":"DBKL/JKEW/01/H/2024/67(S)","sn":"PB0B22CT20071","sim":"8944502401191693286","imei":"862318060137562"},{"terminal":"P5907","noPendaftaran":"DBKL/JKEW/01/H/2024/68(S)","sn":"PB0B22CT20292","sim":"8944502401191693294","imei":"862318060142042"},{"terminal":"P5908","noPendaftaran":"DBKL/JKEW/01/H/2024/69(S)","sn":"PB0B22CU21135","sim":"8944502401191693245","imei":"862318060170126"},{"terminal":"P5909","noPendaftaran":"DBKL/JKEW/01/H/2024/70(S)","sn":"PB0B22CU20477","sim":"8944502401191693237","imei":"862318060152967"},{"terminal":"P5910","noPendaftaran":"DBKL/JKEW/01/H/2024/71(S)","sn":"PB0B22CU21156","sim":"8944502401191693211","imei":"862318060170902"},{"terminal":"P5911","noPendaftaran":"DBKL/JKEW/01/H/2024/72(S)","sn":"PB0B22CU21197","sim":"8944502401191693229","imei":"862318060166264"},{"terminal":"P5912","noPendaftaran":"DBKL/JKEW/01/H/2024/73(S)","sn":"PB0B22CU21126","sim":"8944502401191692379","imei":"862318060170324"},{"terminal":"P5913","noPendaftaran":"DBKL/JKEW/01/H/2024/74(S)","sn":"PB0B22CS20070","sim":"8944502401191693278","imei":"862318060135269"},{"terminal":"P5914","noPendaftaran":"DBKL/JKEW/01/H/2024/75(S)","sn":"PB0B22CU20042","sim":"8944502401191693260","imei":"862318060146647"},{"terminal":"P5915","noPendaftaran":"DBKL/JKEW/01/H/2024/76(S)","sn":"PB0B22CU20947","sim":"8944502401191693252","imei":"862318060164723"},{"terminal":"DEVPOS","noPendaftaran":"-","sn":"-","sim":"-","imei":"-"},{"terminal":"S001","noPendaftaran":"-","sn":"-","sim":"-","imei":"-"},{"terminal":"P5596(S002)","noPendaftaran":"-","sn":"-","sim":"-","imei":"-"},{"terminal":"DEVMPOS","noPendaftaran":"-","sn":"-","sim":"-","imei":"-"},{"terminal":"S005","noPendaftaran":"-","sn":"-","sim":"-","imei":"-"}];
-
-        // =========================================================================
-        // DIREKTORI PENGGUNA EZPAY (SHEET D) UNTUK ISI PANTAS PEMOHON
-        // =========================================================================
-        const MASTER_STAFF = [{"nama":"ABDUL RAHMAN BIN JEBAH","idPengguna":"323","idEzpay":"89090614@5693","tel":"01164909004","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ADAM BIN ABDUL RAHIM","idPengguna":"289","idEzpay":"84092814@6157","tel":"0176989591","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"ADIB ARIFAH BINTI MANSUR","idPengguna":"404","idEzpay":"91091110@5608","tel":"0134150988","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"AHMAD ASYRAF BIN MOHAMED","idPengguna":"327","idEzpay":"87081905@5747","tel":"","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"AHMAD IZZUDDIN BIN ZULKANAIN","idPengguna":"185","idEzpay":"94101514@6235","tel":"0136969007","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"AHMAD TAUFIQ BIN SAFIAN","idPengguna":"392","idEzpay":"87063056@5807","tel":"0176136761","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"AIMAN ADHWA BIN FAZLI","idPengguna":"224","idEzpay":"00012114@0449","tel":"0134080295","jabatan":"JABATAN PENILAIAN DAN PENGURUSAN HARTA","peranan":"PEGAWAI KUTIPAN"},{"nama":"AINOL RAFIQY BIN RUSNI","idPengguna":"376","idEzpay":"95051501@6511","tel":"0173617684","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"AKMALAILA BINTI YAHYA","idPengguna":"179","idEzpay":"69060308@5826","tel":"0176861424","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI PENYELIA"},{"nama":"ALIAH BINTI ABDUL KARIM","idPengguna":"117","idEzpay":"aliah","tel":"0124869443","jabatan":"JABATAN KEWANGAN","peranan":"SUPERADMIN"},{"nama":"AMIRUL AQIEL BIN MOHD RAMLI","idPengguna":"379","idEzpay":"97051414@5993","tel":"0182662435","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ASMARANI BINTI KOSHAERI @ ABDULLAH","idPengguna":"290","idEzpay":"86052738@6078","tel":"0183722334","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"ASWAN HALIL BIN MOHD WAZIB","idPengguna":"119","idEzpay":"79112014@5647","tel":"0163465305","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI PENYELIA"},{"nama":"AZRUL BIN ABDUL WAHAB","idPengguna":"118","idEzpay":"78110814@5805","tel":"0175538779","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"BADRUL BIN AHMAD","idPengguna":"403","idEzpay":"80032514@5159","tel":"0183782527","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"BADRUL ZAMAN BIN MUSA","idPengguna":"107","idEzpay":"85033114@5417","tel":"0172065379","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"DEWI FAIRUZ RUHAIZA BINTI KAMARUDIN","idPengguna":"144","idEzpay":"88060656@5224","tel":"0123211366","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"EFTRAH BINTI NORDIN","idPengguna":"306","idEzpay":"95031908@5966","tel":"01116657236","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ERMA SURIYA BINTI BAHARIN","idPengguna":"348","idEzpay":"80092010@5370","tel":"0176172109","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"EZATUL AISHAH BINTI SUFFIAN","idPengguna":"245","idEzpay":"99102401@5152","tel":"0103364061","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"FAIZUL BIN WAHAP","idPengguna":"393","idEzpay":"92021013@6275","tel":"0111013077","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"FARAH BTE KALDIN","idPengguna":"338","idEzpay":"89081923@5228","tel":"0126215484","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"FARRUL AZZLAN BIN MAHADI","idPengguna":"314","idEzpay":"89030708@5887","tel":"0175632344","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"FAUZIAH BINTI JAMIL@ABDULLAH","idPengguna":"399","idEzpay":"75091011@5070","tel":"0182228087","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"HANI NAJWA BINTI HANIP","idPengguna":"275","idEzpay":"99071514@5728","tel":"0172901205","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"HAYATI BINTI AB LLAH","idPengguna":"322","idEzpay":"80083103@5470","tel":"0109315297","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"HOSNOL HOTIMAH BINTI MUHAMAD SAINI","idPengguna":"296","idEzpay":"85032114@5114","tel":"0173803652","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"INTAN NORAIN BINTI UZIR","idPengguna":"319","idEzpay":"83111608@6422","tel":"0123580073","jabatan":"JABATAN PERANCANGAN BANDARAYA","peranan":"PEGAWAI KUTIPAN"},{"nama":"IZWAL BIN MUHAMMAD ZUHAIDI","idPengguna":"409","idEzpay":"92072608@5827","tel":"0195022373","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"JANARTHANAN A/L KALIRASS","idPengguna":"351","idEzpay":"89122906@5569","tel":"0192353801","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"JUNAIDAH BINTI ABD AZIZ","idPengguna":"401","idEzpay":"78072110@5372","tel":"0189741654","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"KAMAL FIKRI BIN KAMAL SUHAIMI","idPengguna":"135","idEzpay":"kamal@laureate.com.my","tel":"0172741017","jabatan":"JABATAN KEWANGAN","peranan":"SUPERADMIN"},{"nama":"KAVINTHIRANRAJ A/L KUMARASAMY","idPengguna":"329","idEzpay":"92092014@5993","tel":"0136458205","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"KHAIRUDIN BIN RAMLI","idPengguna":"171","idEzpay":"84081905@5037","tel":"01137388488","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI PENYELIA"},{"nama":"KHAIRUL HAFIZ BIN AHMAD PAYUMI","idPengguna":"139","idEzpay":"82071912@5001","tel":"0173802275","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"LAILI NOOR HILA BINTI TALIB","idPengguna":"308","idEzpay":"85122314@5000","tel":"0193745582","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"LIDIAWATI BINTI MUSALI","idPengguna":"331","idEzpay":"83020914@5044","tel":"0123774555","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MAT ROZI BIN HAMAT","idPengguna":"345","idEzpay":"76013003@5407","tel":"0122352598","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MATHAVAN KUTTY A/L PARAMES KUMAR","idPengguna":"352","idEzpay":"85081714@6145","tel":"0175330366","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHAMAD FIRDAUS BIN OMAR","idPengguna":"121","idEzpay":"92073002@5915","tel":"01128665330","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHAMAD HAKIM BIN AHMAD","idPengguna":"232","idEzpay":"95082514@6901","tel":"01123061233","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHAMAD HASIFFUDIN BIN ABDULLAH","idPengguna":"395","idEzpay":"94082106@5021","tel":"01125404594","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"MOHAMAD RIZUAN BIN ZOLRAHIM","idPengguna":"153","idEzpay":"90072710@6193","tel":"0163034690","jabatan":"JABATAN PERANCANGAN BANDARAYA","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHAMAD ZAMRI BIN MAT BASIR","idPengguna":"394","idEzpay":"85110506@5579","tel":"0193223214","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"MOHAMMAD ADLI BIN JAMAL","idPengguna":"134","idEzpay":"97040802@5955","tel":"0197627937","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHAMMAD AMIN BIN IBRAHIM","idPengguna":"334","idEzpay":"82081614@6285","tel":"0123801082","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHAMMAD FITRI SYAZWI BIN NAZRI","idPengguna":"408","idEzpay":"99071110@5649","tel":"0132187356","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD AMIRUL ILHAM BIN MOHAMED","idPengguna":"32","idEzpay":"92013006@5403","tel":"0129466976","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD ASHAARI BIN ABD RAZAK","idPengguna":"235","idEzpay":"79111914@6095","tel":"01170727966","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI PRINT RESIT"},{"nama":"MOHD AZRI BIN RAMLY","idPengguna":"349","idEzpay":"89112214@6799","tel":"0173909060","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD FAIZAL BIN ABDUL RAHMAN","idPengguna":"219","idEzpay":"76050705@5011","tel":"0162804754","jabatan":"JABATAN PENGURUSAN SUMBER MANUSIA","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD FIRDAUS BIN ABU SAMAH","idPengguna":"362","idEzpay":"82011704@5223","tel":"01121008868","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD KHAIRIL BIN AWANG","idPengguna":"397","idEzpay":"87110103@5653","tel":"0193223214","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"MOHD NAZRI BIN HASHIM","idPengguna":"190","idEzpay":"74011714@6171","tel":"0162811298","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD NOORHAFIZ BIN MASWAN","idPengguna":"180","idEzpay":"80061914@5007","tel":"0126258520","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD RAZES BIN TARIMIN","idPengguna":"336","idEzpay":"razes","tel":"0194441170","jabatan":"JABATAN KEWANGAN","peranan":"SUB-ADMIN"},{"nama":"MOHD SHAFFIK BIN ABDULLAH","idPengguna":"192","idEzpay":"89072856@5029","tel":"0103911209","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD SUPIAN BIN HASHIM","idPengguna":"346","idEzpay":"79010108@7061","tel":"0166957956","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD YASIR BIN ABD LATIFF","idPengguna":"330","idEzpay":"82081208@5219","tel":"0103632794","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD ZIAHAFIDZ BIN MOHD ZAMANI","idPengguna":"287","idEzpay":"81101714@5249","tel":"0133616212","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI PENYELIA"},{"nama":"MOHD ZULHAFISZAN BIN ZULKIFLI","idPengguna":"194","idEzpay":"82120604@5035","tel":"0193304765","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMAD BIN HAMDAN","idPengguna":"189","idEzpay":"85031101@5885","tel":"0122346428","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMAD FARID BIN SINWANI","idPengguna":"293","idEzpay":"93112010@6041","tel":"0172355015","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMAD SAIFUL AZHAR BIN ZAINUDIN","idPengguna":"255","idEzpay":"86032733@5575","tel":"0173163428","jabatan":"JABATAN PENILAIAN DAN PENGURUSAN HARTA","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMAD SHAH REZZA BIN MOHAMAD AINI","idPengguna":"251","idEzpay":"92111714@6641","tel":"0173077425","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMAD SHARIE BIN HARIP","idPengguna":"288","idEzpay":"87090814@6341","tel":"0136037678","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD ADIB BIN PASIHUDDIN","idPengguna":"411","idEzpay":"96030710@6319","tel":"01129358954","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD AFIQ BIN ZULFAHMI","idPengguna":"328","idEzpay":"89102114@6669","tel":"","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD ARIF BIN DASRIZAL","idPengguna":"122","idEzpay":"93082014@6437","tel":"0182109803","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD ASYRAF BIN NAZAR","idPengguna":"324","idEzpay":"89030214@6599","tel":"01121067501","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD AZFAR BIN WAZIR","idPengguna":"265","idEzpay":"88113056@5329","tel":"0187787987","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD AZWAN BIN AHMAD JOHAIRI","idPengguna":"398","idEzpay":"95021414@6283","tel":"0193223214","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"MUHAMMAD FADZRUL AKMAL BIN BISMI","idPengguna":"294","idEzpay":"93083102@5227","tel":"0173709967","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD FAIZUL BIN SEDEK","idPengguna":"236","idEzpay":"94062714@6653","tel":"0129274621","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD FIKRY AZRAI BIN AHMAD AHZREEN","idPengguna":"184","idEzpay":"95021110@6091","tel":"0193861290","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD IKMAL HARITH BIN BADRUL HISHAM","idPengguna":"182","idEzpay":"92070310@5629","tel":"0194811967","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD NAZIH BIN ZAINAL","idPengguna":"297","idEzpay":"93092314@7045","tel":"0182480993","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD SHAFIQ BIN MOHD TAHIR","idPengguna":"350","idEzpay":"96011614@6131","tel":"0135265976","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHD DANIAL IKHWAN BIN BAHARIN","idPengguna":"410","idEzpay":"96081402@5935","tel":"0147591472","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NASHRUL HELMI BIN KAMARUDZAMAN","idPengguna":"325","idEzpay":"99100514@5031","tel":"01160683039","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NASRUDDIN BIN NORDIN","idPengguna":"249","idEzpay":"88120656@5641","tel":"0134150988","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI PENYELIA"},{"nama":"NOOR ADILAH BINTI ANIOL JAMAL","idPengguna":"246","idEzpay":"00061514@0086","tel":"0182174712","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOOR AZRINA BINTI AZIZ","idPengguna":"347","idEzpay":"83030502@5050","tel":"0172722984","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOOR AZWALINA BINTI AHMAD SUNGIP","idPengguna":"337","idEzpay":"81110110@6058","tel":"0166828565","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOORIANA BINTI JAMAL","idPengguna":"247","idEzpay":"81061214@5038","tel":"0135005081","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOR AIDA BINTI AZMAN","idPengguna":"277","idEzpay":"97120114@5356","tel":"01159530979","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOR AMALINA BINTI ARBAIN","idPengguna":"407","idEzpay":"86121456@6478","tel":"0123241412","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOR DIANA BINTI MAZLI","idPengguna":"405","idEzpay":"93062814@6808","tel":"0174810097","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOR HAFIZAH BINTI MOHD GHAZALI","idPengguna":"339","idEzpay":"norhafizah@ezpay.dbkl.gov.my","tel":"","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI PENYELIA"},{"nama":"NORAZIRA BINTI MOHD ARSAD","idPengguna":"225","idEzpay":"94030714@5686","tel":"0197007498","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NORDIANA BINTI HASSAN","idPengguna":"315","idEzpay":"84060914@5704","tel":"01160514227","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NORHASLINDA HAMIDUN","idPengguna":"368","idEzpay":"86100743@6208","tel":"0103653364","jabatan":"JABATAN KEWANGAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NORLIZAH BINTI AB ESAM","idPengguna":"310","idEzpay":"87092730@5272","tel":"0122829725","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NORNAJWA AMANI BINTI IBRAHIM","idPengguna":"222","idEzpay":"99061914@5832","tel":"0183505316","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NORSHAZA SHAHIRA BINTI SUKOR","idPengguna":"371","idEzpay":"87050305@5302","tel":"0164141641","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NORZENITH DIABU BINTI SHAHBUDIN","idPengguna":"116","idEzpay":"norzenith@dbkl.gov.my","tel":"0182214980","jabatan":"JABATAN KEWANGAN","peranan":"SUPERADMIN"},{"nama":"NUR AMIRAH BINTI MOKHTAR","idPengguna":"143","idEzpay":"88012714@5310","tel":"0176887576","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR ATIQAH BINTI ZAKARIA","idPengguna":"159","idEzpay":"nuratiqah","tel":"0176278528","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"NUR DANIA BATRISYA BINTI WAN RAZLI","idPengguna":"406","idEzpay":"04092714@1068","tel":"0173504877","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR FADILA BINTI DOLLAH","idPengguna":"299","idEzpay":"96082814@5102","tel":"0147197620","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR HAZIQAH BINTI MANSOR","idPengguna":"386","idEzpay":"94011114@6214","tel":"0133284845","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR MUHAMMAD FAHIM BIN AZMI","idPengguna":"344","idEzpay":"90092203@5319","tel":"0136244686","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR NASRIN BINTI ABDUL AZIZ","idPengguna":"367","idEzpay":"99071911@5462","tel":"0109017926","jabatan":"JABATAN PENILAIAN DAN PENGURUSAN HARTA","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR SYAMIMI BINTI MOHD HANIPAH","idPengguna":"238","idEzpay":"95073014@5586","tel":"0182894558","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR SYAZWANI BINTI NASIR","idPengguna":"313","idEzpay":"93110214@5848","tel":"0173064705","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURAMALINA FARHAH BINTI MOHD JEFRI","idPengguna":"298","idEzpay":"93082201@5596","tel":"0189220742","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURLIYANA BINTI KAMARUDDIN","idPengguna":"295","idEzpay":"96050208@6552","tel":"0174402114","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURUL AMIRA BINTI AYUB","idPengguna":"378","idEzpay":"amira8556@gmail.com","tel":"0169307261","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI PENYELIA"},{"nama":"NURUL ASMAHANI BINTI GHAZALI","idPengguna":"300","idEzpay":"99092708@5958","tel":"0194634036","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURUL HAZWANI BINTI KHAIRUL ANUR@ANUAR","idPengguna":"301","idEzpay":"98101004@5052","tel":"0126522665","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURUL HUSNA BINTI YUSOF","idPengguna":"292","idEzpay":"90010208@5230","tel":"0133149372","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURUL IZZATI BINTI AHMAD DAUD","idPengguna":"412","idEzpay":"99080509@5058","tel":"0169811402","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURUL NASUHA BINTI MUHAMAD NAIM","idPengguna":"335","idEzpay":"92010709@5006","tel":"0134094752","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURUL SALWA BINTI BERHANUDDIN","idPengguna":"312","idEzpay":"99120214@5970","tel":"01127028868","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURULJANNAH BINTI MD NASIR","idPengguna":"321","idEzpay":"91090714@6896","tel":"0172055207","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ROSMAINE BIN GHAZALI","idPengguna":"228","idEzpay":"76122802@5607","tel":"01126235176","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"ROSMAN BIN ROSLI","idPengguna":"115","idEzpay":"rosman","tel":"0175690640","jabatan":"JABATAN KEWANGAN","peranan":"SUPERADMIN"},{"nama":"ROSNANI BINTI MAMAT","idPengguna":"257","idEzpay":"77051003@5184","tel":"0107776281","jabatan":"JABATAN PENILAIAN DAN PENGURUSAN HARTA","peranan":"PEGAWAI KUTIPAN"},{"nama":"RUSMIDAH BINTI ISMAIL","idPengguna":"354","idEzpay":"81071303@5540","tel":"0199000585","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"SAKINAH BINTI MANSOR","idPengguna":"220","idEzpay":"90082414@5856","tel":"0129803427","jabatan":"JABATAN PENGURUSAN SUMBER MANUSIA","peranan":"PEGAWAI KUTIPAN"},{"nama":"SHAREEN BINTI OMAR","idPengguna":"132","idEzpay":"shareen@ezpay.dbkl.gov.my","tel":"0196061870","jabatan":"JABATAN KEWANGAN","peranan":"PEGAWAI PENYELIA"},{"nama":"SHARIN AZNAM BIN MD KHALID","idPengguna":"152","idEzpay":"66051108@5733","tel":"0192359854","jabatan":"JABATAN PERANCANGAN BANDARAYA","peranan":"PEGAWAI KUTIPAN"},{"nama":"SHUMIHAH BINTI CHE MOHAMED","idPengguna":"187","idEzpay":"82070103@5788","tel":"0173330895","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"SITI HAIDA BINTI YUSOF","idPengguna":"333","idEzpay":"siti@ezpay.dbkl.gov.my","tel":"0122976546","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI PENYELIA"},{"nama":"SITI NAIMAH BINTI NIK YAHYA","idPengguna":"355","idEzpay":"89012914@6324","tel":"0182238584","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"SITI NURZULAIKA BINTI MOHD ZURIDAN","idPengguna":"372","idEzpay":"99101214@5638","tel":"0182110482","jabatan":"JABATAN PERANCANGAN BANDARAYA","peranan":"PEGAWAI KUTIPAN"},{"nama":"SITI SALWA BINTI AB RAHMAN","idPengguna":"86","idEzpay":"92100814@5412","tel":"0128600921","jabatan":"JABATAN PENILAIAN DAN PENGURUSAN HARTA","peranan":"PEGAWAI KUTIPAN"},{"nama":"SRI AYUNI BINTI MOHD ZAINI","idPengguna":"375","idEzpay":"84090102@5144","tel":"0177337687","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI PENYELIA"},{"nama":"SURESH KUMAR A/L SELVANATHAN","idPengguna":"332","idEzpay":"82010910@5417","tel":"0146663759","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"SYTI NUR KAMELA BINTI KAMARUDIN","idPengguna":"291","idEzpay":"88062956@5198","tel":"0172483031","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"THENESKUMAR A/L MURTY","idPengguna":"396","idEzpay":"96072505@5227","tel":"0193223214","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"WAN AHMADEE BIN WAN BAKAR","idPengguna":"373","idEzpay":"69031602@5679","tel":"0133879113","jabatan":"JABATAN PERANCANGAN BANDARAYA","peranan":"PEGAWAI KUTIPAN"},{"nama":"WAN MOHD ASYRAF BIN WAN ARIF","idPengguna":"370","idEzpay":"82062114@5231","tel":"0126614817","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"WAN NOOR AFIZA BINTI WAN ABDUL MUBIN","idPengguna":"110","idEzpay":"afiza","tel":"0129711406","jabatan":"JABATAN KEWANGAN","peranan":"SUPERADMIN"},{"nama":"YUSLAN BIN YUSOF","idPengguna":"125","idEzpay":"92021803@5161","tel":"0173542632","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"YUSNEEDA BINTI YACOB","idPengguna":"311","idEzpay":"80111414@5698","tel":"0109646243","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ZAINAL BIN AHMAD","idPengguna":"320","idEzpay":"71062901@5645","tel":"0132238882","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ZAINOL RASHID RAZALI","idPengguna":"113","idEzpay":"zainol","tel":"0182220822","jabatan":"JABATAN KEWANGAN","peranan":"SUPERADMIN"},{"nama":"ZAKIYAH BINTI YAHYA","idPengguna":"369","idEzpay":"95032214@5376","tel":"0143687106","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ZALIMAN BIN OMAR","idPengguna":"387","idEzpay":"zaliman","tel":"01111850051","jabatan":"JABATAN KEWANGAN","peranan":"SUB-ADMIN"},{"nama":"ZUBIR BIN MAHADIRASAT","idPengguna":"353","idEzpay":"86072456@5665","tel":"0183676151","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"ZUBLI QUZAIROV BIN OSMAN","idPengguna":"254","idEzpay":"96102414@6323","tel":"01129076503","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"ZUL HAZIQ BIN ROSLAN","idPengguna":"250","idEzpay":"91051910@5443","tel":"0122404596","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"}];
+        const MASTER_DEVICES = [{"terminal":"P5846","noPendaftaran":"DBKL/JKEW/01/H/2024/07(S)","sn":"PB0B22CU20514","sim":"8944502401191693096","imei":"862318060158709"},{"terminal":"P5847","noPendaftaran":"DBKL/JKEW/01/H/2024/08(S)","sn":"PB0B22CU20868","sim":"8944502401191693088","imei":"862318060166223"},{"terminal":"P5848","noPendaftaran":"DBKL/JKEW/01/H/2024/09(S)","sn":"PB0B22CU20939","sim":"8944502401191693005","imei":"862318060161927"},{"terminal":"P5849","noPendaftaran":"DBKL/JKEW/01/H/2024/10(S)","sn":"PB0B22CU20988","sim":"8944502401191692890","imei":"862318060168369"},{"terminal":"P5850","noPendaftaran":"DBKL/JKEW/01/H/2024/11(S)","sn":"PB0B22CU20519","sim":"8944502401191692924","imei":"862318060158386"},{"terminal":"P5851","noPendaftaran":"DBKL/JKEW/01/H/2024/12(S)","sn":"PB0B22CT20040","sim":"8944502401191692932","imei":"862318060136887"},{"terminal":"P5852","noPendaftaran":"DBKL/JKEW/01/H/2024/13(S)","sn":"PB0B22CU20177","sim":"8944502401191693070","imei":"862318060147082"},{"terminal":"P5853","noPendaftaran":"DBKL/JKEW/01/H/2024/14(S)","sn":"PB0B22CU20699","sim":"8944502401191693104","imei":"862318060162701"},{"terminal":"P5854","noPendaftaran":"DBKL/JKEW/01/H/2024/15(S)","sn":"PB0B22CU20726","sim":"8944502401191692957","imei":"862318060157040"},{"terminal":"P5855","noPendaftaran":"DBKL/JKEW/01/H/2024/16(S)","sn":"PB0B22CT20077","sim":"8944502401191692940","imei":"862318060137661"},{"terminal":"P5856","noPendaftaran":"DBKL/JKEW/01/H/2024/17(S)","sn":"PB0B22CU21058","sim":"8944502401191693138","imei":"862318060169961"},{"terminal":"P5857","noPendaftaran":"DBKL/JKEW/01/H/2024/18(S)","sn":"PB0B22CU20697","sim":"8944502401191693120","imei":"862318060157289"},{"terminal":"P5858","noPendaftaran":"DBKL/JKEW/01/H/2024/19(S)","sn":"PB0B22CT20263","sim":"8944502401191693112","imei":"862318060141481"},{"terminal":"P5859","noPendaftaran":"DBKL/JKEW/01/H/2024/20(S)","sn":"PB0B22CU20776","sim":"8944502401191693153","imei":"862318060164509"},{"terminal":"P5860","noPendaftaran":"DBKL/JKEW/01/H/2024/21(S)","sn":"PB0B22CU20136","sim":"8944502401191693146","imei":"862318060148882"},{"terminal":"P5861","noPendaftaran":"DBKL/JKEW/01/H/2024/22(S)","sn":"PB0B231320002","sim":"8944502401191693187","imei":"862318060160325"},{"terminal":"P5862","noPendaftaran":"DBKL/JKEW/01/H/2024/23(S)","sn":"PB0B22CT20048","sim":"8944502401191693203","imei":"862318060136788"},{"terminal":"P5863","noPendaftaran":"DBKL/JKEW/01/H/2024/24(S)","sn":"PB0B22CT20001","sim":"8944502401191693195","imei":"862318060136044"},{"terminal":"P5864","noPendaftaran":"DBKL/JKEW/01/H/2024/25(S)","sn":"PB0B22CT20281","sim":"8944502401191693161","imei":"862318060141820"},{"terminal":"P5865","noPendaftaran":"DBKL/JKEW/01/H/2024/26(S)","sn":"PB0B22CU21122","sim":"8944502401191693179","imei":"862318060170183"},{"terminal":"P5866","noPendaftaran":"DBKL/JKEW/01/H/2024/27(S)","sn":"PB0B22CT20068","sim":"8944502401191693377","imei":"862318060137448"},{"terminal":"P5867","noPendaftaran":"DBKL/JKEW/01/H/2024/28(S)","sn":"PB0B22CU20977","sim":"8944502401191694896","imei":"862318060168120"},{"terminal":"P5868","noPendaftaran":"DBKL/JKEW/01/H/2024/29(S)","sn":"PB0B22CU20714","sim":"8944502401191694888","imei":"862318060163204"},{"terminal":"P5869","noPendaftaran":"DBKL/JKEW/01/H/2024/30(S)","sn":"PB0B22CS20045","sim":"8944502401191693393","imei":"862318060135665"},{"terminal":"P5870","noPendaftaran":"DBKL/JKEW/01/H/2024/31(S)","sn":"PB0B22CT20055","sim":"8944502401191693385","imei":"862318060137182"},{"terminal":"P5871","noPendaftaran":"DBKL/JKEW/01/H/2024/32(S)","sn":"PB0B22CT20457","sim":"8944502401191693427","imei":"862318060145029"},{"terminal":"P5872","noPendaftaran":"DBKL/JKEW/01/H/2024/33(S)","sn":"PB0B22CT20418","sim":"8944502401191693419","imei":"862318060144626"},{"terminal":"P5873","noPendaftaran":"DBKL/JKEW/01/H/2024/34(S)","sn":"PB0B22CT20375","sim":"8944502401191693401","imei":"862318060143362"},{"terminal":"P5874","noPendaftaran":"DBKL/JKEW/01/H/2024/35(S)","sn":"PB0B22CU20205","sim":"8944502401191693443","imei":"862318060150201"},{"terminal":"P5875","noPendaftaran":"DBKL/JKEW/01/H/2024/36(S)","sn":"PB0B22CT20236","sim":"8944502401191693435","imei":"862318060140665"},{"terminal":"P5876","noPendaftaran":"DBKL/JKEW/01/H/2024/37(S)","sn":"PB0B22CU20133","sim":"8944502401191693062","imei":"862318060148767"},{"terminal":"P5877","noPendaftaran":"DBKL/JKEW/01/H/2024/38(S)","sn":"PB0B22CU20778","sim":"8944502401191693054","imei":"862318060164681"},{"terminal":"P5878","noPendaftaran":"DBKL/JKEW/01/H/2024/39(S)","sn":"PB0B22CU20077","sim":"8944502401191693047","imei":"862318060145763"},{"terminal":"P5879","noPendaftaran":"DBKL/JKEW/01/H/2024/40(S)","sn":"PPB0B2CT20183","sim":"8944502401191693039","imei":"862318060139725"},{"terminal":"P5880","noPendaftaran":"DBKL/JKEW/01/H/2024/41(S)","sn":"PB0B22CU20080","sim":"8944502401191693021","imei":"862318060145821"},{"terminal":"P5881","noPendaftaran":"DBKL/JKEW/01/H/2024/42(S)","sn":"PB0B22CS20018","sim":"8944502401191693013","imei":"862318060134486"},{"terminal":"P5882","noPendaftaran":"DBKL/JKEW/01/H/2024/43(S)","sn":"PB0B22CS20043","sim":"8944502401191692922","imei":"862318060135707"},{"terminal":"P5883","noPendaftaran":"DBKL/JKEW/01/H/2024/44(S)","sn":"PB0B22CT20344","sim":"8944502401191692981","imei":"862318060142901"},{"terminal":"P5884","noPendaftaran":"DBKL/JKEW/01/H/2024/45(S)","sn":"PB0B22CU20901","sim":"8944502401191692973","imei":"862318060162685"},{"terminal":"P5885","noPendaftaran":"DBKL/JKEW/01/H/2024/46(S)","sn":"PB0B22CS20102","sim":"8944502401191692965","imei":"862318060134288"},{"terminal":"P5886","noPendaftaran":"DBKL/JKEW/01/H/2024/47(S)","sn":"PB0B22CU21296","sim":"8944502401191693328","imei":"862318060171264"},{"terminal":"P5887","noPendaftaran":"DBKL/JKEW/01/H/2024/48(S)","sn":"PB0B22CV20036","sim":"8944502401191693369","imei":"862318060144063"},{"terminal":"P5888","noPendaftaran":"DBKL/JKEW/01/H/2024/49(S)","sn":"PB0B231320009","sim":"8944502401191694995","imei":"862318060172262"},{"terminal":"P5889","noPendaftaran":"DBKL/JKEW/01/H/2024/50(S)","sn":"PB0B22CU20495","sim":"8944502401191693559","imei":"862318060154807"},{"terminal":"P5890","noPendaftaran":"DBKL/JKEW/01/H/2024/51(S)","sn":"PB0B231320033","sim":"8944502401191693484","imei":"862318060172783"},{"terminal":"P5891","noPendaftaran":"DBKL/JKEW/01/H/2024/52(S)","sn":"PB0B22CU21262","sim":"8944502401191693476","imei":"862318060154161"},{"terminal":"P5892","noPendaftaran":"DBKL/JKEW/01/H/2024/53(S)","sn":"PB0B22CV20025","sim":"8944502401191693351","imei":"862318060168823"},{"terminal":"P5893","noPendaftaran":"DBKL/JKEW/01/H/2024/54(S)","sn":"PB0B231420025","sim":"8944502401191693336","imei":"862318060173286"},{"terminal":"P5894","noPendaftaran":"DBKL/JKEW/01/H/2024/55(S)","sn":"PB0B22CU21308","sim":"8944502401191693344","imei":"862318060171488"},{"terminal":"P5895","noPendaftaran":"DBKL/JKEW/01/H/2024/56(S)","sn":"PB0B22CU20314","sim":"8944502401191693310","imei":"862318060152645"},{"terminal":"P5896","noPendaftaran":"DBKL/JKEW/01/H/2024/57(S)","sn":"PB0B22CU21077","sim":"8944502401191693450","imei":"862318060169144"},{"terminal":"P5897","noPendaftaran":"DBKL/JKEW/01/H/2024/58(S)","sn":"PB0B22CU21201","sim":"8944502401191693468","imei":"862318060166124"},{"terminal":"P5898","noPendaftaran":"DBKL/JKEW/01/H/2024/59(S)","sn":"PB0B22CU21225","sim":"8944502401191693567","imei":"862318060166744"},{"terminal":"P5899","noPendaftaran":"DBKL/JKEW/01/H/2024/60(S)","sn":"PB0B22CU21181","sim":"8944502401191693575","imei":"862318060159947"},{"terminal":"P5900","noPendaftaran":"DBKL/JKEW/01/H/2024/61(S)","sn":"PB0B22CU20014","sim":"8944502401191693591","imei":"862318060145664"},{"terminal":"P5901","noPendaftaran":"DBKL/JKEW/01/H/2024/62(S)","sn":"PB0B22CU20426","sim":"8944502401191693609","imei":"862318060155242"},{"terminal":"P5902","noPendaftaran":"DBKL/JKEW/01/H/2024/63(S)","sn":"PB0B22CT20214","sim":"8944502401191693583","imei":"862318060140541"},{"terminal":"P5903","noPendaftaran":"DBKL/JKEW/01/H/2024/64(S)","sn":"PB0B22CT20280","sim":"8944502401191693625","imei":"862318060141804"},{"terminal":"P5904","noPendaftaran":"DBKL/JKEW/01/H/2024/65(S)","sn":"PB0B22CU20070","sim":"8944502401191693617","imei":"862318060145482"},{"terminal":"P5905","noPendaftaran":"DBKL/JKEW/01/H/2024/66(S)","sn":"PB0B22CV20020","sim":"8944502401191693633","imei":"862318060172221"},{"terminal":"P5906","noPendaftaran":"DBKL/JKEW/01/H/2024/67(S)","sn":"PB0B22CT20071","sim":"8944502401191693286","imei":"862318060137562"},{"terminal":"P5907","noPendaftaran":"DBKL/JKEW/01/H/2024/68(S)","sn":"PB0B22CT20292","sim":"8944502401191693294","imei":"862318060142042"},{"terminal":"P5908","noPendaftaran":"DBKL/JKEW/01/H/2024/69(S)","sn":"PB0B22CU21135","sim":"8944502401191693245","imei":"862318060170126"},{"terminal":"P5909","noPendaftaran":"DBKL/JKEW/01/H/2024/70(S)","sn":"PB0B22CU20477","sim":"8944502401191693237","imei":"862318060152967"},{"terminal":"P5910","noPendaftaran":"DBKL/JKEW/01/H/2024/71(S)","sn":"PB0B22CU21156","sim":"8944502401191693211","imei":"862318060170902"},{"terminal":"P5911","noPendaftaran":"DBKL/JKEW/01/H/2024/72(S)","sn":"PB0B22CU21197","sim":"8944502401191693229","imei":"862318060166264"},{"terminal":"P5912","noPendaftaran":"DBKL/JKEW/01/H/2024/73(S)","sn":"PB0B22CU21126","sim":"8944502401191692379","imei":"862318060170324"},{"terminal":"P5913","noPendaftaran":"DBKL/JKEW/01/H/2024/74(S)","sn":"PB0B22CS20070","sim":"8944502401191693278","imei":"862318060135269"},{"terminal":"P5914","noPendaftaran":"DBKL/JKEW/01/H/2024/75(S)","sn":"PB0B22CU20042","sim":"8944502401191693260","imei":"862318060146647"},{"terminal":"P5915","noPendaftaran":"DBKL/JKEW/01/H/2024/76(S)","sn":"PB0B22CU20947","sim":"8944502401191693252","imei":"862318060164723"}];
 
         const DIRECT_SHEET_ID = '1m86bzi3WoIGk85nHaWN18N_lW1rxILKHRxh8BrECUO4';
         const DIRECT_ASET_GID = '1766422424';
@@ -1151,11 +1138,13 @@ function doPost(e) {
         function rebuildDevicePresetsMap() {
             Object.keys(devicePresets).forEach(k => delete devicePresets[k]);
             MASTER_DEVICES.forEach(d => {
-                const snKey = normalizeDeviceCode(d.sn);
-                if (!snKey || snKey === '-') return; // Hanya aset yang mempunyai NO. SIRI ASET sah
-                devicePresets[snKey] = {
-                    key: snKey,
-                    label: `${d.sn} — ${d.terminal} (${d.noPendaftaran})`,
+                const termKey = normalizeTerminalId(d.terminal);
+                if (!termKey || termKey === '-') return;
+                // Hanya masukkan terminal handheld (atau rekod yang mempunyai No. Siri Aset / P5846-P5915)
+                if (!d.sn || d.sn === '-') return;
+                devicePresets[termKey] = {
+                    key: termKey,
+                    label: `${d.terminal} — ${d.noPendaftaran} (${d.sn})`,
                     perantiNama: 'HANDHELD\nPOS EZPAY\nSUNMI P2',
                     devTerminal: d.terminal,
                     devNoPendaftaran: d.noPendaftaran,
@@ -1170,10 +1159,25 @@ function doPost(e) {
         rebuildDevicePresetsMap();
 
         function populatePresetDropdowns() {
-            renderDeviceDropdownList('');
+            const selectEl = document.getElementById('devicePresetSelect');
+            if (!selectEl) return;
+            const prevVal = selectEl.value;
+            selectEl.innerHTML = '<option value="">-- SILA PILIH TERMINAL HANDHELD (P5846 - P5915) --</option>';
+
+            Object.keys(devicePresets).forEach(termKey => {
+                const preset = devicePresets[termKey];
+                const opt = document.createElement('option');
+                opt.value = termKey;
+                opt.textContent = `${preset.devTerminal} — ${preset.devNoPendaftaran} (S/N: ${preset.devSn})`;
+                selectEl.appendChild(opt);
+            });
+
+            if (prevVal && devicePresets[prevVal]) {
+                selectEl.value = prevVal;
+            }
         }
 
-        // Baca data terus secara langsung dari Google Sheet (gid=1766422424) menggunakan JSONP supaya berfungsi walaupun tanpa Apps Script / file lokal
+        // Baca data terus secara langsung dari Google Sheet ASET (gid=1766422424) menggunakan JSONP
         window.fetchDirectFromGoogleSheetGviz = function(notify = false) {
             return new Promise((resolve) => {
                 const callbackName = 'gvizAsetCallback_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
@@ -1215,7 +1219,7 @@ function doPost(e) {
                             const sheetBorrower = getVal(7);
 
                             // Abaikan baris tajuk atau baris tanpa NO. SIRI ASET
-                            if (!sn || sn === '-' || sn === 'NO. SIRI ASET' || terminal === 'TERMINAL') return;
+                            if (!terminal || terminal === '-' || terminal === 'TERMINAL' || !sn || sn === '-') return;
 
                             parsedDevices.push({
                                 bil,
@@ -1233,11 +1237,12 @@ function doPost(e) {
                             MASTER_DEVICES.length = 0;
                             parsedDevices.forEach(d => MASTER_DEVICES.push(d));
                             rebuildDevicePresetsMap();
+                            populatePresetDropdowns();
                             directSheetConnected = true;
                             lastSyncTimeStr = 'Sheet ASET: ' + new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                             updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
                             updateDeviceAvailabilityOptions(false);
-                            if (notify) showToast(`Berjaya membaca ${parsedDevices.length} NO. SIRI ASET dari Google Sheet!`);
+                            if (notify) showToast(`Berjaya membaca ${parsedDevices.length} Terminal dari Google Sheet ASET!`);
                             resolve(true);
                         } else {
                             resolve(false);
@@ -1423,7 +1428,7 @@ function doPost(e) {
         async function initFirebase() {
             if (!firebaseConfig) {
                 updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
-                updateDeviceAvailabilityOptions(true);
+                updateDeviceAvailabilityOptions(false);
                 if (googleSheetWebhookUrl) {
                     await fetchRecordsFromGoogleSheet(false);
                 }
@@ -1452,7 +1457,7 @@ function doPost(e) {
             } catch (error) {
                 console.error("Ralat sambungan Firebase:", error);
                 updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
-                updateDeviceAvailabilityOptions(true);
+                updateDeviceAvailabilityOptions(false);
                 if (googleSheetWebhookUrl) {
                     await fetchRecordsFromGoogleSheet(false);
                 }
@@ -1545,9 +1550,9 @@ function doPost(e) {
                 return;
             }
 
-            if (!data.devSn && !data.devTerminal) {
+            if (!data.devTerminal && !data.devSn) {
                 showToast("Sila pilih Terminal Handheld eZpay yang tersedia terlebih dahulu.");
-                document.getElementById('deviceSearchInput').focus();
+                document.getElementById('devicePresetSelect').focus();
                 return;
             }
 
@@ -1671,11 +1676,11 @@ function doPost(e) {
                 const syncText = isSyncingNow
                     ? 'Menyegerak...'
                     : (lastSyncTimeStr ? `${lastSyncTimeStr} • Seterusnya: ${syncCountdownSeconds}s` : `Auto-Sync: ${syncCountdownSeconds}s`);
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full ${isSyncingNow ? 'bg-blue-500 animate-ping' : 'bg-emerald-500 animate-pulse'} inline-block"></span> Sheet ASET (${asetCount} Aset) • <strong class="text-emerald-700">Google Sheet Aktif</strong> <span class="text-slate-400 text-[11px]">(${syncText})</span>`;
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full ${isSyncingNow ? 'bg-blue-500 animate-ping' : 'bg-emerald-500 animate-pulse'} inline-block"></span> Sheet ASET (${asetCount} Terminal) • <strong class="text-emerald-700">Google Sheet Aktif</strong> <span class="text-slate-400 text-[11px]">(${syncText})</span>`;
             } else if (directSheetConnected) {
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block"></span> <strong class="text-emerald-700">Sheet ASET Terhubung (${asetCount} No. Siri Aset)</strong> • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Tetapan Simpan Rekod</button>`;
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block"></span> <strong class="text-emerald-700">Sheet ASET Terhubung (${asetCount} Terminal)</strong> • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Tetapan Simpan Rekod</button>`;
             } else {
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Memuatkan Sheet ASET (${asetCount} Aset)... • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Tetapan Google Sheet</button>`;
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Memuatkan Sheet ASET (${asetCount} Terminal)... • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Tetapan Google Sheet</button>`;
             }
         }
 
@@ -1848,9 +1853,9 @@ function doPost(e) {
 
             updateDeviceAvailabilityOptions();
             const matchedPresetKey = findPresetKeyByDevice(record.devSn, record.devImei, record.devTerminal);
-            const searchInputEl = document.getElementById('deviceSearchInput');
-            if (searchInputEl) {
-                searchInputEl.value = (record.devSn && record.devSn !== '-') ? record.devSn : (matchedPresetKey || record.devTerminal || '');
+            const presetSelectEl = document.getElementById('devicePresetSelect');
+            if (presetSelectEl) {
+                presetSelectEl.value = matchedPresetKey || '';
             }
 
             const customImg = document.getElementById('customLogoImg');
@@ -2404,7 +2409,7 @@ function doPost(e) {
                 }
 
                 const span = document.createElement('div');
-                span.textContent = displayVal || ' ';
+                span.textContent = displayVal || '\u00a0';
                 span.className = cloneEl.className;
                 span.style.minHeight = '1.05rem';
                 span.style.padding = '1px 4px';
@@ -2523,11 +2528,15 @@ function doPost(e) {
                 if (el) el.value = '';
             });
 
+            const presetSelectEl = document.getElementById('devicePresetSelect');
+            if (presetSelectEl) presetSelectEl.value = '';
+            clearDeviceFields();
+
             clearIdCard('penerima');
             clearIdCard('pemulang');
             canvasIds.forEach(id => clearCanvas(id));
             updateFormModeUI(null, '');
-            updateDeviceAvailabilityOptions(true);
+            updateDeviceAvailabilityOptions(false);
             closeResetModal();
 
             if (!silent) {
@@ -2554,7 +2563,7 @@ function doPost(e) {
             return false;
         }
 
-        // Cari rekod pinjaman aktif bagi sesuatu unit aset (padanan NO. SIRI ASET, IMEI, Terminal atau status dari Sheet ASET)
+        // Cari rekod pinjaman aktif bagi sesuatu unit aset
         function findActiveLoanForDevice(sn, imei, terminal) {
             const normSn = normalizeDeviceCode(sn);
             const normImei = normalizeDeviceCode(imei);
@@ -2568,16 +2577,16 @@ function doPost(e) {
                 const recImei = normalizeDeviceCode(rec.devImei);
                 const recTerm = normalizeTerminalId(rec.devTerminal);
 
+                if (normTerm && recTerm && normTerm === recTerm) return true;
                 if (normSn && normSn !== '-' && recSn && normSn === recSn) return true;
                 if (normImei && normImei !== '-' && recImei && normImei === recImei) return true;
-                if (normTerm && recTerm && normTerm === recTerm) return true;
 
                 return false;
             });
             if (activeFromRecords) return activeFromRecords;
 
             // Semak juga jika lajur STATUS SEMASA di dalam Sheet ASET sendiri ditanda sebagai 'Sedang Dipinjam'
-            const preset = normSn && devicePresets[normSn] ? devicePresets[normSn] : null;
+            const preset = normTerm && devicePresets[normTerm] ? devicePresets[normTerm] : null;
             if (preset && String(preset.sheetStatus || '').toUpperCase().includes('PINJAM') && !currentEditingId) {
                 return {
                     namaPemohon: preset.sheetBorrower || 'PEMINJAM (SHEET ASET)',
@@ -2593,173 +2602,75 @@ function doPost(e) {
             const normImei = normalizeDeviceCode(imei);
             const normTerm = normalizeTerminalId(terminal);
 
-            if (normSn && normSn !== '-' && devicePresets[normSn]) return normSn;
+            if (normTerm && devicePresets[normTerm]) return normTerm;
 
             return Object.keys(devicePresets).find(key => {
                 const p = devicePresets[key];
+                if (normTerm && normalizeTerminalId(p.devTerminal) === normTerm) return true;
                 if (normSn && normSn !== '-' && normalizeDeviceCode(p.devSn) === normSn) return true;
                 if (normImei && normImei !== '-' && normalizeDeviceCode(p.devImei) === normImei) return true;
-                if (normTerm && normalizeTerminalId(p.devTerminal) === normTerm) return true;
                 return false;
             }) || '';
         }
 
-        // Render senarai pilihan NO. SIRI ASET dalam dropdown tersuai
-        window.renderDeviceDropdownList = function(filterText = '') {
-            const menuEl = document.getElementById('deviceDropdownMenu');
-            if (!menuEl) return;
-
-            const q = normalizeDeviceCode(filterText);
-            const keys = Object.keys(devicePresets);
-            const matchedKeys = keys.filter(key => {
-                if (!q) return true;
-                const p = devicePresets[key];
-                return normalizeDeviceCode(p.devSn).includes(q) ||
-                       normalizeTerminalId(p.devTerminal).includes(q) ||
-                       normalizeDeviceCode(p.devNoPendaftaran).includes(q) ||
-                       normalizeDeviceCode(p.devImei).includes(q);
-            });
-
-            if (matchedKeys.length === 0) {
-                menuEl.innerHTML = `<div class="px-3 py-3 text-xs text-slate-500 text-center">Tiada No. Siri Aset sepadan dengan "<strong>${escapeHtml(filterText)}</strong>".</div>`;
-                return;
-            }
-
-            menuEl.innerHTML = matchedKeys.map(key => {
-                const preset = devicePresets[key];
-                const activeLoan = findActiveLoanForDevice(preset.devSn, preset.devImei, preset.devTerminal);
-                if (activeLoan) {
-                    const borrower = escapeHtml((activeLoan.namaPemohon || 'PEMINJAM').toUpperCase());
-                    return `
-                        <div class="px-3 py-2 bg-slate-50 text-slate-400 cursor-not-allowed flex items-center justify-between gap-2 text-xs">
-                            <div>
-                                <div class="font-bold text-slate-500">🔒 ${escapeHtml(preset.devSn)} <span class="font-normal">(${escapeHtml(preset.devTerminal)})</span></div>
-                                <div class="text-[11px]">${escapeHtml(preset.devNoPendaftaran)}</div>
-                            </div>
-                            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold shrink-0">DIPINJAM: ${borrower}</span>
-                        </div>
-                    `;
-                }
-                return `
-                    <button type="button" onclick="selectDeviceFromDropdown('${escapeHtml(key)}')" class="w-full text-left px-3 py-2 hover:bg-blue-50 transition flex items-center justify-between gap-2 text-xs cursor-pointer">
-                        <div>
-                            <div class="font-bold text-slate-900">${escapeHtml(preset.devSn)} <span class="text-blue-700 font-semibold">• ${escapeHtml(preset.devTerminal)}</span></div>
-                            <div class="text-[11px] text-slate-500">${escapeHtml(preset.devNoPendaftaran)} | IMEI: ${escapeHtml(preset.devImei)}</div>
-                        </div>
-                        <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold shrink-0">TERSEDIA</span>
-                    </button>
-                `;
-            }).join('');
-        };
-
-        window.openDeviceDropdown = function(showAll = false) {
-            const menuEl = document.getElementById('deviceDropdownMenu');
-            const inputEl = document.getElementById('deviceSearchInput');
-            if (!menuEl) return;
-            renderDeviceDropdownList(showAll ? '' : (inputEl ? inputEl.value : ''));
-            menuEl.classList.remove('hidden');
-        };
-
-        window.closeDeviceDropdown = function() {
-            const menuEl = document.getElementById('deviceDropdownMenu');
-            if (menuEl) menuEl.classList.add('hidden');
-        };
-
-        window.toggleDeviceDropdown = function() {
-            const menuEl = document.getElementById('deviceDropdownMenu');
-            if (!menuEl) return;
-            if (menuEl.classList.contains('hidden')) {
-                openDeviceDropdown(true);
-            } else {
-                closeDeviceDropdown();
-            }
-        };
-
-        window.filterDeviceDropdown = function(rawVal) {
-            const menuEl = document.getElementById('deviceDropdownMenu');
-            if (menuEl) menuEl.classList.remove('hidden');
-            renderDeviceDropdownList(rawVal);
-
-            const query = normalizeDeviceCode(rawVal);
-            if (!query) return;
-            if (devicePresets[query]) {
-                applyDevicePreset(query, false);
-                closeDeviceDropdown();
-            }
-        };
-
-        window.selectDeviceFromDropdown = function(key) {
-            const preset = devicePresets[key];
-            if (!preset) return;
-            const inputEl = document.getElementById('deviceSearchInput');
-            if (inputEl) inputEl.value = preset.devSn;
-            applyDevicePreset(key, false);
-            closeDeviceDropdown();
-        };
-
-        // Tutup dropdown apabila klik di luar kotak carian
-        document.addEventListener('click', function(e) {
-            const wrapper = document.getElementById('devicePickerWrapper');
-            if (wrapper && !wrapper.contains(e.target)) {
-                closeDeviceDropdown();
-            }
-        });
-
-        // Kemaskini status ketersediaan NO. SIRI ASET
+        // Kemaskini status ketersediaan Terminal dalam dropdown Pilih Terminal eZpay
         function updateDeviceAvailabilityOptions(selectFirstAvailable = false) {
-            const searchInputEl = document.getElementById('deviceSearchInput');
+            const selectEl = document.getElementById('devicePresetSelect');
             const hintEl = document.getElementById('deviceAvailabilityHint');
+            if (!selectEl) return;
 
+            const currentSelected = selectEl.value;
             let borrowedCount = 0;
             let firstAvailableKey = '';
 
-            Object.keys(devicePresets).forEach(key => {
+            Array.from(selectEl.options).forEach(opt => {
+                const key = opt.value;
+                if (!key) return;
                 const preset = devicePresets[key];
+                if (!preset) return;
+
                 const activeLoan = findActiveLoanForDevice(preset.devSn, preset.devImei, preset.devTerminal);
                 if (activeLoan) {
                     borrowedCount++;
-                } else if (!firstAvailableKey) {
-                    firstAvailableKey = key;
+                    opt.disabled = true;
+                    const borrower = (activeLoan.namaPemohon || 'PEMINJAM').toUpperCase();
+                    opt.textContent = `🔒 ${preset.devTerminal} — DIPINJAM (${borrower})`;
+                } else {
+                    opt.disabled = false;
+                    opt.textContent = `${preset.devTerminal} — ${preset.devNoPendaftaran} (S/N: ${preset.devSn})`;
+                    if (!firstAvailableKey) {
+                        firstAvailableKey = key;
+                    }
                 }
             });
-
-            renderDeviceDropdownList(searchInputEl ? searchInputEl.value : '');
 
             if (hintEl) {
                 const totalDevices = Object.keys(devicePresets).length;
                 const availableCount = totalDevices - borrowedCount;
                 if (borrowedCount > 0) {
                     hintEl.classList.remove('hidden');
-                    hintEl.innerHTML = `<span class="text-amber-700 font-semibold">⚠ ${borrowedCount} daripada ${totalDevices} aset sedang dipinjam dan dikunci</span> • <span class="text-emerald-700 font-semibold">${availableCount} aset tersedia.</span>`;
+                    hintEl.innerHTML = `<span class="text-amber-700 font-semibold">⚠ ${borrowedCount} daripada ${totalDevices} terminal sedang dipinjam dan dikunci</span> • <span class="text-emerald-700 font-semibold">${availableCount} terminal tersedia.</span>`;
                 } else {
                     hintEl.classList.add('hidden');
                 }
             }
 
             if (selectFirstAvailable && !currentEditingId) {
-                // Biarkan kotak carian kosong supaya pengguna boleh klik & lihat semua 70 pilihan dengan jelas,
-                // sambil memaparkan aset tersedia pertama pada jadual peranti
-                if (searchInputEl) searchInputEl.value = '';
                 if (firstAvailableKey) {
+                    selectEl.value = firstAvailableKey;
                     applyDevicePreset(firstAvailableKey, true);
                 } else {
+                    selectEl.value = '';
                     clearDeviceFields();
                 }
+            } else if (currentSelected && selectEl.querySelector(`option[value="${currentSelected}"]`)?.disabled && !currentEditingId) {
+                selectEl.value = '';
+                clearDeviceFields();
             }
         }
 
-        window.clearDeviceSearchInput = function() {
-            const searchInputEl = document.getElementById('deviceSearchInput');
-            if (searchInputEl) {
-                searchInputEl.value = '';
-                searchInputEl.focus();
-            }
-            clearDeviceFields();
-            openDeviceDropdown(true);
-        };
-
         function clearDeviceFields() {
-            document.getElementById('perantiNama').value = '';
+            document.getElementById('perantiNama').value = 'HANDHELD\nPOS EZPAY\nSUNMI P2';
             document.getElementById('devTerminal').value = '';
             document.getElementById('devNoPendaftaran').value = '';
             document.getElementById('devSn').value = '';
@@ -2775,9 +2686,9 @@ function doPost(e) {
             }
             const activeLoan = findActiveLoanForDevice(preset.devSn, preset.devImei, preset.devTerminal);
             if (activeLoan && !currentEditingId) {
-                showToast(`No. Siri Aset ${preset.devSn} (${preset.devTerminal}) sedang dipinjam oleh ${activeLoan.namaPemohon} dan dikunci.`);
-                const searchInputEl = document.getElementById('deviceSearchInput');
-                if (searchInputEl) searchInputEl.value = '';
+                showToast(`Terminal ${preset.devTerminal} (${preset.devSn}) sedang dipinjam oleh ${activeLoan.namaPemohon} dan dikunci.`);
+                const selectEl = document.getElementById('devicePresetSelect');
+                if (selectEl) selectEl.value = '';
                 clearDeviceFields();
                 return;
             }
@@ -2788,7 +2699,7 @@ function doPost(e) {
             document.getElementById('devImei').value = preset.devImei;
             document.getElementById('devSim').value = preset.devSim;
             if (!silent) {
-                showToast(`No. Siri Aset ${preset.devSn} (${preset.devTerminal}) dipilih.`);
+                showToast(`Terminal ${preset.devTerminal} (${preset.devSn}) dipilih.`);
             }
         };
 
@@ -2844,9 +2755,7 @@ function doPost(e) {
                 'JAWATAN & GRED', 'NO GAJI / ID', 'TUJUAN KEGUNAAN', 'NO TELEFON',
                 'TARIKH PINJAM', 'TARIKH PULANG', 'NAMA PEMULANG', 'TARIKH PEMULANG', 'ULASAN UMKB'
             ];
-            const escapeCsv = (val) => `"${String(val || '').replace(/
-?
-/g, ' ').replace(/"/g, '""')}"`;
+            const escapeCsv = (val) => `"${String(val || '').replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`;
 
             const rows = allRecords.map(r => [
                 r.id, r.status, r.unitBahagian, r.jabatan, r.perantiNama, r.devTerminal,
@@ -2857,7 +2766,7 @@ function doPost(e) {
                 r.namaPemulang, r.tarikhPemulang, r.ulasanUmkm
             ].map(escapeCsv).join(','));
 
-            const csvContent = '﻿' + [headers.join(','), ...rows].join('\n');
+            const csvContent = '\ufeff' + [headers.join(','), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
@@ -2884,10 +2793,8 @@ function doPost(e) {
                 'MUHAMMAD SHAFIQ BIN MOHD TAHIR', 'PEGAWAI KUTIPAN', 'ID: 350', 'OPERASI KUTIPAN HASIL EZPAY',
                 "'0135265976", '2026-12-05', '', '', '', ''
             ];
-            const escapeCsv = (val) => `"${String(val || '').replace(/
-?
-/g, ' ').replace(/"/g, '""')}"`;
-            const csvContent = '﻿' + [headers.map(escapeCsv).join(','), sampleRow.map(escapeCsv).join(',')].join('\n');
+            const escapeCsv = (val) => `"${String(val || '').replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`;
+            const csvContent = '\ufeff' + [headers.map(escapeCsv).join(','), sampleRow.map(escapeCsv).join(',')].join('\n');
 
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
@@ -2930,7 +2837,7 @@ function doPost(e) {
         });
 
         // Mulakan bacaan terus dari Google Sheet ASET (gid=1766422424) & aktifkan penyegerakan 1 minit
-        updateDeviceAvailabilityOptions(true);
+        updateDeviceAvailabilityOptions(false);
         updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
         fetchDirectFromGoogleSheetGviz(false);
         startAutoSyncTimer();

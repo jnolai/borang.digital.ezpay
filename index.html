@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borang Akuan Penerimaan Peranti Handheld eZpay (Sunmi P2) - UMKB DBKL</title>
+    <!-- Muat turun Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pustaka Penjana PDF Terus (html2pdf) sebagai sandaran sekiranya window.print disekat -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Fon Google: Inter & Arial fallback untuk dokumen rasmi -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #000000;
+        }
+
+        /* Pastikan semua medan teks & pilihan pada borang menggunakan HURUF BESAR */
+        #formContainer input[type="text"],
+        #formContainer input[type="tel"],
+        #formContainer textarea,
+        #formContainer select {
+            text-transform: uppercase;
+        }
+
+        #formContainer input::placeholder {
+            text-transform: uppercase;
+        }
+
+        /* Gaya Kertas A4 pada skrin desktop */
+        .a4-paper {
+            width: 100%;
+            max-width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            padding: 15mm 18mm;
+            box-sizing: border-box;
+        }
+
+        /* Gaya Garisan Input & Jadual Rasmi */
+        .form-input-line {
+            border: none;
+            border-bottom: 1px dotted #000000;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            padding: 2px 4px;
+            font-size: 13.5px;
+            color: #000000;
+        }
+
+        .form-input-line:focus {
+            background-color: #f0f9ff;
+            border-bottom: 1.5px solid #2563eb;
+        }
+
+        .official-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .official-table th,
+        .official-table td {
+            border: 1px solid #000000;
+            padding: 5px 8px;
+            vertical-align: middle;
+        }
+
+        .table-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            outline: none;
+            padding: 3px 6px;
+            font-size: 13.5px;
+            color: #000000;
+        }
+
+        .table-input:focus {
+            background-color: #f0f9ff;
+        }
+
+        /* Kanvas Tandatangan */
+        .sig-canvas {
+            width: 100%;
+            height: 110px;
+            touch-action: none;
+            cursor: crosshair;
+            display: block;
+        }
+
+        @media (max-width: 640px) {
+            .a4-paper {
+                padding: 16px;
+                min-height: auto;
+            }
+        }
+
+        /* Tetapan Cetakan (Print Media Query) - Dikunci tepat 1 helaian A4 Portrait */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 7mm 10mm;
+            }
+
+            html, body {
+                width: 210mm !important;
+                height: 282mm !important;
+                max-height: 282mm !important;
+                overflow: hidden !important;
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .a4-paper {
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: auto !important;
+                font-size: 12px !important;
+                line-height: 1.25 !important;
+            }
+
+            .a4-paper header {
+                margin-bottom: 6px !important;
+            }
+
+            .a4-paper header #logoWrapper,
+            .a4-paper header #logoWrapper svg,
+            .a4-paper header #logoWrapper img {
+                width: 58px !important;
+                height: 58px !important;
+                max-height: 58px !important;
+            }
+
+            .a4-paper header hr {
+                margin-top: 6px !important;
+                margin-bottom: 6px !important;
+            }
+
+            .a4-paper section {
+                margin-bottom: 7px !important;
+            }
+
+            .official-table th,
+            .official-table td {
+                padding: 3px 6px !important;
+                font-size: 12px !important;
+            }
+
+            .table-input,
+            .form-input-line {
+                padding: 1px 4px !important;
+                font-size: 12px !important;
+            }
+
+            .sig-canvas {
+                height: 68px !important;
+            }
+
+            .id-card-preview-img {
+                max-height: 54px !important;
+            }
+
+            .form-input-line:focus,
+            .table-input:focus {
+                background-color: transparent !important;
+            }
+
+            /* Sembunyikan ikon kalendar semasa mencetak untuk kekemasan */
+            input[type="date"]::-webkit-calendar-picker-indicator {
+                display: none;
+                -webkit-appearance: none;
+            }
+
+            .sig-box {
+                border: 1px dashed #666666 !important;
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                break-inside: avoid;
+            }
+
+            .sig-box > div {
+                padding: 6px 10px !important;
+            }
+
+            .sig-box > div:first-child {
+                border-bottom: none !important;
+                border-right: 1px dashed #666666 !important;
+            }
+        }
+    </style>
+</head>
+<body class="py-4 sm:py-8 px-2 sm:px-4">
+
+    <!-- Bar Kawalan Atas & Navigasi Tab (Disembunyikan semasa cetakan) -->
+    <div class="no-print max-w-[210mm] mx-auto mb-4 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Bahagian Tajuk & Tab -->
+        <div class="p-3 sm:p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">Sistem Borang Digital Peranti Handheld eZpay (UMKB)</h1>
+                    <p id="connectionStatus" class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse"></span>
+                        Menyambung ke pangkalan data...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab Utama -->
+            <div class="flex bg-slate-100 p-1 rounded-lg w-full sm:w-auto">
+                <button type="button" id="tabBtnForm" onclick="switchTab('form')" class="flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer">
+                    Borang Pinjaman / Pemulangan
+                </button>
+                <button type="button" id="tabBtnRecords" onclick="switchTab('records')" class="flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <span>Senarai Rekod &amp; Carian</span>
+                    <span id="recordCountBadge" class="px-1.5 py-0.2 bg-blue-100 text-blue-700 text-[11px] font-bold rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bar Tindakan Khusus untuk Tab Borang -->
+        <div id="formActionBar" class="px-3 sm:px-4 py-2.5 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+            <div id="editingModeBanner" class="flex items-center gap-2 text-xs">
+                <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Mod: Borang Baru</span>
+                <span class="text-slate-500 hidden sm:inline">Pilih Terminal (P5846-P5915) &amp; tandatangan penerimaan.</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                <button type="button" onclick="openResetModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Borang Baru (Reset)
+                </button>
+
+                <button type="button" id="saveRecordBtn" onclick="saveFormRecord()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                    <span id="saveRecordBtnText">Simpan Rekod Pinjaman</span>
+                </button>
+
+                <button type="button" onclick="printDocument()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    Cetak / PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAPARAN TAB 2: SENARAI REKOD & CARIAN (Disembunyikan semasa cetakan) -->
+    <section id="recordsView" class="no-print hidden max-w-[210mm] mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-800">Rekod Pinjaman &amp; Pemulangan Peranti Handheld eZpay</h2>
+                <p class="text-xs text-slate-500">Cari rekod menggunakan Nama Pemohon, No. Gaji, ID Terminal (cth: P5846), No. Siri Aset atau IMEI.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition cursor-pointer">
+                    <span>🔄 Segerak Sekarang</span>
+                </button>
+                <button type="button" onclick="openGoogleSheetModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Tetapan Google Sheet</span>
+                </button>
+                <button type="button" onclick="downloadGoogleSheetTemplate()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition cursor-pointer">
+                    <span>📄 Templat Sheet</span>
+                </button>
+                <button type="button" onclick="exportAllToCsv()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition cursor-pointer">
+                    <span>⬇ Eksport CSV</span>
+                </button>
+                <button type="button" onclick="startNewFormFromRecords()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition cursor-pointer">
+                    + Daftar Pinjaman Baru
+                </button>
+            </div>
+        </div>
+
+        <!-- Bar Carian Masa Nyata & Penapis Status -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5">
+            <div class="md:col-span-7 relative">
+                <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </span>
+                <input type="text" id="searchInput" oninput="renderRecordsList()" placeholder="Cari Nama, No. Gaji, Terminal (cth: P5846), Serial No, atau IMEI..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+            </div>
+
+            <div class="md:col-span-5 flex bg-slate-100 p-1 rounded-lg">
+                <button type="button" onclick="setStatusFilter('ALL')" id="filterAll" class="flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-xs transition cursor-pointer">
+                    Semua
+                </button>
+                <button type="button" onclick="setStatusFilter('Sedang Dipinjam')" id="filterBorrowed" class="flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                    Sedang Dipinjam
+                </button>
+                <button type="button" onclick="setStatusFilter('Telah Dipulangkan')" id="filterReturned" class="flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                    Dipulangkan
+                </button>
+            </div>
+        </div>
+
+        <!-- Senarai Kad / Jadual Rekod -->
+        <div id="recordsContainer" class="space-y-3">
+            <div class="text-center py-10 text-sm text-slate-400">Memuatkan rekod dari awan...</div>
+        </div>
+    </section>
+
+    <!-- PAPARAN TAB 1: KERTAS BORANG RASMI A4 -->
+    <main class="a4-paper rounded-none sm:rounded-sm" id="formContainer">
+        
+        <!-- 1. Kepala Borang -->
+        <header class="text-center mb-4">
+            <!-- Jata / Emblem Rasmi DBKL (Menggunakan fail logo.png di GitHub sebagai sumber utama) -->
+            <div class="flex flex-col items-center justify-center mb-2 relative group">
+                <div id="logoWrapper" class="w-24 h-24 flex items-center justify-center">
+                    <img id="customLogoImg" src="logo.png" alt="Jata Rasmi Dewan Bandaraya Kuala Lumpur" class="max-h-24 max-w-24 object-contain" onerror="if(this.src.indexOf('wikimedia')===-1){this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Coat_of_arms_of_Kuala_Lumpur.svg/250px-Coat_of_arms_of_Kuala_Lumpur.svg.png';}else{this.classList.add('hidden');document.getElementById('defaultDbklEmblem').classList.remove('hidden');}">
+                    <!-- SVG Jata Rasmi DBKL (Sandaran hanya jika fail logo.png tiada & luar talian) -->
+                    <svg id="defaultDbklEmblem" viewBox="0 0 260 300" class="hidden w-24 h-24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M95 58 C84 48, 82 28, 96 16 C108 6, 134 5, 148 12 C154 10, 160 12, 158 18 C155 24, 162 34, 158 46 C154 56, 146 62, 138 64 L95 62 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="2.2"/>
+                        <path d="M96 34 L82 40 L90 48 L104 45 Z" fill="#dc2626" stroke="#0f172a" stroke-width="1.5"/>
+                        <path d="M84 44 Q92 50 100 45" fill="#ef4444" stroke="#0f172a" stroke-width="1.2"/>
+                        <path d="M114 14 Q118 24 112 32 M126 12 Q130 24 124 34 M138 14 Q142 26 135 38 M146 22 Q150 32 142 44 M118 42 Q124 50 116 58 M132 44 Q138 52 130 60" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                        <path d="M62 76 C54 68, 56 58, 66 62 L84 74 L76 84 Z" fill="#b45309" stroke="#0f172a" stroke-width="1.8"/>
+                        <path d="M198 76 C206 68, 204 58, 194 62 L176 74 L184 84 Z" fill="#b45309" stroke="#0f172a" stroke-width="1.8"/>
+                        <path d="M84 74 Q130 62 176 74 L172 84 Q130 72 88 84 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.8"/>
+                        <path d="M96 71 L104 81 M114 68 L122 78 M132 67 L140 77 M150 69 L158 79" stroke="#facc15" stroke-width="4"/>
+                        <path d="M52 88 C30 82, 24 106, 46 118 C64 128, 26 144, 42 168 C54 186, 40 206, 56 218" stroke="#dc2626" stroke-width="7" fill="none"/>
+                        <path d="M52 88 C30 82, 24 106, 46 118 C64 128, 26 144, 42 168 C54 186, 40 206, 56 218" stroke="#ffffff" stroke-width="3.5" fill="none"/>
+                        <path d="M52 88 C30 82, 24 106, 46 118 C64 128, 26 144, 42 168 C54 186, 40 206, 56 218" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+                        <path d="M208 88 C230 82, 236 106, 214 118 C196 128, 234 144, 218 168 C206 186, 220 206, 204 218" stroke="#dc2626" stroke-width="7" fill="none"/>
+                        <path d="M208 88 C230 82, 236 106, 214 118 C196 128, 234 144, 218 168 C206 186, 220 206, 204 218" stroke="#ffffff" stroke-width="3.5" fill="none"/>
+                        <path d="M208 88 C230 82, 236 106, 214 118 C196 128, 234 144, 218 168 C206 186, 220 206, 204 218" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+                        <g fill="#16a34a" stroke="#0f172a" stroke-width="1.2">
+                            <ellipse cx="42" cy="112" rx="9" ry="5" transform="rotate(-30 42 112)"/>
+                            <ellipse cx="36" cy="152" rx="10" ry="5" transform="rotate(-20 36 152)"/>
+                            <ellipse cx="44" cy="196" rx="10" ry="5" transform="rotate(-25 44 196)"/>
+                            <ellipse cx="218" cy="112" rx="9" ry="5" transform="rotate(30 218 112)"/>
+                            <ellipse cx="224" cy="152" rx="10" ry="5" transform="rotate(20 224 152)"/>
+                            <ellipse cx="216" cy="196" rx="10" ry="5" transform="rotate(25 216 196)"/>
+                        </g>
+                        <g fill="#dc2626" stroke="#0f172a" stroke-width="1.3">
+                            <circle cx="48" cy="134" r="11"/>
+                            <circle cx="44" cy="176" r="12"/>
+                            <circle cx="212" cy="134" r="11"/>
+                            <circle cx="216" cy="176" r="12"/>
+                        </g>
+                        <path d="M58 88 L202 88 L194 176 C190 214, 130 248, 130 248 C130 248, 70 214, 66 176 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/>
+                        <path d="M68 184 L130 156 L192 184 C186 216, 130 248, 130 248 C130 248, 74 216, 68 184 Z" fill="#d1d5db" stroke="#0f172a" stroke-width="1.5"/>
+                        <path d="M65 162 L130 132 L195 162 L193 184 L130 154 L67 184 Z" fill="#ffffff"/>
+                        <path d="M66 168 L130 138 L194 168 L193 179 L130 149 L67 179 Z" fill="#1d4ed8"/>
+                        <path d="M84 94 L94 84 L176 142 L172 146 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                        <path d="M176 94 L166 84 L84 142 L88 146 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                        <polygon points="130,174 143,182 143,197 130,205 117,197 117,182" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.2"/>
+                        <circle cx="130" cy="188" r="5" fill="#facc15"/>
+                        <circle cx="132" cy="187" r="4" fill="#1d4ed8"/>
+                        <polygon points="116,198 129,206 129,221 116,229 103,221 103,206" fill="#16a34a" stroke="#0f172a" stroke-width="1.2"/>
+                        <polygon points="144,198 157,206 157,221 144,229 131,221 131,206" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>
+                        <path d="M16 232 C10 218, 28 214, 38 228 Q130 272 222 228 C232 214, 250 218, 244 232 L238 256 C224 246, 214 252, 206 258 Q130 294 54 258 C46 252, 36 246, 22 256 Z" fill="#d1d5db" stroke="#0f172a" stroke-width="2"/>
+                        <text x="130" y="264" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="Georgia, serif" letter-spacing="0.4">Dewan Bandaraya Kuala Lumpur</text>
+                    </svg>
+                </div>
+                <!-- Butang tukar logo rasmi jika pengguna ingin muat naik imej logo sendiri -->
+                <label class="no-print mt-1 text-[11px] text-blue-600 hover:underline cursor-pointer">
+                    <span>[Tukar Logo Rasmi]</span>
+                    <input type="file" id="logoUploader" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                </label>
+            </div>
+
+            <h2 class="text-[15px] sm:text-[16px] font-bold text-black leading-snug">
+                Unit Maklumat Kewangan Berkomputer (UMKB)
+            </h2>
+            <p class="text-[14px] sm:text-[15px] font-bold text-black leading-snug">
+                Jabatan Kewangan, Dewan Bandaraya Kuala Lumpur
+            </p>
+            <hr class="border-t-[1.5px] border-black my-3">
+            <h3 class="text-[15px] sm:text-[16px] font-bold text-black tracking-wide uppercase mt-3 mb-2">
+                BORANG AKUAN PENERIMAAN PERANTI HANDHELD EZPAY
+            </h3>
+        </header>
+
+        <!-- 2. Maklumat Jabatan -->
+        <section class="mb-4 text-[13.5px]">
+            <div class="grid grid-cols-12 items-center gap-y-1.5">
+                <label for="unitBahagian" class="col-span-4 sm:col-span-3 font-medium text-black">Unit &amp; Bahagian</label>
+                <div class="col-span-8 sm:col-span-9 flex items-center gap-2">
+                    <span class="font-bold">:</span>
+                    <input type="text" id="unitBahagian" class="form-input-line" placeholder="Masukkan Unit & Bahagian...">
+                </div>
+
+                <label for="jabatan" class="col-span-4 sm:col-span-3 font-medium text-black">Jabatan</label>
+                <div class="col-span-8 sm:col-span-9 flex items-center gap-2">
+                    <span class="font-bold">:</span>
+                    <select id="jabatan" class="form-input-line bg-transparent cursor-pointer">
+                        <option value="">-- Sila Pilih Jabatan --</option>
+                        <option value="PEJABAT PENGURUSAN TERTINGGI">Pejabat Pengurusan Tertinggi</option>
+                        <option value="JABATAN KEWANGAN">Jabatan Kewangan</option>
+                        <option value="BAHAGIAN HASIL">Bahagian Hasil</option>
+                        <option value="JABATAN PENGURUSAN SUMBER MANUSIA">Jabatan Pengurusan Sumber Manusia</option>
+                        <option value="JABATAN PENTADBIRAN">Jabatan Pentadbiran</option>
+                        <option value="JABATAN PENGURUSAN MAKLUMAT">Jabatan Pengurusan Maklumat</option>
+                        <option value="JABATAN PENILAIAN DAN PENGURUSAN HARTA">Jabatan Penilaian Dan Pengurusan Harta</option>
+                        <option value="JABATAN PERANCANGAN INFRASTRUKTUR">Jabatan Perancangan Infrastruktur</option>
+                        <option value="JABATAN PERANCANGAN EKONOMI DAN PEMBANGUNAN">Jabatan Perancangan Ekonomi Dan Pembangunan</option>
+                        <option value="JABATAN KAWALAN BANGUNAN">Jabatan Kawalan Bangunan</option>
+                        <option value="JABATAN PERANCANGAN BANDARAYA">Jabatan Perancangan Bandaraya</option>
+                        <option value="JABATAN PELAKSANAAN PROJEK DAN PENYELENGGARAAN BANGUNAN">Jabatan Pelaksanaan Projek Dan Penyelenggaraan Bangunan</option>
+                        <option value="JABATAN KEJURUTERAAN MEKANIKAL DAN ELEKTRIKAL">Jabatan Kejuruteraan Mekanikal Dan Elektrikal</option>
+                        <option value="JABATAN PEMBANGUNAN LANDSKAP DAN REKREASI">Jabatan Pembangunan Landskap Dan Rekreasi</option>
+                        <option value="JABATAN UKUR BAHAN">Jabatan Ukur Bahan</option>
+                        <option value="JABATAN KEJURUTERAAN AWAM DAN SALIRAN">Jabatan Kejuruteraan Awam Dan Saliran</option>
+                        <option value="JABATAN PENGANGKUTAN BANDAR">Jabatan Pengangkutan Bandar</option>
+                        <option value="JABATAN UNDANG-UNDANG DAN PENDAKWAAN">Jabatan Undang-Undang Dan Pendakwaan</option>
+                        <option value="JABATAN PERANCANGAN KORPORAT">Jabatan Perancangan Korporat</option>
+                        <option value="JABATAN AUDIT DALAM">Jabatan Audit Dalam</option>
+                        <option value="JABATAN INTEGRITI">Jabatan Integriti</option>
+                        <option value="JABATAN PENGUATKUASAAN">Jabatan Penguatkuasaan</option>
+                        <option value="JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR">Jabatan Pembangunan Komuniti Dan Kesejahteraan Bandar</option>
+                        <option value="JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN">Jabatan Pelesenan Dan Pembangunan Perniagaan</option>
+                        <option value="JABATAN KESIHATAN DAN ALAM SEKITAR">Jabatan Kesihatan Dan Alam Sekitar</option>
+                        <option value="JABATAN KEBUDAYAAN KESENIAN PELANCONGAN DAN SUKAN">Jabatan Kebudayaan Kesenian Pelancongan Dan Sukan</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Carian & Pilihan Pantas Peranti Handheld eZpay (Key: NO. SIRI ASET dari Sheet ASET) - Disembunyikan semasa cetakan -->
+        <div class="no-print mb-2.5 p-2.5 bg-blue-50/80 border border-blue-200 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5 text-blue-900 font-semibold">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <span>Cari / Pilih No. Siri Aset (Sheet ASET):</span>
+            </div>
+            <div class="flex-1 min-w-[240px] flex items-center gap-1.5">
+                <input type="text" id="deviceSearchInput" list="deviceAsetDatalist" oninput="handleDeviceSearchInput(this.value)" onchange="handleDeviceSearchInput(this.value)" placeholder="Taip atau pilih NO. SIRI ASET (cth: PB0B22CU20514)..." class="flex-1 bg-white border border-blue-300 text-slate-800 rounded-md px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-400 uppercase">
+                <button type="button" onclick="clearDeviceSearchInput()" title="Kosongkan carian" class="px-2 py-1.5 bg-white hover:bg-slate-100 text-slate-600 border border-blue-300 rounded-md font-semibold cursor-pointer">✕</button>
+                <datalist id="deviceAsetDatalist"></datalist>
+            </div>
+            <div id="deviceAvailabilityHint" class="w-full text-[11px] text-slate-600 hidden"></div>
+        </div>
+
+        <!-- 3. Jadual Peranti & Maklumat (Dipadankan terus dengan Master Data PADANAN: Sheet E + Sheet F) -->
+        <section class="mb-4">
+            <table class="official-table text-[13.5px]">
+                <thead>
+                    <tr>
+                        <th class="w-[26%] text-center font-bold bg-white">Peranti</th>
+                        <th class="w-[74%] text-center font-bold bg-white">Maklumat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="font-bold align-middle">
+                            <textarea id="perantiNama" rows="3" class="table-input font-bold resize-none leading-snug uppercase" aria-label="Nama Peranti">HANDHELD
+POS EZPAY
+SUNMI P2</textarea>
+                        </td>
+                        <td class="p-2">
+                            <div class="space-y-1 text-[13px] leading-tight">
+                                <div class="flex flex-wrap items-center">
+                                    <span class="w-44 font-medium">NO. TERMINAL</span>
+                                    <span class="mr-1.5">:</span>
+                                    <input type="text" id="devTerminal" value="P5846" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                </div>
+                                <div class="flex flex-wrap items-center">
+                                    <span class="w-44 font-medium">NO. SIRI PENDAFTARAN</span>
+                                    <span class="mr-1.5">:</span>
+                                    <input type="text" id="devNoPendaftaran" value="DBKL/JKEW/01/H/2024/07(S)" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                </div>
+                                <div class="flex flex-wrap items-center">
+                                    <span class="w-44 font-medium">NO. SIRI ASET / S/N</span>
+                                    <span class="mr-1.5">:</span>
+                                    <input type="text" id="devSn" value="PB0B22CU20514" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                </div>
+                                <div class="flex flex-wrap items-center">
+                                    <span class="w-44 font-medium">IMEI 1</span>
+                                    <span class="mr-1.5">:</span>
+                                    <input type="text" id="devImei" value="862318060158709" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                </div>
+                                <div class="flex flex-wrap items-center">
+                                    <span class="w-44 font-medium">SIM CARD NO</span>
+                                    <span class="mr-1.5">:</span>
+                                    <input type="text" id="devSim" value="8944502401191693096" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 4. Jadual Maklumat Pemohon -->
+        <section class="mb-3">
+            <table class="official-table text-[13.5px]">
+                <tbody>
+                    <!-- Baris 1: Nama Pemohon -->
+                    <tr>
+                        <td class="w-[26%] font-medium">Nama Pemohon</td>
+                        <td colspan="3" class="p-0">
+                            <input type="text" id="namaPemohon" class="table-input" placeholder="Nama penuh pemohon">
+                        </td>
+                    </tr>
+                    <!-- Baris 2: Jawatan & Gred / Peranan | No. Gaji / ID Pengguna -->
+                    <tr>
+                        <td class="font-medium">Jawatan &amp; Gred / Peranan</td>
+                        <td class="w-[34%] p-0">
+                            <input type="text" id="jawatanGred" class="table-input" placeholder="Cth: Pegawai Kutipan / N29">
+                        </td>
+                        <td class="w-[17%] font-medium">No. Gaji / ID</td>
+                        <td class="w-[23%] p-0">
+                            <input type="text" id="noGaji" class="table-input" placeholder="No. Gaji / ID eZpay">
+                        </td>
+                    </tr>
+                    <!-- Baris 3: Tujuan Kegunaan -->
+                    <tr>
+                        <td class="font-medium">Tujuan Kegunaan</td>
+                        <td colspan="3" class="p-0">
+                            <input type="text" id="tujuanKegunaan" class="table-input" placeholder="Cth: Operasi Kutipan Hasil / Kaunter Bergerak eZpay">
+                        </td>
+                    </tr>
+                    <!-- Baris 4: No. Telefon -->
+                    <tr>
+                        <td class="font-medium">No. Telefon</td>
+                        <td colspan="3" class="p-0">
+                            <input type="tel" id="noTelefon" class="table-input" placeholder="Cth: 012-3456789">
+                        </td>
+                    </tr>
+                    <!-- Baris 5: Tarikh Pinjam | Tarikh Pulang -->
+                    <tr>
+                        <td class="font-medium">Tarikh Pinjam</td>
+                        <td class="p-0">
+                            <input type="date" id="tarikhPinjam" oninput="syncTarikhPenerimaanFromPinjam(this.value)" onchange="syncTarikhPenerimaanFromPinjam(this.value)" class="table-input">
+                        </td>
+                        <td class="font-medium">Tarikh Pulang</td>
+                        <td class="p-0">
+                            <input type="date" id="tarikhPulang" oninput="syncTarikhPemulanganFromPulang(this.value)" onchange="syncTarikhPemulanganFromPulang(this.value)" class="table-input">
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="text-[12px] italic text-black mt-1">
+                *Diisi oleh peminjam semasa penerimaan peranti handheld eZpay.
+            </p>
+        </section>
+
+        <!-- 5. Bahagian Perakuan Penerimaan Barang Oleh Peminjam -->
+        <section class="mb-4">
+            <h4 class="text-[13.5px] font-bold uppercase text-black mb-1">
+                PERAKUAN PENERIMAAN BARANG OLEH PEMINJAM
+            </h4>
+            <ol class="list-decimal list-inside text-[13px] text-black space-y-0.5 mb-2 pl-1">
+                <li>Saya mengaku telah menerima peranti handheld eZpay beserta aksesori seperti tertera di atas dalam keadaan baik.</li>
+                <li>Dengan ini saya bertanggungjawab di atas sebarang kerosakan atau kehilangan peranti ini sepanjang tempoh penggunaan.</li>
+            </ol>
+
+            <!-- Dua Kotak Tandatangan Bersebelahan -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 border border-dashed border-gray-400 sig-box">
+                <!-- Kotak Kiri: Penerima -->
+                <div class="p-3 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between relative">
+                    <div class="flex justify-between items-center no-print mb-1">
+                        <span class="text-[11px] text-slate-400">Ruang Tandatangan Digital</span>
+                        <button type="button" onclick="clearCanvas('sigPenerima')" class="text-[11px] px-2 py-0.5 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 rounded transition cursor-pointer">
+                            Padam
+                        </button>
+                    </div>
+                    <div class="relative w-full">
+                        <canvas id="sigPenerima" class="sig-canvas"></canvas>
+                        <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
+                    </div>
+                    <p class="text-center text-[13px] font-medium text-black mt-1 mb-3">
+                        Tandatangan &amp; No.Gaji Penerima
+                    </p>
+                    <div class="flex items-center gap-2 text-[13px]">
+                        <label for="tarikhPenerima" class="font-medium whitespace-nowrap">Tarikh :</label>
+                        <input type="date" id="tarikhPenerima" class="form-input-line text-xs">
+                    </div>
+
+                    <!-- Ruang Gambar Kad Pekerja (Penerima) -->
+                    <div class="mt-2.5 pt-2 border-t border-dotted border-gray-300">
+                        <div class="flex items-center justify-between gap-1 mb-1">
+                            <span class="text-[11px] font-semibold text-black">Gambar Kad Pekerja (Penerima):</span>
+                            <div class="no-print flex items-center gap-1">
+                                <label class="text-[10px] px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded font-medium cursor-pointer">
+                                    📷 Ambil / Muat Naik
+                                    <input type="file" id="cardInputPenerima" accept="image/*" capture="environment" class="hidden" onchange="handleIdCardUpload(event, 'penerima')">
+                                </label>
+                                <button type="button" id="clearCardBtnPenerima" onclick="clearIdCard('penerima')" class="hidden text-[10px] px-1.5 py-0.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded cursor-pointer">
+                                    Padam
+                                </button>
+                            </div>
+                        </div>
+                        <div id="cardBoxPenerima" class="w-full h-20 border border-dashed border-gray-300 rounded bg-slate-50/70 flex items-center justify-center overflow-hidden">
+                            <span id="cardPlaceholderPenerima" class="text-[11px] text-slate-400 italic">Tiada lampiran kad pekerja</span>
+                            <img id="cardPreviewPenerima" src="" alt="Kad Pekerja Penerima" class="hidden max-h-full max-w-full object-contain id-card-preview-img">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kotak Kanan: Wakil UMKB (Penerimaan) -->
+                <div class="p-3 flex flex-col justify-between relative">
+                    <div class="flex justify-between items-center no-print mb-1">
+                        <span class="text-[11px] text-slate-400">Ruang Tandatangan Digital</span>
+                        <button type="button" onclick="clearCanvas('sigUmkmTerima')" class="text-[11px] px-2 py-0.5 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 rounded transition cursor-pointer">
+                            Padam
+                        </button>
+                    </div>
+                    <div class="relative w-full">
+                        <canvas id="sigUmkmTerima" class="sig-canvas"></canvas>
+                        <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
+                    </div>
+                    <p class="text-center text-[13px] font-medium text-black mt-1 mb-3">
+                        Tandatangan &amp; No.Gaji wakil UMKB
+                    </p>
+                    <div class="flex items-center gap-2 text-[13px]">
+                        <label for="tarikhUmkmTerima" class="font-medium whitespace-nowrap">Tarikh :</label>
+                        <input type="date" id="tarikhUmkmTerima" class="form-input-line text-xs">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Garisan Pemisah & Nota Pemulangan -->
+        <hr class="border-t-[1.5px] border-black mt-4 mb-1">
+        <p class="text-[12px] italic text-black mb-2">
+            *Diisi oleh peminjam semasa pemulangan peranti.
+        </p>
+
+        <!-- 6. Bahagian Pengesahan Penerimaan Barang Oleh UMKB -->
+        <section>
+            <h4 class="text-[13.5px] font-bold uppercase text-black mb-1.5">
+                PENGESAHAN PENERIMAAN BARANG OLEH UMKB
+            </h4>
+
+            <!-- Dua Kotak Tandatangan Bersebelahan -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 border border-dashed border-gray-400 sig-box">
+                <!-- Kotak Kiri: Pemulang -->
+                <div class="p-3 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between relative">
+                    <div class="flex justify-between items-center no-print mb-1">
+                        <span class="text-[11px] text-slate-400">Ruang Tandatangan Digital</span>
+                        <button type="button" onclick="clearCanvas('sigPemulang')" class="text-[11px] px-2 py-0.5 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 rounded transition cursor-pointer">
+                            Padam
+                        </button>
+                    </div>
+                    <div class="relative w-full">
+                        <canvas id="sigPemulang" class="sig-canvas"></canvas>
+                        <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
+                    </div>
+                    <p class="text-center text-[13px] font-medium text-black mt-1 mb-3">
+                        Tandatangan &amp; No.Gaji Pemulang
+                    </p>
+                    <div class="space-y-1.5 text-[13px]">
+                        <div class="flex items-center gap-2">
+                            <label for="namaPemulang" class="font-medium w-14 whitespace-nowrap">Nama :</label>
+                            <input type="text" id="namaPemulang" class="form-input-line text-xs" placeholder="Nama pemulang">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="tarikhPemulang" class="font-medium w-14 whitespace-nowrap">Tarikh :</label>
+                            <input type="date" id="tarikhPemulang" class="form-input-line text-xs">
+                        </div>
+                    </div>
+
+                    <!-- Ruang Gambar Kad Pekerja (Pemulang) -->
+                    <div class="mt-2.5 pt-2 border-t border-dotted border-gray-300">
+                        <div class="flex items-center justify-between gap-1 mb-1">
+                            <span class="text-[11px] font-semibold text-black">Gambar Kad Pekerja (Pemulang):</span>
+                            <div class="no-print flex items-center gap-1">
+                                <label class="text-[10px] px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded font-medium cursor-pointer">
+                                    📷 Ambil / Muat Naik
+                                    <input type="file" id="cardInputPemulang" accept="image/*" capture="environment" class="hidden" onchange="handleIdCardUpload(event, 'pemulang')">
+                                </label>
+                                <button type="button" id="clearCardBtnPemulang" onclick="clearIdCard('pemulang')" class="hidden text-[10px] px-1.5 py-0.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded cursor-pointer">
+                                    Padam
+                                </button>
+                            </div>
+                        </div>
+                        <div id="cardBoxPemulang" class="w-full h-20 border border-dashed border-gray-300 rounded bg-slate-50/70 flex items-center justify-center overflow-hidden">
+                            <span id="cardPlaceholderPemulang" class="text-[11px] text-slate-400 italic">Tiada lampiran kad pekerja</span>
+                            <img id="cardPreviewPemulang" src="" alt="Kad Pekerja Pemulang" class="hidden max-h-full max-w-full object-contain id-card-preview-img">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kotak Kanan: Wakil UMKB (Pemulangan) -->
+                <div class="p-3 flex flex-col justify-between relative">
+                    <div class="flex justify-between items-center no-print mb-1">
+                        <span class="text-[11px] text-slate-400">Ruang Tandatangan Digital</span>
+                        <button type="button" onclick="clearCanvas('sigUmkmPulang')" class="text-[11px] px-2 py-0.5 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 rounded transition cursor-pointer">
+                            Padam
+                        </button>
+                    </div>
+                    <div class="relative w-full">
+                        <canvas id="sigUmkmPulang" class="sig-canvas"></canvas>
+                        <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
+                    </div>
+                    <p class="text-center text-[13px] font-medium text-black mt-1 mb-3">
+                        Tandatangan &amp; No.Gaji wakil UMKB
+                    </p>
+                    <div class="space-y-1.5 text-[13px]">
+                        <div class="flex items-center gap-2">
+                            <label for="tarikhUmkmPulang" class="font-medium w-14 whitespace-nowrap">Tarikh :</label>
+                            <input type="date" id="tarikhUmkmPulang" class="form-input-line text-xs">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="ulasanUmkm" class="font-medium w-14 whitespace-nowrap">Ulasan :</label>
+                            <input type="text" id="ulasanUmkm" class="form-input-line text-xs" placeholder="Status / catatan pemulangan">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bar Kawalan Bawah (Disembunyikan semasa cetakan) -->
+    <div id="bottomActionBar" class="no-print max-w-[210mm] mx-auto mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 px-1">
+        <p>Tip: Simpan rekod selepas peminjam menandatangani borang supaya terminal dikunci &amp; mudah dicari semasa pemulangan.</p>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="saveFormRecord()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold shadow-xs transition cursor-pointer">
+                Simpan Rekod
+            </button>
+            <button type="button" onclick="printDocument()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg font-medium shadow-xs transition cursor-pointer">
+                Cetak / PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Pengesahan Set Semula (Menggantikan confirm()) -->
+    <div id="resetModal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-100">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <h3 class="text-base font-bold text-slate-800">Buka Borang Baru?</h3>
+            </div>
+            <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+                Tindakan ini akan mengosongkan borang semasa pada skrin untuk pendaftaran pinjaman baharu (rekod yang telah disimpan tidak akan terpadam).
+            </p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" onclick="confirmResetForm()" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition cursor-pointer">
+                    Ya, Borang Baru
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pengesahan Padam Rekod -->
+    <div id="deleteRecordModal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-100">
+            <div class="flex items-center gap-3 text-red-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </div>
+                <h3 class="text-base font-bold text-slate-800">Padam Rekod Kekal?</h3>
+            </div>
+            <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+                Adakah anda pasti ingin memadam rekod pinjaman <strong id="deleteTargetName" class="text-slate-800">ini</strong> daripada pangkalan data? Tindakan ini tidak boleh dikembalikan.
+            </p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" onclick="executeDeleteRecord()" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition cursor-pointer">
+                    Ya, Padam Rekod
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Popup Pengesahan Rekod Telah Disimpan -->
+    <div id="saveSuccessModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4 transition-opacity">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex flex-col items-center text-center mb-4">
+                <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3 ring-4 ring-emerald-50">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h3 id="saveModalTitle" class="text-lg font-bold text-slate-900">Rekod Telah Disimpan!</h3>
+                <p id="saveModalSubtitle" class="text-xs sm:text-sm text-slate-500 mt-1">
+                    Maklumat borang dan tandatangan digital telah berjaya direkodkan ke dalam sistem.
+                </p>
+            </div>
+
+            <!-- Ringkasan Butiran Disimpan -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 mb-5 text-xs space-y-2">
+                <div class="flex justify-between items-center gap-2 border-b border-slate-200/70 pb-1.5">
+                    <span class="text-slate-500">Nama Pemohon:</span>
+                    <span id="savedSummaryName" class="font-bold text-slate-800 text-right">-</span>
+                </div>
+                <div class="flex justify-between items-center gap-2 border-b border-slate-200/70 pb-1.5">
+                    <span class="text-slate-500">No. Gaji / Jabatan:</span>
+                    <span id="savedSummaryDept" class="font-medium text-slate-700 text-right">-</span>
+                </div>
+                <div class="flex justify-between items-center gap-2 border-b border-slate-200/70 pb-1.5">
+                    <span class="text-slate-500">Terminal / No. Siri Aset:</span>
+                    <span id="savedSummaryDevice" class="font-bold text-slate-800 text-right">-</span>
+                </div>
+                <div class="flex justify-between items-center gap-2">
+                    <span class="text-slate-500">Status Rekod:</span>
+                    <span id="savedSummaryStatusBadge" class="px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">Sedang Dipinjam</span>
+                </div>
+                <div class="flex justify-between items-center gap-2 pt-1 border-t border-slate-200/70">
+                    <span class="text-slate-500">Integrasi Google Sheet:</span>
+                    <span id="savedSummarySheetStatus" class="font-semibold text-slate-600 text-right">Belum disambung</span>
+                </div>
+            </div>
+
+            <!-- Butang Tindakan Pantas -->
+            <div class="flex flex-col sm:flex-row gap-2">
+                <button type="button" onclick="closeSaveSuccessModal()" class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs cursor-pointer">
+                    Tutup &amp; Kekal di Borang
+                </button>
+                <button type="button" onclick="goToRecordsFromSaveModal()" class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl cursor-pointer">
+                    Lihat Senarai Rekod
+                </button>
+            </div>
+            <button type="button" onclick="startNewFormFromSaveModal()" class="w-full mt-2.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl cursor-pointer">
+                + Daftar Borang Baharu
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Tetapan Integrasi Google Sheets (Apps Script Webhook) -->
+    <div id="googleSheetModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Simpan Automatik ke Google Sheet</h3>
+                        <p class="text-xs text-slate-500">Hantar setiap rekod pinjaman &amp; pemulangan handheld eZpay ke tab REKOD_PINJAMAN.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGoogleSheetModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-3 text-xs text-slate-700">
+                <div>
+                    <label for="googleSheetWebhookUrl" class="block font-semibold text-slate-800 mb-1">URL Web App Google Apps Script:</label>
+                    <input type="url" id="googleSheetWebhookUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 text-xs">
+                    <p class="text-[11px] text-slate-500 mt-1">Setiap kali butang <strong>Simpan Rekod</strong> diklik, rekod akan disimpan ke tab <strong>REKOD_PINJAMAN</strong> dalam Google Sheet <em>Templat_Rekod_eZpay_UMKB_GoogleSheet</em> (atau helaian yang dipilih) serta mengemaskini status Master Data <strong>PADANAN</strong>.</p>
+                </div>
+
+                <details class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <summary class="font-semibold text-blue-700 cursor-pointer select-none">Panduan &amp; Kod Google Apps Script (Klik untuk buka)</summary>
+                    <ol class="list-decimal list-inside space-y-1 mt-2 text-[11px] text-slate-600 leading-relaxed">
+                        <li>Buka <strong>Google Sheets (Templat_Rekod_eZpay_UMKB_GoogleSheet)</strong> &rarr; klik menu <strong>Extensions &gt; Apps Script</strong>.</li>
+                        <li>Padam kod sedia ada dan tampal kod di bawah, kemudian klik <strong>Save</strong>.</li>
+                        <li>Klik <strong>Deploy &gt; New deployment &gt; Web app</strong>.</li>
+                        <li>Tetapkan <em>Execute as</em>: <strong>Me</strong> dan <em>Who has access</em>: <strong>Anyone</strong>, kemudian salin <strong>Web app URL</strong> ke ruangan di atas.</li>
+                    </ol>
+                    <div class="mt-2 relative">
+                        <pre id="appsScriptCodeBlock" class="bg-slate-900 text-emerald-300 p-2.5 rounded-lg text-[10px] overflow-x-auto leading-normal">function getTargetSheet(ss) {
+  var sheet = ss.getSheetByName("REKOD_PINJAMAN");
+  if (!sheet) {
+    sheet = ss.insertSheet("REKOD_PINJAMAN");
+  }
+  return sheet;
+}
+
+function getAsetDevices(ss) {
+  var asetSheet = ss.getSheetByName("ASET");
+  if (!asetSheet) return [];
+  var lastRow = asetSheet.getLastRow();
+  if (lastRow &lt;= 1) return [];
+  var data = asetSheet.getRange(2, 1, lastRow - 1, Math.max(asetSheet.getLastColumn(), 6)).getDisplayValues();
+  return data.map(function(r) {
+    return {
+      bil: String(r[0] || "").trim(),
+      terminal: String(r[1] || "").trim(),
+      noPendaftaran: String(r[2] || "").trim(),
+      sn: String(r[3] || "").replace(/^'/, "").trim(),
+      sim: String(r[4] || "").replace(/^'/, "").trim(),
+      imei: String(r[5] || "").replace(/^'/, "").trim()
+    };
+  }).filter(function(d) { return d.terminal !== "" &amp;&amp; d.terminal !== "-"; });
+}
+
+function syncStatusToAsetSheet(ss, terminalId, sn, status, namaPemohon, tarikhPinjam, tarikhPulang) {
+  var asetSheet = ss.getSheetByName("ASET");
+  if (!asetSheet) return;
+  var lastRow = asetSheet.getLastRow();
+  if (lastRow &lt;= 1) return;
+  if (asetSheet.getLastColumn() &lt; 8) {
+    asetSheet.getRange(1, 7, 1, 2).setValues([["STATUS SEMASA", "PEMINJAM / CATATAN"]]).setFontWeight("bold").setBackground("#e2e8f0");
+  }
+  var data = asetSheet.getRange(2, 1, lastRow - 1, 4).getDisplayValues();
+  var targetTerm = String(terminalId || "").trim().toUpperCase();
+  var targetSn = String(sn || "").replace(/^'/, "").trim().toUpperCase();
+  for (var i = 0; i &lt; data.length; i++) {
+    var rowTerm = String(data[i][1] || "").trim().toUpperCase();
+    var rowSn = String(data[i][3] || "").replace(/^'/, "").trim().toUpperCase();
+    if ((targetTerm &amp;&amp; rowTerm === targetTerm) || (targetSn &amp;&amp; targetSn !== "-" &amp;&amp; rowSn === targetSn)) {
+      var infoText = status === "Telah Dipulangkan"
+        ? "TERSEDIA (Dipulangkan: " + (tarikhPulang || "-") + ")"
+        : (namaPemohon || "") + " (Pinjam: " + (tarikhPinjam || "-") + ")";
+      asetSheet.getRange(i + 2, 7, 1, 2).setValues([[status, infoText]]);
+      break;
+    }
+  }
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = getTargetSheet(ss);
+  var asetDevices = getAsetDevices(ss);
+  var lastRow = sheet.getLastRow();
+  if (lastRow &lt;= 1) {
+    return ContentService.createTextOutput(JSON.stringify({ records: [], devices: asetDevices })).setMimeType(ContentService.MimeType.JSON);
+  }
+  var maxCols = Math.max(sheet.getLastColumn(), 27);
+  var data = sheet.getRange(2, 1, lastRow - 1, maxCols).getDisplayValues();
+  var records = data.map(function(r) {
+    return {
+      id: String(r[0] || "").trim(),
+      updatedAtStr: String(r[1] || "").trim(),
+      status: String(r[2] || "Sedang Dipinjam").trim(),
+      unitBahagian: String(r[3] || "").trim(),
+      jabatan: String(r[4] || "").trim(),
+      perantiNama: String(r[5] || "").trim(),
+      devTerminal: String(r[6] || "").trim(),
+      devNoPendaftaran: String(r[7] || "").trim(),
+      devSn: String(r[8] || "").replace(/^'/, "").trim(),
+      devImei: String(r[9] || "").replace(/^'/, "").trim(),
+      devSim: String(r[10] || "").replace(/^'/, "").trim(),
+      namaPemohon: String(r[11] || "").trim(),
+      jawatanGred: String(r[12] || "").trim(),
+      noGaji: String(r[13] || "").trim(),
+      tujuanKegunaan: String(r[14] || "").trim(),
+      noTelefon: String(r[15] || "").replace(/^'/, "").trim(),
+      tarikhPinjam: String(r[16] || "").trim(),
+      tarikhPulang: String(r[17] || "").trim(),
+      namaPemulang: String(r[18] || "").trim(),
+      tarikhPemulang: String(r[19] || "").trim(),
+      ulasanUmkm: String(r[20] || "").trim(),
+      idCards: {
+        penerima: String(r[21] || "").trim(),
+        pemulang: String(r[22] || "").trim()
+      },
+      signatures: {
+        sigPenerima: String(r[23] || "").trim(),
+        sigUmkmTerima: String(r[24] || "").trim(),
+        sigPemulang: String(r[25] || "").trim(),
+        sigUmkmPulang: String(r[26] || "").trim()
+      },
+      source: "GoogleSheet"
+    };
+  }).filter(function(rec) { return rec.id !== "" || rec.namaPemohon !== ""; });
+  return ContentService.createTextOutput(JSON.stringify({ records: records.reverse(), devices: asetDevices })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function saveBase64ToDrive(base64DataUrl, fileName) {
+  if (!base64DataUrl || base64DataUrl.indexOf("data:image") !== 0) return base64DataUrl || "";
+  try {
+    var parts = base64DataUrl.split(",");
+    var mimeType = parts[0].match(/:(.*?);/)[1];
+    var bytes = Utilities.base64Decode(parts[1]);
+    var blob = Utilities.newBlob(bytes, mimeType, fileName);
+    var folders = DriveApp.getFoldersByName("UMKB_EZPAY_LAMPIRAN");
+    var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder("UMKB_EZPAY_LAMPIRAN");
+    var file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return "https://lh3.googleusercontent.com/d/" + file.getId();
+  } catch (err) {
+    return base64DataUrl.length &lt; 45000 ? base64DataUrl : "";
+  }
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = getTargetSheet(ss);
+  var data = JSON.parse(e.postData.contents);
+  if (data.action === "delete" &amp;&amp; data.recordId) {
+    var delLastRow = sheet.getLastRow();
+    if (delLastRow &gt; 1) {
+      var delIds = sheet.getRange(2, 1, delLastRow - 1, 1).getValues();
+      for (var d = 0; d &lt; delIds.length; d++) {
+        if (delIds[d][0] === data.recordId) {
+          var rowInfo = sheet.getRange(d + 2, 7, 1, 3).getDisplayValues()[0];
+          syncStatusToAsetSheet(ss, rowInfo[0], rowInfo[2], "Telah Dipulangkan", "", "", "Rekod Dipadam");
+          sheet.deleteRow(d + 2);
+          return ContentService.createTextOutput(JSON.stringify({result: "deleted"})).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({result: "not_found"})).setMimeType(ContentService.MimeType.JSON);
+  }
+  var headers = [
+    "ID REKOD", "MASA KEMASKINI", "STATUS", "UNIT &amp; BAHAGIAN", "JABATAN",
+    "PERANTI", "NO. TERMINAL", "NO. SIRI PENDAFTARAN", "NO. SIRI ASET / S/N", "IMEI1", "SIMCARD NUMBER",
+    "NAMA PEMOHON", "JAWATAN &amp; GRED", "NO GAJI / ID", "TUJUAN KEGUNAAN", "NO TELEFON",
+    "TARIKH PINJAM", "TARIKH PULANG", "NAMA PEMULANG", "TARIKH PEMULANG", "ULASAN UMKB",
+    "KAD PEKERJA PENERIMA", "KAD PEKERJA PEMULANG",
+    "TT PENERIMA", "TT UMKB TERIMA", "TT PEMULANG", "TT UMKB PULANG"
+  ];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#e2e8f0");
+  }
+  var cards = data.idCards || {};
+  var sigs = data.signatures || {};
+  var recTag = (data.recordId || "REC") + "_" + (data.devTerminal || "POS");
+  var cardPenerimaUrl = saveBase64ToDrive(cards.penerima, recTag + "_KAD_PENERIMA.jpg");
+  var cardPemulangUrl = saveBase64ToDrive(cards.pemulang, recTag + "_KAD_PEMULANG.jpg");
+  var sig1Url = saveBase64ToDrive(sigs.sigPenerima, recTag + "_TT_PENERIMA.png");
+  var sig2Url = saveBase64ToDrive(sigs.sigUmkmTerima, recTag + "_TT_UMKB_TERIMA.png");
+  var sig3Url = saveBase64ToDrive(sigs.sigPemulang, recTag + "_TT_PEMULANG.png");
+  var sig4Url = saveBase64ToDrive(sigs.sigUmkmPulang, recTag + "_TT_UMKB_PULANG.png");
+
+  var rowValues = [
+    data.recordId || "", new Date().toLocaleString("ms-MY"), data.status, data.unitBahagian, data.jabatan,
+    (data.perantiNama || "").replace(/\n/g, " "), data.devTerminal, data.devNoPendaftaran,
+    "'" + (data.devSn || ""), "'" + (data.devImei || ""), "'" + (data.devSim || ""),
+    data.namaPemohon, data.jawatanGred, data.noGaji, data.tujuanKegunaan, "'" + (data.noTelefon || ""),
+    data.tarikhPinjam, data.tarikhPulang, data.namaPemulang, data.tarikhPemulang, data.ulasanUmkm,
+    cardPenerimaUrl, cardPemulangUrl, sig1Url, sig2Url, sig3Url, sig4Url
+  ];
+  syncStatusToAsetSheet(ss, data.devTerminal, data.devSn, data.status, data.namaPemohon, data.tarikhPinjam, data.tarikhPulang || data.tarikhPemulang);
+  var lastRow = sheet.getLastRow();
+  if (data.recordId &amp;&amp; lastRow &gt; 1) {
+    var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i &lt; ids.length; i++) {
+      if (ids[i][0] === data.recordId) {
+        sheet.getRange(i + 2, 1, 1, rowValues.length).setValues([rowValues]);
+        return ContentService.createTextOutput(JSON.stringify({result: "updated"})).setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+  }
+  sheet.appendRow(rowValues);
+  return ContentService.createTextOutput(JSON.stringify({result: "inserted"})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                        <button type="button" onclick="copyAppsScriptCode()" class="mt-1.5 px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded text-[11px] font-semibold cursor-pointer">
+                            Salin Kod Skrip
+                        </button>
+                    </div>
+                </details>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-5 pt-3 border-t border-slate-100">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="downloadGoogleSheetTemplate()" class="px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg cursor-pointer">
+                        📄 Templat Kosong
+                    </button>
+                    <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="px-3 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg cursor-pointer">
+                        🔄 Muat Dari Sheet
+                    </button>
+                    <button type="button" onclick="exportAllToCsv()" class="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
+                        ⬇ Eksport Rekod
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeGoogleSheetModal()" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button" onclick="saveGoogleSheetWebhook()" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs cursor-pointer">
+                        Simpan &amp; Sambung Sheet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast -->
+    <div id="toastNotification" class="no-print fixed bottom-5 right-5 bg-slate-800 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        Tindakan berjaya.
+    </div>
+
+    <!-- Skrip Modul Firebase & Logik Aplikasi -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi Firebase daripada persekitaran
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let app, auth, db;
+        let currentUser = null;
+        let allRecords = [];
+        let currentEditingId = null;
+        let currentStatusFilter = 'ALL';
+        let recordIdToDelete = null;
+        let customLogoDataUrl = '';
+        let cardPenerimaDataUrl = '';
+        let cardPemulangDataUrl = '';
+        let googleSheetWebhookUrl = localStorage.getItem('umkb_ezpay_google_sheet_url') || '';
+        let autoSyncIntervalId = null;
+        let syncCountdownSeconds = 60;
+        let isSyncingNow = false;
+        let lastSyncTimeStr = '';
+
+        // =========================================================================
+        // MASTER DATA PADANAN (70 UNIT PERANTI HANDHELD EZPAY: SHEET E + SHEET F)
+        // =========================================================================
+        const MASTER_DEVICES = [{"terminal":"P5846","noPendaftaran":"DBKL/JKEW/01/H/2024/07(S)","sn":"PB0B22CU20514","sim":"8944502401191693096","imei":"862318060158709"},{"terminal":"P5847","noPendaftaran":"DBKL/JKEW/01/H/2024/08(S)","sn":"PB0B22CU20868","sim":"8944502401191693088","imei":"862318060166223"},{"terminal":"P5848","noPendaftaran":"DBKL/JKEW/01/H/2024/09(S)","sn":"PB0B22CU20939","sim":"8944502401191693005","imei":"862318060161927"},{"terminal":"P5849","noPendaftaran":"DBKL/JKEW/01/H/2024/10(S)","sn":"PB0B22CU20988","sim":"8944502401191692890","imei":"862318060168369"},{"terminal":"P5850","noPendaftaran":"DBKL/JKEW/01/H/2024/11(S)","sn":"PB0B22CU20519","sim":"8944502401191692924","imei":"862318060158386"},{"terminal":"P5851","noPendaftaran":"DBKL/JKEW/01/H/2024/12(S)","sn":"PB0B22CT20040","sim":"8944502401191692932","imei":"862318060136887"},{"terminal":"P5852","noPendaftaran":"DBKL/JKEW/01/H/2024/13(S)","sn":"PB0B22CU20177","sim":"8944502401191693070","imei":"862318060147082"},{"terminal":"P5853","noPendaftaran":"DBKL/JKEW/01/H/2024/14(S)","sn":"PB0B22CU20699","sim":"8944502401191693104","imei":"862318060162701"},{"terminal":"P5854","noPendaftaran":"DBKL/JKEW/01/H/2024/15(S)","sn":"PB0B22CU20726","sim":"8944502401191692957","imei":"862318060157040"},{"terminal":"P5855","noPendaftaran":"DBKL/JKEW/01/H/2024/16(S)","sn":"PB0B22CT20077","sim":"8944502401191692940","imei":"862318060137661"},{"terminal":"P5856","noPendaftaran":"DBKL/JKEW/01/H/2024/17(S)","sn":"PB0B22CU21058","sim":"8944502401191693138","imei":"862318060169961"},{"terminal":"P5857","noPendaftaran":"DBKL/JKEW/01/H/2024/18(S)","sn":"PB0B22CU20697","sim":"8944502401191693120","imei":"862318060157289"},{"terminal":"P5858","noPendaftaran":"DBKL/JKEW/01/H/2024/19(S)","sn":"PB0B22CT20263","sim":"8944502401191693112","imei":"862318060141481"},{"terminal":"P5859","noPendaftaran":"DBKL/JKEW/01/H/2024/20(S)","sn":"PB0B22CU20776","sim":"8944502401191693153","imei":"862318060164509"},{"terminal":"P5860","noPendaftaran":"DBKL/JKEW/01/H/2024/21(S)","sn":"PB0B22CU20136","sim":"8944502401191693146","imei":"862318060148882"},{"terminal":"P5861","noPendaftaran":"DBKL/JKEW/01/H/2024/22(S)","sn":"PB0B231320002","sim":"8944502401191693187","imei":"862318060160325"},{"terminal":"P5862","noPendaftaran":"DBKL/JKEW/01/H/2024/23(S)","sn":"PB0B22CT20048","sim":"8944502401191693203","imei":"862318060136788"},{"terminal":"P5863","noPendaftaran":"DBKL/JKEW/01/H/2024/24(S)","sn":"PB0B22CT20001","sim":"8944502401191693195","imei":"862318060136044"},{"terminal":"P5864","noPendaftaran":"DBKL/JKEW/01/H/2024/25(S)","sn":"PB0B22CT20281","sim":"8944502401191693161","imei":"862318060141820"},{"terminal":"P5865","noPendaftaran":"DBKL/JKEW/01/H/2024/26(S)","sn":"PB0B22CU21122","sim":"8944502401191693179","imei":"862318060170183"},{"terminal":"P5866","noPendaftaran":"DBKL/JKEW/01/H/2024/27(S)","sn":"PB0B22CT20068","sim":"8944502401191693377","imei":"862318060137448"},{"terminal":"P5867","noPendaftaran":"DBKL/JKEW/01/H/2024/28(S)","sn":"PB0B22CU20977","sim":"8944502401191694896","imei":"862318060168120"},{"terminal":"P5868","noPendaftaran":"DBKL/JKEW/01/H/2024/29(S)","sn":"PB0B22CU20714","sim":"8944502401191694888","imei":"862318060163204"},{"terminal":"P5869","noPendaftaran":"DBKL/JKEW/01/H/2024/30(S)","sn":"PB0B22CS20045","sim":"8944502401191693393","imei":"862318060135665"},{"terminal":"P5870","noPendaftaran":"DBKL/JKEW/01/H/2024/31(S)","sn":"PB0B22CT20055","sim":"8944502401191693385","imei":"862318060137182"},{"terminal":"P5871","noPendaftaran":"DBKL/JKEW/01/H/2024/32(S)","sn":"PB0B22CT20457","sim":"8944502401191693427","imei":"862318060145029"},{"terminal":"P5872","noPendaftaran":"DBKL/JKEW/01/H/2024/33(S)","sn":"PB0B22CT20418","sim":"8944502401191693419","imei":"862318060144626"},{"terminal":"P5873","noPendaftaran":"DBKL/JKEW/01/H/2024/34(S)","sn":"PB0B22CT20375","sim":"8944502401191693401","imei":"862318060143362"},{"terminal":"P5874","noPendaftaran":"DBKL/JKEW/01/H/2024/35(S)","sn":"PB0B22CU20205","sim":"8944502401191693443","imei":"862318060150201"},{"terminal":"P5875","noPendaftaran":"DBKL/JKEW/01/H/2024/36(S)","sn":"PB0B22CT20236","sim":"8944502401191693435","imei":"862318060140665"},{"terminal":"P5876","noPendaftaran":"DBKL/JKEW/01/H/2024/37(S)","sn":"PB0B22CU20133","sim":"8944502401191693062","imei":"862318060148767"},{"terminal":"P5877","noPendaftaran":"DBKL/JKEW/01/H/2024/38(S)","sn":"PB0B22CU20778","sim":"8944502401191693054","imei":"862318060164681"},{"terminal":"P5878","noPendaftaran":"DBKL/JKEW/01/H/2024/39(S)","sn":"PB0B22CU20077","sim":"8944502401191693047","imei":"862318060145763"},{"terminal":"P5879","noPendaftaran":"DBKL/JKEW/01/H/2024/40(S)","sn":"PPB0B2CT20183","sim":"8944502401191693039","imei":"862318060139725"},{"terminal":"P5880","noPendaftaran":"DBKL/JKEW/01/H/2024/41(S)","sn":"PB0B22CU20080","sim":"8944502401191693021","imei":"862318060145821"},{"terminal":"P5881","noPendaftaran":"DBKL/JKEW/01/H/2024/42(S)","sn":"PB0B22CS20018","sim":"8944502401191693013","imei":"862318060134486"},{"terminal":"P5882","noPendaftaran":"DBKL/JKEW/01/H/2024/43(S)","sn":"PB0B22CS20043","sim":"8944502401191692922","imei":"862318060135707"},{"terminal":"P5883","noPendaftaran":"DBKL/JKEW/01/H/2024/44(S)","sn":"PB0B22CT20344","sim":"8944502401191692981","imei":"862318060142901"},{"terminal":"P5884","noPendaftaran":"DBKL/JKEW/01/H/2024/45(S)","sn":"PB0B22CU20901","sim":"8944502401191692973","imei":"862318060162685"},{"terminal":"P5885","noPendaftaran":"DBKL/JKEW/01/H/2024/46(S)","sn":"PB0B22CS20102","sim":"8944502401191692965","imei":"862318060134288"},{"terminal":"P5886","noPendaftaran":"DBKL/JKEW/01/H/2024/47(S)","sn":"PB0B22CU21296","sim":"8944502401191693328","imei":"862318060171264"},{"terminal":"P5887","noPendaftaran":"DBKL/JKEW/01/H/2024/48(S)","sn":"PB0B22CV20036","sim":"8944502401191693369","imei":"862318060144063"},{"terminal":"P5888","noPendaftaran":"DBKL/JKEW/01/H/2024/49(S)","sn":"PB0B231320009","sim":"8944502401191694995","imei":"862318060172262"},{"terminal":"P5889","noPendaftaran":"DBKL/JKEW/01/H/2024/50(S)","sn":"PB0B22CU20495","sim":"8944502401191693559","imei":"862318060154807"},{"terminal":"P5890","noPendaftaran":"DBKL/JKEW/01/H/2024/51(S)","sn":"PB0B231320033","sim":"8944502401191693484","imei":"862318060172783"},{"terminal":"P5891","noPendaftaran":"DBKL/JKEW/01/H/2024/52(S)","sn":"PB0B22CU21262","sim":"8944502401191693476","imei":"862318060154161"},{"terminal":"P5892","noPendaftaran":"DBKL/JKEW/01/H/2024/53(S)","sn":"PB0B22CV20025","sim":"8944502401191693351","imei":"862318060168823"},{"terminal":"P5893","noPendaftaran":"DBKL/JKEW/01/H/2024/54(S)","sn":"PB0B231420025","sim":"8944502401191693336","imei":"862318060173286"},{"terminal":"P5894","noPendaftaran":"DBKL/JKEW/01/H/2024/55(S)","sn":"PB0B22CU21308","sim":"8944502401191693344","imei":"862318060171488"},{"terminal":"P5895","noPendaftaran":"DBKL/JKEW/01/H/2024/56(S)","sn":"PB0B22CU20314","sim":"8944502401191693310","imei":"862318060152645"},{"terminal":"P5896","noPendaftaran":"DBKL/JKEW/01/H/2024/57(S)","sn":"PB0B22CU21077","sim":"8944502401191693450","imei":"862318060169144"},{"terminal":"P5897","noPendaftaran":"DBKL/JKEW/01/H/2024/58(S)","sn":"PB0B22CU21201","sim":"8944502401191693468","imei":"862318060166124"},{"terminal":"P5898","noPendaftaran":"DBKL/JKEW/01/H/2024/59(S)","sn":"PB0B22CU21225","sim":"8944502401191693567","imei":"862318060166744"},{"terminal":"P5899","noPendaftaran":"DBKL/JKEW/01/H/2024/60(S)","sn":"PB0B22CU21181","sim":"8944502401191693575","imei":"862318060159947"},{"terminal":"P5900","noPendaftaran":"DBKL/JKEW/01/H/2024/61(S)","sn":"PB0B22CU20014","sim":"8944502401191693591","imei":"862318060145664"},{"terminal":"P5901","noPendaftaran":"DBKL/JKEW/01/H/2024/62(S)","sn":"PB0B22CU20426","sim":"8944502401191693609","imei":"862318060155242"},{"terminal":"P5902","noPendaftaran":"DBKL/JKEW/01/H/2024/63(S)","sn":"PB0B22CT20214","sim":"8944502401191693583","imei":"862318060140541"},{"terminal":"P5903","noPendaftaran":"DBKL/JKEW/01/H/2024/64(S)","sn":"PB0B22CT20280","sim":"8944502401191693625","imei":"862318060141804"},{"terminal":"P5904","noPendaftaran":"DBKL/JKEW/01/H/2024/65(S)","sn":"PB0B22CU20070","sim":"8944502401191693617","imei":"862318060145482"},{"terminal":"P5905","noPendaftaran":"DBKL/JKEW/01/H/2024/66(S)","sn":"PB0B22CV20020","sim":"8944502401191693633","imei":"862318060172221"},{"terminal":"P5906","noPendaftaran":"DBKL/JKEW/01/H/2024/67(S)","sn":"PB0B22CT20071","sim":"8944502401191693286","imei":"862318060137562"},{"terminal":"P5907","noPendaftaran":"DBKL/JKEW/01/H/2024/68(S)","sn":"PB0B22CT20292","sim":"8944502401191693294","imei":"862318060142042"},{"terminal":"P5908","noPendaftaran":"DBKL/JKEW/01/H/2024/69(S)","sn":"PB0B22CU21135","sim":"8944502401191693245","imei":"862318060170126"},{"terminal":"P5909","noPendaftaran":"DBKL/JKEW/01/H/2024/70(S)","sn":"PB0B22CU20477","sim":"8944502401191693237","imei":"862318060152967"},{"terminal":"P5910","noPendaftaran":"DBKL/JKEW/01/H/2024/71(S)","sn":"PB0B22CU21156","sim":"8944502401191693211","imei":"862318060170902"},{"terminal":"P5911","noPendaftaran":"DBKL/JKEW/01/H/2024/72(S)","sn":"PB0B22CU21197","sim":"8944502401191693229","imei":"862318060166264"},{"terminal":"P5912","noPendaftaran":"DBKL/JKEW/01/H/2024/73(S)","sn":"PB0B22CU21126","sim":"8944502401191692379","imei":"862318060170324"},{"terminal":"P5913","noPendaftaran":"DBKL/JKEW/01/H/2024/74(S)","sn":"PB0B22CS20070","sim":"8944502401191693278","imei":"862318060135269"},{"terminal":"P5914","noPendaftaran":"DBKL/JKEW/01/H/2024/75(S)","sn":"PB0B22CU20042","sim":"8944502401191693260","imei":"862318060146647"},{"terminal":"P5915","noPendaftaran":"DBKL/JKEW/01/H/2024/76(S)","sn":"PB0B22CU20947","sim":"8944502401191693252","imei":"862318060164723"},{"terminal":"DEVPOS","noPendaftaran":"-","sn":"-","sim":"-","imei":"-"},{"terminal":"S001","noPendaftaran":"-","sn":"-","sim":"-","imei":"-"},{"terminal":"P5596(S002)","noPendaftaran":"-","sn":"-","sim":"-","imei":"-"},{"terminal":"DEVMPOS","noPendaftaran":"-","sn":"-","sim":"-","imei":"-"},{"terminal":"S005","noPendaftaran":"-","sn":"-","sim":"-","imei":"-"}];
+
+        // =========================================================================
+        // DIREKTORI PENGGUNA EZPAY (SHEET D) UNTUK ISI PANTAS PEMOHON
+        // =========================================================================
+        const MASTER_STAFF = [{"nama":"ABDUL RAHMAN BIN JEBAH","idPengguna":"323","idEzpay":"89090614@5693","tel":"01164909004","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ADAM BIN ABDUL RAHIM","idPengguna":"289","idEzpay":"84092814@6157","tel":"0176989591","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"ADIB ARIFAH BINTI MANSUR","idPengguna":"404","idEzpay":"91091110@5608","tel":"0134150988","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"AHMAD ASYRAF BIN MOHAMED","idPengguna":"327","idEzpay":"87081905@5747","tel":"","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"AHMAD IZZUDDIN BIN ZULKANAIN","idPengguna":"185","idEzpay":"94101514@6235","tel":"0136969007","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"AHMAD TAUFIQ BIN SAFIAN","idPengguna":"392","idEzpay":"87063056@5807","tel":"0176136761","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"AIMAN ADHWA BIN FAZLI","idPengguna":"224","idEzpay":"00012114@0449","tel":"0134080295","jabatan":"JABATAN PENILAIAN DAN PENGURUSAN HARTA","peranan":"PEGAWAI KUTIPAN"},{"nama":"AINOL RAFIQY BIN RUSNI","idPengguna":"376","idEzpay":"95051501@6511","tel":"0173617684","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"AKMALAILA BINTI YAHYA","idPengguna":"179","idEzpay":"69060308@5826","tel":"0176861424","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI PENYELIA"},{"nama":"ALIAH BINTI ABDUL KARIM","idPengguna":"117","idEzpay":"aliah","tel":"0124869443","jabatan":"JABATAN KEWANGAN","peranan":"SUPERADMIN"},{"nama":"AMIRUL AQIEL BIN MOHD RAMLI","idPengguna":"379","idEzpay":"97051414@5993","tel":"0182662435","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ASMARANI BINTI KOSHAERI @ ABDULLAH","idPengguna":"290","idEzpay":"86052738@6078","tel":"0183722334","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"ASWAN HALIL BIN MOHD WAZIB","idPengguna":"119","idEzpay":"79112014@5647","tel":"0163465305","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI PENYELIA"},{"nama":"AZRUL BIN ABDUL WAHAB","idPengguna":"118","idEzpay":"78110814@5805","tel":"0175538779","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"BADRUL BIN AHMAD","idPengguna":"403","idEzpay":"80032514@5159","tel":"0183782527","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"BADRUL ZAMAN BIN MUSA","idPengguna":"107","idEzpay":"85033114@5417","tel":"0172065379","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"DEWI FAIRUZ RUHAIZA BINTI KAMARUDIN","idPengguna":"144","idEzpay":"88060656@5224","tel":"0123211366","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"EFTRAH BINTI NORDIN","idPengguna":"306","idEzpay":"95031908@5966","tel":"01116657236","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ERMA SURIYA BINTI BAHARIN","idPengguna":"348","idEzpay":"80092010@5370","tel":"0176172109","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"EZATUL AISHAH BINTI SUFFIAN","idPengguna":"245","idEzpay":"99102401@5152","tel":"0103364061","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"FAIZUL BIN WAHAP","idPengguna":"393","idEzpay":"92021013@6275","tel":"0111013077","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"FARAH BTE KALDIN","idPengguna":"338","idEzpay":"89081923@5228","tel":"0126215484","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"FARRUL AZZLAN BIN MAHADI","idPengguna":"314","idEzpay":"89030708@5887","tel":"0175632344","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"FAUZIAH BINTI JAMIL@ABDULLAH","idPengguna":"399","idEzpay":"75091011@5070","tel":"0182228087","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"HANI NAJWA BINTI HANIP","idPengguna":"275","idEzpay":"99071514@5728","tel":"0172901205","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"HAYATI BINTI AB LLAH","idPengguna":"322","idEzpay":"80083103@5470","tel":"0109315297","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"HOSNOL HOTIMAH BINTI MUHAMAD SAINI","idPengguna":"296","idEzpay":"85032114@5114","tel":"0173803652","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"INTAN NORAIN BINTI UZIR","idPengguna":"319","idEzpay":"83111608@6422","tel":"0123580073","jabatan":"JABATAN PERANCANGAN BANDARAYA","peranan":"PEGAWAI KUTIPAN"},{"nama":"IZWAL BIN MUHAMMAD ZUHAIDI","idPengguna":"409","idEzpay":"92072608@5827","tel":"0195022373","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"JANARTHANAN A/L KALIRASS","idPengguna":"351","idEzpay":"89122906@5569","tel":"0192353801","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"JUNAIDAH BINTI ABD AZIZ","idPengguna":"401","idEzpay":"78072110@5372","tel":"0189741654","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"KAMAL FIKRI BIN KAMAL SUHAIMI","idPengguna":"135","idEzpay":"kamal@laureate.com.my","tel":"0172741017","jabatan":"JABATAN KEWANGAN","peranan":"SUPERADMIN"},{"nama":"KAVINTHIRANRAJ A/L KUMARASAMY","idPengguna":"329","idEzpay":"92092014@5993","tel":"0136458205","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"KHAIRUDIN BIN RAMLI","idPengguna":"171","idEzpay":"84081905@5037","tel":"01137388488","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI PENYELIA"},{"nama":"KHAIRUL HAFIZ BIN AHMAD PAYUMI","idPengguna":"139","idEzpay":"82071912@5001","tel":"0173802275","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"LAILI NOOR HILA BINTI TALIB","idPengguna":"308","idEzpay":"85122314@5000","tel":"0193745582","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"LIDIAWATI BINTI MUSALI","idPengguna":"331","idEzpay":"83020914@5044","tel":"0123774555","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MAT ROZI BIN HAMAT","idPengguna":"345","idEzpay":"76013003@5407","tel":"0122352598","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MATHAVAN KUTTY A/L PARAMES KUMAR","idPengguna":"352","idEzpay":"85081714@6145","tel":"0175330366","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHAMAD FIRDAUS BIN OMAR","idPengguna":"121","idEzpay":"92073002@5915","tel":"01128665330","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHAMAD HAKIM BIN AHMAD","idPengguna":"232","idEzpay":"95082514@6901","tel":"01123061233","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHAMAD HASIFFUDIN BIN ABDULLAH","idPengguna":"395","idEzpay":"94082106@5021","tel":"01125404594","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"MOHAMAD RIZUAN BIN ZOLRAHIM","idPengguna":"153","idEzpay":"90072710@6193","tel":"0163034690","jabatan":"JABATAN PERANCANGAN BANDARAYA","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHAMAD ZAMRI BIN MAT BASIR","idPengguna":"394","idEzpay":"85110506@5579","tel":"0193223214","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"MOHAMMAD ADLI BIN JAMAL","idPengguna":"134","idEzpay":"97040802@5955","tel":"0197627937","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHAMMAD AMIN BIN IBRAHIM","idPengguna":"334","idEzpay":"82081614@6285","tel":"0123801082","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHAMMAD FITRI SYAZWI BIN NAZRI","idPengguna":"408","idEzpay":"99071110@5649","tel":"0132187356","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD AMIRUL ILHAM BIN MOHAMED","idPengguna":"32","idEzpay":"92013006@5403","tel":"0129466976","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD ASHAARI BIN ABD RAZAK","idPengguna":"235","idEzpay":"79111914@6095","tel":"01170727966","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI PRINT RESIT"},{"nama":"MOHD AZRI BIN RAMLY","idPengguna":"349","idEzpay":"89112214@6799","tel":"0173909060","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD FAIZAL BIN ABDUL RAHMAN","idPengguna":"219","idEzpay":"76050705@5011","tel":"0162804754","jabatan":"JABATAN PENGURUSAN SUMBER MANUSIA","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD FIRDAUS BIN ABU SAMAH","idPengguna":"362","idEzpay":"82011704@5223","tel":"01121008868","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD KHAIRIL BIN AWANG","idPengguna":"397","idEzpay":"87110103@5653","tel":"0193223214","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"MOHD NAZRI BIN HASHIM","idPengguna":"190","idEzpay":"74011714@6171","tel":"0162811298","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD NOORHAFIZ BIN MASWAN","idPengguna":"180","idEzpay":"80061914@5007","tel":"0126258520","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD RAZES BIN TARIMIN","idPengguna":"336","idEzpay":"razes","tel":"0194441170","jabatan":"JABATAN KEWANGAN","peranan":"SUB-ADMIN"},{"nama":"MOHD SHAFFIK BIN ABDULLAH","idPengguna":"192","idEzpay":"89072856@5029","tel":"0103911209","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD SUPIAN BIN HASHIM","idPengguna":"346","idEzpay":"79010108@7061","tel":"0166957956","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD YASIR BIN ABD LATIFF","idPengguna":"330","idEzpay":"82081208@5219","tel":"0103632794","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MOHD ZIAHAFIDZ BIN MOHD ZAMANI","idPengguna":"287","idEzpay":"81101714@5249","tel":"0133616212","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI PENYELIA"},{"nama":"MOHD ZULHAFISZAN BIN ZULKIFLI","idPengguna":"194","idEzpay":"82120604@5035","tel":"0193304765","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMAD BIN HAMDAN","idPengguna":"189","idEzpay":"85031101@5885","tel":"0122346428","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMAD FARID BIN SINWANI","idPengguna":"293","idEzpay":"93112010@6041","tel":"0172355015","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMAD SAIFUL AZHAR BIN ZAINUDIN","idPengguna":"255","idEzpay":"86032733@5575","tel":"0173163428","jabatan":"JABATAN PENILAIAN DAN PENGURUSAN HARTA","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMAD SHAH REZZA BIN MOHAMAD AINI","idPengguna":"251","idEzpay":"92111714@6641","tel":"0173077425","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMAD SHARIE BIN HARIP","idPengguna":"288","idEzpay":"87090814@6341","tel":"0136037678","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD ADIB BIN PASIHUDDIN","idPengguna":"411","idEzpay":"96030710@6319","tel":"01129358954","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD AFIQ BIN ZULFAHMI","idPengguna":"328","idEzpay":"89102114@6669","tel":"","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD ARIF BIN DASRIZAL","idPengguna":"122","idEzpay":"93082014@6437","tel":"0182109803","jabatan":"JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD ASYRAF BIN NAZAR","idPengguna":"324","idEzpay":"89030214@6599","tel":"01121067501","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD AZFAR BIN WAZIR","idPengguna":"265","idEzpay":"88113056@5329","tel":"0187787987","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD AZWAN BIN AHMAD JOHAIRI","idPengguna":"398","idEzpay":"95021414@6283","tel":"0193223214","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"MUHAMMAD FADZRUL AKMAL BIN BISMI","idPengguna":"294","idEzpay":"93083102@5227","tel":"0173709967","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD FAIZUL BIN SEDEK","idPengguna":"236","idEzpay":"94062714@6653","tel":"0129274621","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD FIKRY AZRAI BIN AHMAD AHZREEN","idPengguna":"184","idEzpay":"95021110@6091","tel":"0193861290","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD IKMAL HARITH BIN BADRUL HISHAM","idPengguna":"182","idEzpay":"92070310@5629","tel":"0194811967","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD NAZIH BIN ZAINAL","idPengguna":"297","idEzpay":"93092314@7045","tel":"0182480993","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHAMMAD SHAFIQ BIN MOHD TAHIR","idPengguna":"350","idEzpay":"96011614@6131","tel":"0135265976","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"MUHD DANIAL IKHWAN BIN BAHARIN","idPengguna":"410","idEzpay":"96081402@5935","tel":"0147591472","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NASHRUL HELMI BIN KAMARUDZAMAN","idPengguna":"325","idEzpay":"99100514@5031","tel":"01160683039","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NASRUDDIN BIN NORDIN","idPengguna":"249","idEzpay":"88120656@5641","tel":"0134150988","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI PENYELIA"},{"nama":"NOOR ADILAH BINTI ANIOL JAMAL","idPengguna":"246","idEzpay":"00061514@0086","tel":"0182174712","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOOR AZRINA BINTI AZIZ","idPengguna":"347","idEzpay":"83030502@5050","tel":"0172722984","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOOR AZWALINA BINTI AHMAD SUNGIP","idPengguna":"337","idEzpay":"81110110@6058","tel":"0166828565","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOORIANA BINTI JAMAL","idPengguna":"247","idEzpay":"81061214@5038","tel":"0135005081","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOR AIDA BINTI AZMAN","idPengguna":"277","idEzpay":"97120114@5356","tel":"01159530979","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOR AMALINA BINTI ARBAIN","idPengguna":"407","idEzpay":"86121456@6478","tel":"0123241412","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOR DIANA BINTI MAZLI","idPengguna":"405","idEzpay":"93062814@6808","tel":"0174810097","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NOR HAFIZAH BINTI MOHD GHAZALI","idPengguna":"339","idEzpay":"norhafizah@ezpay.dbkl.gov.my","tel":"","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI PENYELIA"},{"nama":"NORAZIRA BINTI MOHD ARSAD","idPengguna":"225","idEzpay":"94030714@5686","tel":"0197007498","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NORDIANA BINTI HASSAN","idPengguna":"315","idEzpay":"84060914@5704","tel":"01160514227","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NORHASLINDA HAMIDUN","idPengguna":"368","idEzpay":"86100743@6208","tel":"0103653364","jabatan":"JABATAN KEWANGAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NORLIZAH BINTI AB ESAM","idPengguna":"310","idEzpay":"87092730@5272","tel":"0122829725","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NORNAJWA AMANI BINTI IBRAHIM","idPengguna":"222","idEzpay":"99061914@5832","tel":"0183505316","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NORSHAZA SHAHIRA BINTI SUKOR","idPengguna":"371","idEzpay":"87050305@5302","tel":"0164141641","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NORZENITH DIABU BINTI SHAHBUDIN","idPengguna":"116","idEzpay":"norzenith@dbkl.gov.my","tel":"0182214980","jabatan":"JABATAN KEWANGAN","peranan":"SUPERADMIN"},{"nama":"NUR AMIRAH BINTI MOKHTAR","idPengguna":"143","idEzpay":"88012714@5310","tel":"0176887576","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR ATIQAH BINTI ZAKARIA","idPengguna":"159","idEzpay":"nuratiqah","tel":"0176278528","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"NUR DANIA BATRISYA BINTI WAN RAZLI","idPengguna":"406","idEzpay":"04092714@1068","tel":"0173504877","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR FADILA BINTI DOLLAH","idPengguna":"299","idEzpay":"96082814@5102","tel":"0147197620","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR HAZIQAH BINTI MANSOR","idPengguna":"386","idEzpay":"94011114@6214","tel":"0133284845","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR MUHAMMAD FAHIM BIN AZMI","idPengguna":"344","idEzpay":"90092203@5319","tel":"0136244686","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR NASRIN BINTI ABDUL AZIZ","idPengguna":"367","idEzpay":"99071911@5462","tel":"0109017926","jabatan":"JABATAN PENILAIAN DAN PENGURUSAN HARTA","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR SYAMIMI BINTI MOHD HANIPAH","idPengguna":"238","idEzpay":"95073014@5586","tel":"0182894558","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NUR SYAZWANI BINTI NASIR","idPengguna":"313","idEzpay":"93110214@5848","tel":"0173064705","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURAMALINA FARHAH BINTI MOHD JEFRI","idPengguna":"298","idEzpay":"93082201@5596","tel":"0189220742","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURLIYANA BINTI KAMARUDDIN","idPengguna":"295","idEzpay":"96050208@6552","tel":"0174402114","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURUL AMIRA BINTI AYUB","idPengguna":"378","idEzpay":"amira8556@gmail.com","tel":"0169307261","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI PENYELIA"},{"nama":"NURUL ASMAHANI BINTI GHAZALI","idPengguna":"300","idEzpay":"99092708@5958","tel":"0194634036","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURUL HAZWANI BINTI KHAIRUL ANUR@ANUAR","idPengguna":"301","idEzpay":"98101004@5052","tel":"0126522665","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURUL HUSNA BINTI YUSOF","idPengguna":"292","idEzpay":"90010208@5230","tel":"0133149372","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURUL IZZATI BINTI AHMAD DAUD","idPengguna":"412","idEzpay":"99080509@5058","tel":"0169811402","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURUL NASUHA BINTI MUHAMAD NAIM","idPengguna":"335","idEzpay":"92010709@5006","tel":"0134094752","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURUL SALWA BINTI BERHANUDDIN","idPengguna":"312","idEzpay":"99120214@5970","tel":"01127028868","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"NURULJANNAH BINTI MD NASIR","idPengguna":"321","idEzpay":"91090714@6896","tel":"0172055207","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ROSMAINE BIN GHAZALI","idPengguna":"228","idEzpay":"76122802@5607","tel":"01126235176","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"ROSMAN BIN ROSLI","idPengguna":"115","idEzpay":"rosman","tel":"0175690640","jabatan":"JABATAN KEWANGAN","peranan":"SUPERADMIN"},{"nama":"ROSNANI BINTI MAMAT","idPengguna":"257","idEzpay":"77051003@5184","tel":"0107776281","jabatan":"JABATAN PENILAIAN DAN PENGURUSAN HARTA","peranan":"PEGAWAI KUTIPAN"},{"nama":"RUSMIDAH BINTI ISMAIL","idPengguna":"354","idEzpay":"81071303@5540","tel":"0199000585","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"SAKINAH BINTI MANSOR","idPengguna":"220","idEzpay":"90082414@5856","tel":"0129803427","jabatan":"JABATAN PENGURUSAN SUMBER MANUSIA","peranan":"PEGAWAI KUTIPAN"},{"nama":"SHAREEN BINTI OMAR","idPengguna":"132","idEzpay":"shareen@ezpay.dbkl.gov.my","tel":"0196061870","jabatan":"JABATAN KEWANGAN","peranan":"PEGAWAI PENYELIA"},{"nama":"SHARIN AZNAM BIN MD KHALID","idPengguna":"152","idEzpay":"66051108@5733","tel":"0192359854","jabatan":"JABATAN PERANCANGAN BANDARAYA","peranan":"PEGAWAI KUTIPAN"},{"nama":"SHUMIHAH BINTI CHE MOHAMED","idPengguna":"187","idEzpay":"82070103@5788","tel":"0173330895","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"SITI HAIDA BINTI YUSOF","idPengguna":"333","idEzpay":"siti@ezpay.dbkl.gov.my","tel":"0122976546","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI PENYELIA"},{"nama":"SITI NAIMAH BINTI NIK YAHYA","idPengguna":"355","idEzpay":"89012914@6324","tel":"0182238584","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"SITI NURZULAIKA BINTI MOHD ZURIDAN","idPengguna":"372","idEzpay":"99101214@5638","tel":"0182110482","jabatan":"JABATAN PERANCANGAN BANDARAYA","peranan":"PEGAWAI KUTIPAN"},{"nama":"SITI SALWA BINTI AB RAHMAN","idPengguna":"86","idEzpay":"92100814@5412","tel":"0128600921","jabatan":"JABATAN PENILAIAN DAN PENGURUSAN HARTA","peranan":"PEGAWAI KUTIPAN"},{"nama":"SRI AYUNI BINTI MOHD ZAINI","idPengguna":"375","idEzpay":"84090102@5144","tel":"0177337687","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI PENYELIA"},{"nama":"SURESH KUMAR A/L SELVANATHAN","idPengguna":"332","idEzpay":"82010910@5417","tel":"0146663759","jabatan":"JABATAN KESIHATAN DAN ALAM SEKITAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"SYTI NUR KAMELA BINTI KAMARUDIN","idPengguna":"291","idEzpay":"88062956@5198","tel":"0172483031","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"THENESKUMAR A/L MURTY","idPengguna":"396","idEzpay":"96072505@5227","tel":"0193223214","jabatan":"JABATAN PENGUATKUASAAN","peranan":"JPK TUNAI"},{"nama":"WAN AHMADEE BIN WAN BAKAR","idPengguna":"373","idEzpay":"69031602@5679","tel":"0133879113","jabatan":"JABATAN PERANCANGAN BANDARAYA","peranan":"PEGAWAI KUTIPAN"},{"nama":"WAN MOHD ASYRAF BIN WAN ARIF","idPengguna":"370","idEzpay":"82062114@5231","tel":"0126614817","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"WAN NOOR AFIZA BINTI WAN ABDUL MUBIN","idPengguna":"110","idEzpay":"afiza","tel":"0129711406","jabatan":"JABATAN KEWANGAN","peranan":"SUPERADMIN"},{"nama":"YUSLAN BIN YUSOF","idPengguna":"125","idEzpay":"92021803@5161","tel":"0173542632","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"YUSNEEDA BINTI YACOB","idPengguna":"311","idEzpay":"80111414@5698","tel":"0109646243","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ZAINAL BIN AHMAD","idPengguna":"320","idEzpay":"71062901@5645","tel":"0132238882","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ZAINOL RASHID RAZALI","idPengguna":"113","idEzpay":"zainol","tel":"0182220822","jabatan":"JABATAN KEWANGAN","peranan":"SUPERADMIN"},{"nama":"ZAKIYAH BINTI YAHYA","idPengguna":"369","idEzpay":"95032214@5376","tel":"0143687106","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"},{"nama":"ZALIMAN BIN OMAR","idPengguna":"387","idEzpay":"zaliman","tel":"01111850051","jabatan":"JABATAN KEWANGAN","peranan":"SUB-ADMIN"},{"nama":"ZUBIR BIN MAHADIRASAT","idPengguna":"353","idEzpay":"86072456@5665","tel":"0183676151","jabatan":"JABATAN PENGUATKUASAAN","peranan":"PEGAWAI KUTIPAN"},{"nama":"ZUBLI QUZAIROV BIN OSMAN","idPengguna":"254","idEzpay":"96102414@6323","tel":"01129076503","jabatan":"JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR","peranan":"PEGAWAI KUTIPAN"},{"nama":"ZUL HAZIQ BIN ROSLAN","idPengguna":"250","idEzpay":"91051910@5443","tel":"0122404596","jabatan":"BAHAGIAN HASIL","peranan":"PEGAWAI KUTIPAN"}];
+
+        const devicePresets = {};
+        function rebuildDevicePresetsMap() {
+            Object.keys(devicePresets).forEach(k => delete devicePresets[k]);
+            MASTER_DEVICES.forEach(d => {
+                const snKey = normalizeDeviceCode(d.sn);
+                const key = (snKey && snKey !== '-') ? snKey : normalizeTerminalId(d.terminal);
+                if (!key) return;
+                devicePresets[key] = {
+                    key: key,
+                    label: `${d.sn && d.sn !== '-' ? d.sn : d.terminal} — ${d.terminal} (${d.noPendaftaran})`,
+                    perantiNama: 'HANDHELD\nPOS EZPAY\nSUNMI P2',
+                    devTerminal: d.terminal,
+                    devNoPendaftaran: d.noPendaftaran,
+                    devSn: d.sn,
+                    devImei: d.imei,
+                    devSim: d.sim
+                };
+            });
+        }
+        rebuildDevicePresetsMap();
+
+        function populatePresetDropdowns() {
+            const datalistEl = document.getElementById('deviceAsetDatalist');
+            if (datalistEl) {
+                datalistEl.innerHTML = '';
+                Object.keys(devicePresets).forEach(key => {
+                    const preset = devicePresets[key];
+                    const opt = document.createElement('option');
+                    opt.value = preset.devSn && preset.devSn !== '-' ? preset.devSn : preset.devTerminal;
+                    opt.textContent = `${preset.devTerminal} | ${preset.devNoPendaftaran}`;
+                    datalistEl.appendChild(opt);
+                });
+            }
+        }
+
+        /**
+         * Pengurusan Kanvas Tandatangan Digital (Sokongan Tetikus, Sentuhan, Eksport & Import Imej)
+         */
+        const canvasIds = ['sigPenerima', 'sigUmkmTerima', 'sigPemulang', 'sigUmkmPulang'];
+        const signaturePads = {};
+
+        class SignaturePad {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.isDrawing = false;
+                this.lastX = 0;
+                this.lastY = 0;
+                this.hasDrawn = false;
+                this.savedDataUrl = null;
+
+                this.setupCanvasResolution();
+                this.bindEvents();
+            }
+
+            setupCanvasResolution() {
+                const rect = this.canvas.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+
+                const dpr = Math.max(window.devicePixelRatio || 1, 2);
+                const tempImage = this.hasDrawn ? this.toDataURL() : this.savedDataUrl;
+
+                this.canvas.width = rect.width * dpr;
+                this.canvas.height = rect.height * dpr;
+                this.ctx.scale(dpr, dpr);
+
+                this.ctx.strokeStyle = '#0f172a';
+                this.ctx.lineWidth = 2.0;
+                this.ctx.lineCap = 'round';
+                this.ctx.lineJoin = 'round';
+
+                if (tempImage) {
+                    this.loadFromDataURL(tempImage);
+                }
+            }
+
+            getCoordinates(e) {
+                const rect = this.canvas.getBoundingClientRect();
+                let clientX, clientY;
+                if (e.touches && e.touches.length > 0) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+
+            startDrawing(e) {
+                if (e.cancelable) e.preventDefault();
+                this.isDrawing = true;
+                this.hasDrawn = true;
+                const coords = this.getCoordinates(e);
+                this.lastX = coords.x;
+                this.lastY = coords.y;
+
+                this.ctx.beginPath();
+                this.ctx.arc(this.lastX, this.lastY, 0.8, 0, Math.PI * 2);
+                this.ctx.fillStyle = '#0f172a';
+                this.ctx.fill();
+            }
+
+            draw(e) {
+                if (!this.isDrawing) return;
+                if (e.cancelable) e.preventDefault();
+
+                const coords = this.getCoordinates(e);
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.lastX, this.lastY);
+                this.ctx.lineTo(coords.x, coords.y);
+                this.ctx.stroke();
+
+                this.lastX = coords.x;
+                this.lastY = coords.y;
+            }
+
+            stopDrawing() {
+                if (this.isDrawing) {
+                    this.isDrawing = false;
+                    this.savedDataUrl = this.toDataURL();
+                }
+            }
+
+            clear() {
+                const rect = this.canvas.getBoundingClientRect();
+                this.ctx.clearRect(0, 0, rect.width || 400, rect.height || 150);
+                this.hasDrawn = false;
+                this.savedDataUrl = null;
+            }
+
+            toDataURL() {
+                if (!this.hasDrawn) return '';
+                return this.canvas.toDataURL('image/png');
+            }
+
+            loadFromDataURL(dataUrl) {
+                this.clear();
+                if (!dataUrl) return;
+                this.savedDataUrl = dataUrl;
+                this.hasDrawn = true;
+                const rect = this.canvas.getBoundingClientRect();
+                const img = new Image();
+                if (dataUrl.startsWith('http')) {
+                    img.crossOrigin = 'anonymous';
+                }
+                img.onload = () => {
+                    const targetW = rect.width || 320;
+                    const targetH = rect.height || 110;
+                    this.ctx.drawImage(img, 0, 0, targetW, targetH);
+                };
+                img.src = dataUrl;
+            }
+
+            bindEvents() {
+                this.canvas.addEventListener('mousedown', (e) => this.startDrawing(e));
+                this.canvas.addEventListener('mousemove', (e) => this.draw(e));
+                window.addEventListener('mouseup', () => this.stopDrawing());
+
+                this.canvas.addEventListener('touchstart', (e) => this.startDrawing(e), { passive: false });
+                this.canvas.addEventListener('touchmove', (e) => this.draw(e), { passive: false });
+                this.canvas.addEventListener('touchend', () => this.stopDrawing());
+                this.canvas.addEventListener('touchcancel', () => this.stopDrawing());
+            }
+        }
+
+        // Inisialisasi dropdown & kanvas tandatangan
+        populatePresetDropdowns();
+        canvasIds.forEach(id => {
+            signaturePads[id] = new SignaturePad(id);
+        });
+
+        // Laraskan semula kanvas semasa saiz skrin berubah
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                canvasIds.forEach(id => {
+                    if (signaturePads[id]) {
+                        signaturePads[id].setupCanvasResolution();
+                    }
+                });
+            }, 250);
+        });
+
+        // Inisialisasi Firebase Auth & Firestore (jika persekitaran menyokong) + Pangkalan Data Google Sheet
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                updateDeviceAvailabilityOptions(true);
+                if (googleSheetWebhookUrl) {
+                    await fetchRecordsFromGoogleSheet(false);
+                }
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                        subscribeToRecords();
+                        loadGoogleSheetConfig();
+                    }
+                });
+            } catch (error) {
+                console.error("Ralat sambungan Firebase:", error);
+                updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                updateDeviceAvailabilityOptions(true);
+                if (googleSheetWebhookUrl) {
+                    await fetchRecordsFromGoogleSheet(false);
+                }
+            }
+        }
+
+        // Langgan perubahan rekod masa nyata dari Firestore
+        function subscribeToRecords() {
+            if (!currentUser || !db) return;
+
+            const recordsRef = collection(db, 'artifacts', appId, 'public', 'data', 'ezpay_handheld_records');
+            onSnapshot(recordsRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach((docSnap) => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                items.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+                allRecords = items;
+
+                document.getElementById('recordCountBadge').textContent = allRecords.length;
+                updateDeviceAvailabilityOptions();
+                renderRecordsList();
+            }, (error) => {
+                console.error("Ralat membaca rekod:", error);
+                showToast("Gagal memuatkan senarai rekod.");
+            });
+        }
+
+        // Kumpul semua data dari borang
+        function collectFormData() {
+            const tarikhPulangVal = document.getElementById('tarikhPulang').value;
+            const tarikhPemulangVal = document.getElementById('tarikhPemulang').value;
+            const tarikhUmkmPulangVal = document.getElementById('tarikhUmkmPulang').value;
+            const sigPemulangData = signaturePads['sigPemulang'].toDataURL();
+            const sigUmkmPulangData = signaturePads['sigUmkmPulang'].toDataURL();
+
+            const isReturned = Boolean(
+                tarikhPulangVal ||
+                tarikhPemulangVal ||
+                tarikhUmkmPulangVal ||
+                sigPemulangData ||
+                sigUmkmPulangData
+            );
+
+            return {
+                unitBahagian: document.getElementById('unitBahagian').value.trim().toUpperCase(),
+                jabatan: document.getElementById('jabatan').value.trim().toUpperCase(),
+                perantiNama: document.getElementById('perantiNama').value.trim().toUpperCase(),
+                devTerminal: document.getElementById('devTerminal').value.trim().toUpperCase(),
+                devNoPendaftaran: document.getElementById('devNoPendaftaran').value.trim().toUpperCase(),
+                devSn: document.getElementById('devSn').value.trim().toUpperCase(),
+                devImei: document.getElementById('devImei').value.trim().toUpperCase(),
+                devSim: document.getElementById('devSim').value.trim().toUpperCase(),
+                namaPemohon: document.getElementById('namaPemohon').value.trim().toUpperCase(),
+                jawatanGred: document.getElementById('jawatanGred').value.trim().toUpperCase(),
+                noGaji: document.getElementById('noGaji').value.trim().toUpperCase(),
+                tujuanKegunaan: document.getElementById('tujuanKegunaan').value.trim().toUpperCase(),
+                noTelefon: document.getElementById('noTelefon').value.trim().toUpperCase(),
+                tarikhPinjam: document.getElementById('tarikhPinjam').value,
+                tarikhPulang: tarikhPulangVal,
+                tarikhPenerima: document.getElementById('tarikhPenerima').value,
+                tarikhUmkmTerima: document.getElementById('tarikhUmkmTerima').value,
+                namaPemulang: document.getElementById('namaPemulang').value.trim().toUpperCase(),
+                tarikhPemulang: tarikhPemulangVal,
+                tarikhUmkmPulang: tarikhUmkmPulangVal,
+                ulasanUmkm: document.getElementById('ulasanUmkm').value.trim().toUpperCase(),
+                status: isReturned ? 'Telah Dipulangkan' : 'Sedang Dipinjam',
+                signatures: {
+                    sigPenerima: signaturePads['sigPenerima'].toDataURL(),
+                    sigUmkmTerima: signaturePads['sigUmkmTerima'].toDataURL(),
+                    sigPemulang: sigPemulangData,
+                    sigUmkmPulang: sigUmkmPulangData
+                },
+                idCards: {
+                    penerima: cardPenerimaDataUrl || '',
+                    pemulang: cardPemulangDataUrl || ''
+                },
+                customLogo: customLogoDataUrl || ''
+            };
+        }
+
+        // Simpan atau Kemaskini Rekod ke Firestore & Google Sheets
+        window.saveFormRecord = async function() {
+            const data = collectFormData();
+
+            if (!data.namaPemohon) {
+                showToast("Sila masukkan Nama Pemohon sebelum menyimpan rekod.");
+                document.getElementById('namaPemohon').focus();
+                return;
+            }
+
+            if (!data.devSn && !data.devTerminal) {
+                showToast("Sila pilih Terminal Handheld eZpay yang tersedia terlebih dahulu.");
+                document.getElementById('deviceSearchInput').focus();
+                return;
+            }
+
+            // Semak jika terminal ini sedang dipinjam oleh rekod lain semasa daftar pinjaman baharu
+            if (!currentEditingId) {
+                const activeLoan = findActiveLoanForDevice(data.devSn, data.devImei, data.devTerminal);
+                if (activeLoan) {
+                    showToast(`Terminal ${data.devTerminal} sedang dipinjam oleh ${activeLoan.namaPemohon || 'peminjam lain'} dan tidak boleh dipilih.`);
+                    updateDeviceAvailabilityOptions();
+                    return;
+                }
+            }
+
+            const saveBtn = document.getElementById('saveRecordBtn');
+            saveBtn.disabled = true;
+            saveBtn.classList.add('opacity-70');
+
+            try {
+                const now = Date.now();
+                let isUpdateMode = false;
+                let savedRecordId = currentEditingId;
+
+                if (currentUser && db) {
+                    if (currentEditingId) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'ezpay_handheld_records', currentEditingId);
+                        await setDoc(docRef, {
+                            ...data,
+                            updatedAt: now
+                        }, { merge: true });
+                        isUpdateMode = true;
+                    } else {
+                        const recordsRef = collection(db, 'artifacts', appId, 'public', 'data', 'ezpay_handheld_records');
+                        const docRef = await addDoc(recordsRef, {
+                            ...data,
+                            createdAt: now,
+                            updatedAt: now
+                        });
+                        currentEditingId = docRef.id;
+                        savedRecordId = docRef.id;
+                    }
+                } else {
+                    if (!savedRecordId) {
+                        savedRecordId = 'EZP-' + now;
+                        currentEditingId = savedRecordId;
+                    } else {
+                        isUpdateMode = true;
+                    }
+                }
+
+                // Kemaskini senarai memori tempatan serta-merta supaya terminal dikunci tanpa menunggu kelewatan rangkaian
+                const localRecordObj = {
+                    id: savedRecordId,
+                    ...data,
+                    updatedAt: now
+                };
+                const existingIdx = allRecords.findIndex(r => r.id === savedRecordId);
+                if (existingIdx >= 0) {
+                    allRecords[existingIdx] = { ...allRecords[existingIdx], ...localRecordObj };
+                } else {
+                    allRecords.unshift(localRecordObj);
+                }
+                document.getElementById('recordCountBadge').textContent = allRecords.length;
+                updateDeviceAvailabilityOptions();
+                renderRecordsList();
+
+                // Hantar juga ke pangkalan data Google Sheets sekiranya disambungkan
+                const sheetSynced = await syncRecordToGoogleSheet({
+                    recordId: savedRecordId,
+                    ...data
+                });
+
+                if (sheetSynced) {
+                    setTimeout(() => fetchRecordsFromGoogleSheet(false), 1500);
+                }
+
+                updateFormModeUI(currentEditingId, data.status);
+                openSaveSuccessModal(data, isUpdateMode, sheetSynced);
+            } catch (error) {
+                console.error("Ralat menyimpan rekod:", error);
+                showToast("Gagal menyimpan rekod. Sila cuba lagi.");
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('opacity-70');
+            }
+        };
+
+        // Pengurusan Integrasi Google Sheets
+        async function loadGoogleSheetConfig() {
+            if (!currentUser || !db) {
+                if (googleSheetWebhookUrl) {
+                    updateSheetConnectionBadge(true);
+                    await fetchRecordsFromGoogleSheet(false);
+                }
+                return;
+            }
+            try {
+                const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'ezpay_google_sheet');
+                const snap = await getDoc(configRef);
+                if (snap.exists() && snap.data().webhookUrl) {
+                    googleSheetWebhookUrl = snap.data().webhookUrl;
+                    localStorage.setItem('umkb_ezpay_google_sheet_url', googleSheetWebhookUrl);
+                }
+                updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                if (googleSheetWebhookUrl) {
+                    await fetchRecordsFromGoogleSheet(false);
+                }
+            } catch (e) {
+                console.warn('Gagal memuatkan tetapan Google Sheet:', e);
+                if (googleSheetWebhookUrl) {
+                    updateSheetConnectionBadge(true);
+                    await fetchRecordsFromGoogleSheet(false);
+                }
+            }
+        }
+
+        function updateSheetConnectionBadge(connected) {
+            const statusEl = document.getElementById('connectionStatus');
+            if (!statusEl) return;
+            if (connected) {
+                const syncText = isSyncingNow
+                    ? 'Menyegerak...'
+                    : (lastSyncTimeStr ? `${lastSyncTimeStr} • Seterusnya: ${syncCountdownSeconds}s` : `Auto-Sync: ${syncCountdownSeconds}s`);
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full ${isSyncingNow ? 'bg-blue-500 animate-ping' : 'bg-emerald-500 animate-pulse'} inline-block"></span> Sheet ASET • <strong class="text-emerald-700">Google Sheet Aktif</strong> <span class="text-slate-400 text-[11px]">(${syncText})</span>`;
+            } else {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Sheet ASET Sedia • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Sambung URL Google Sheet</button>`;
+            }
+        }
+
+        function startAutoSyncTimer() {
+            if (autoSyncIntervalId) {
+                clearInterval(autoSyncIntervalId);
+            }
+            syncCountdownSeconds = 60;
+            autoSyncIntervalId = setInterval(() => {
+                if (!googleSheetWebhookUrl) return;
+                if (document.hidden) return;
+
+                syncCountdownSeconds--;
+                if (syncCountdownSeconds <= 0) {
+                    syncCountdownSeconds = 60;
+                    fetchRecordsFromGoogleSheet(false);
+                } else {
+                    updateSheetConnectionBadge(true);
+                }
+            }, 1000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && googleSheetWebhookUrl) {
+                    syncCountdownSeconds = 60;
+                    fetchRecordsFromGoogleSheet(false);
+                }
+            });
+        }
+
+        window.fetchRecordsFromGoogleSheet = async function(notify = false) {
+            if (!googleSheetWebhookUrl) {
+                if (notify) showToast('Sila masukkan URL Web App Google Apps Script terlebih dahulu.');
+                return;
+            }
+            if (isSyncingNow) return;
+            isSyncingNow = true;
+            updateSheetConnectionBadge(true);
+            try {
+                if (notify) showToast('Menyegerakkan rekod dari Google Sheet...');
+                const cacheBustUrl = googleSheetWebhookUrl + (googleSheetWebhookUrl.includes('?') ? '&' : '?') + '_t=' + Date.now();
+                const response = await fetch(cacheBustUrl, { method: 'GET', cache: 'no-store' });
+                const result = await response.json();
+                if (result && Array.isArray(result.devices) && result.devices.length > 0) {
+                    MASTER_DEVICES.length = 0;
+                    result.devices.forEach(d => MASTER_DEVICES.push(d));
+                    rebuildDevicePresetsMap();
+                    populatePresetDropdowns();
+                }
+                if (result && Array.isArray(result.records)) {
+                    const mapById = new Map();
+                    allRecords.forEach(item => mapById.set(item.id, item));
+                    result.records.forEach(sheetRec => {
+                        if (!sheetRec.id) return;
+                        const existing = mapById.get(sheetRec.id);
+                        if (existing) {
+                            const mergedCards = {
+                                penerima: (sheetRec.idCards && sheetRec.idCards.penerima) || (existing.idCards && existing.idCards.penerima) || '',
+                                pemulang: (sheetRec.idCards && sheetRec.idCards.pemulang) || (existing.idCards && existing.idCards.pemulang) || ''
+                            };
+                            const mergedSigs = {
+                                sigPenerima: (sheetRec.signatures && sheetRec.signatures.sigPenerima) || (existing.signatures && existing.signatures.sigPenerima) || '',
+                                sigUmkmTerima: (sheetRec.signatures && sheetRec.signatures.sigUmkmTerima) || (existing.signatures && existing.signatures.sigUmkmTerima) || '',
+                                sigPemulang: (sheetRec.signatures && sheetRec.signatures.sigPemulang) || (existing.signatures && existing.signatures.sigPemulang) || '',
+                                sigUmkmPulang: (sheetRec.signatures && sheetRec.signatures.sigUmkmPulang) || (existing.signatures && existing.signatures.sigUmkmPulang) || ''
+                            };
+                            mapById.set(sheetRec.id, { ...existing, ...sheetRec, idCards: mergedCards, signatures: mergedSigs });
+                        } else {
+                            mapById.set(sheetRec.id, sheetRec);
+                        }
+                    });
+                    allRecords = Array.from(mapById.values());
+                    lastSyncTimeStr = 'Segerak: ' + new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    syncCountdownSeconds = 60;
+                    document.getElementById('recordCountBadge').textContent = allRecords.length;
+                    updateDeviceAvailabilityOptions();
+                    renderRecordsList();
+                    if (notify) showToast(`Berjaya memuatkan ${result.records.length} rekod dari Google Sheet!`);
+                }
+            } catch (err) {
+                console.warn('Tidak dapat membaca GET daripada Google Sheet (pastikan doGet telah di-deploy):', err);
+                if (notify) showToast('Gagal membaca dari Google Sheet. Pastikan kod doGet telah di-deploy.');
+            } finally {
+                isSyncingNow = false;
+                updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+            }
+        };
+
+        window.openGoogleSheetModal = function() {
+            document.getElementById('googleSheetWebhookUrl').value = googleSheetWebhookUrl || '';
+            const modal = document.getElementById('googleSheetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeGoogleSheetModal = function() {
+            const modal = document.getElementById('googleSheetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.saveGoogleSheetWebhook = async function() {
+            const urlVal = document.getElementById('googleSheetWebhookUrl').value.trim();
+            if (urlVal && !urlVal.startsWith('https://script.google.com/')) {
+                showToast('Sila masukkan URL Web App Google Apps Script yang sah (https://script.google.com/...).');
+                return;
+            }
+            googleSheetWebhookUrl = urlVal;
+            localStorage.setItem('umkb_ezpay_google_sheet_url', urlVal);
+            if (currentUser && db) {
+                try {
+                    const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'ezpay_google_sheet');
+                    await setDoc(configRef, { webhookUrl: urlVal, updatedAt: Date.now() }, { merge: true });
+                } catch (e) {
+                    console.error('Ralat menyimpan URL Google Sheet:', e);
+                }
+            }
+            updateSheetConnectionBadge(Boolean(urlVal));
+            closeGoogleSheetModal();
+            if (urlVal) {
+                showToast('Pangkalan data Google Sheet disambungkan!');
+                await fetchRecordsFromGoogleSheet(true);
+            } else {
+                showToast('Sambungan Google Sheet dinyahaktifkan.');
+            }
+        };
+
+        // Muatkan Rekod dari Senarai ke dalam Borang A4 (Untuk Lihat / Proses Pemulangan)
+        window.loadRecordIntoForm = function(recordId) {
+            const record = allRecords.find(r => r.id === recordId);
+            if (!record) return;
+
+            currentEditingId = record.id;
+            switchTab('form');
+
+            document.getElementById('unitBahagian').value = record.unitBahagian || '';
+            const jabatanSelect = document.getElementById('jabatan');
+            if (record.jabatan && !Array.from(jabatanSelect.options).some(opt => opt.value.toUpperCase() === record.jabatan.toUpperCase())) {
+                const customOpt = document.createElement('option');
+                customOpt.value = record.jabatan;
+                customOpt.textContent = record.jabatan;
+                jabatanSelect.appendChild(customOpt);
+            }
+            const matchedJabatanOpt = Array.from(jabatanSelect.options).find(opt => opt.value.toUpperCase() === (record.jabatan || '').toUpperCase());
+            jabatanSelect.value = matchedJabatanOpt ? matchedJabatanOpt.value : (record.jabatan || '');
+
+            let formattedPeranti = record.perantiNama || 'HANDHELD\nPOS EZPAY\nSUNMI P2';
+            if (!formattedPeranti.includes('\n')) {
+                formattedPeranti = formattedPeranti.replace(/\s+/g, '\n');
+            }
+            document.getElementById('perantiNama').value = formattedPeranti;
+            document.getElementById('devTerminal').value = record.devTerminal || '';
+            document.getElementById('devNoPendaftaran').value = record.devNoPendaftaran || '';
+            document.getElementById('devSn').value = record.devSn || '';
+            document.getElementById('devImei').value = record.devImei || '';
+            document.getElementById('devSim').value = record.devSim || '';
+            document.getElementById('namaPemohon').value = record.namaPemohon || '';
+            document.getElementById('jawatanGred').value = record.jawatanGred || '';
+            document.getElementById('noGaji').value = record.noGaji || '';
+            document.getElementById('tujuanKegunaan').value = record.tujuanKegunaan || '';
+            document.getElementById('noTelefon').value = record.noTelefon || '';
+            document.getElementById('tarikhPinjam').value = record.tarikhPinjam || '';
+            document.getElementById('tarikhPulang').value = record.tarikhPulang || '';
+            document.getElementById('tarikhPenerima').value = record.tarikhPenerima || record.tarikhPinjam || '';
+            document.getElementById('tarikhUmkmTerima').value = record.tarikhUmkmTerima || record.tarikhPinjam || '';
+            document.getElementById('namaPemulang').value = record.namaPemulang || '';
+            document.getElementById('tarikhPemulang').value = record.tarikhPemulang || '';
+            document.getElementById('tarikhUmkmPulang').value = record.tarikhUmkmPulang || '';
+            document.getElementById('ulasanUmkm').value = record.ulasanUmkm || '';
+
+            updateDeviceAvailabilityOptions();
+            const matchedPresetKey = findPresetKeyByDevice(record.devSn, record.devImei, record.devTerminal);
+            const searchInputEl = document.getElementById('deviceSearchInput');
+            if (searchInputEl) {
+                searchInputEl.value = (record.devSn && record.devSn !== '-') ? record.devSn : (matchedPresetKey || record.devTerminal || '');
+            }
+
+            const customImg = document.getElementById('customLogoImg');
+            const defaultSvg = document.getElementById('defaultDbklEmblem');
+            if (record.customLogo) {
+                customLogoDataUrl = record.customLogo;
+                customImg.src = record.customLogo;
+                customImg.classList.remove('hidden');
+                defaultSvg.classList.add('hidden');
+            } else {
+                customLogoDataUrl = '';
+                customImg.src = 'logo.png';
+                customImg.classList.remove('hidden');
+                defaultSvg.classList.add('hidden');
+            }
+
+            const savedCards = record.idCards || {};
+            setIdCardPreview('penerima', savedCards.penerima || '');
+            setIdCardPreview('pemulang', savedCards.pemulang || '');
+
+            const sigs = record.signatures || {};
+            setTimeout(() => {
+                canvasIds.forEach(id => {
+                    signaturePads[id].setupCanvasResolution();
+                    signaturePads[id].loadFromDataURL(sigs[id] || '');
+                });
+            }, 50);
+
+            updateFormModeUI(record.id, record.status);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Rekod "${record.namaPemohon}" (${record.devTerminal}) dimuatkan. Sila lengkapkan bahagian pemulangan.`);
+        };
+
+        // Kemaskini UI Bar Tindakan Borang (Mod Baru vs Mod Kemaskini/Pemulangan)
+        function updateFormModeUI(recordId, status) {
+            const banner = document.getElementById('editingModeBanner');
+            const btnText = document.getElementById('saveRecordBtnText');
+
+            if (recordId) {
+                const badgeClass = status === 'Telah Dipulangkan'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-amber-100 text-amber-800';
+                banner.innerHTML = `
+                    <span class="px-2 py-0.5 rounded-full ${badgeClass} font-semibold">Mod Kemaskini (${escapeHtml(status)})</span>
+                    <span class="text-slate-600 hidden sm:inline">Tandatangan asal dipelihara. Sila isi bahagian pemulangan &amp; simpan.</span>
+                `;
+                btnText.textContent = "Kemaskini / Simpan Pemulangan";
+            } else {
+                banner.innerHTML = `
+                    <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Mod: Borang Baru</span>
+                    <span class="text-slate-500 hidden sm:inline">Pilih Terminal (P5846-P5915) &amp; tandatangan penerimaan.</span>
+                `;
+                btnText.textContent = "Simpan Rekod Pinjaman";
+            }
+        }
+
+        // Tukar Tab antara Borang A4 dan Senarai Rekod
+        window.switchTab = function(tabName) {
+            const formContainer = document.getElementById('formContainer');
+            const formActionBar = document.getElementById('formActionBar');
+            const bottomActionBar = document.getElementById('bottomActionBar');
+            const recordsView = document.getElementById('recordsView');
+            const tabBtnForm = document.getElementById('tabBtnForm');
+            const tabBtnRecords = document.getElementById('tabBtnRecords');
+
+            if (tabName === 'form') {
+                formContainer.classList.remove('hidden');
+                formActionBar.classList.remove('hidden');
+                bottomActionBar.classList.remove('hidden');
+                recordsView.classList.add('hidden');
+
+                tabBtnForm.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer";
+                tabBtnRecords.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center justify-center gap-1.5";
+
+                setTimeout(() => {
+                    canvasIds.forEach(id => signaturePads[id]?.setupCanvasResolution());
+                }, 40);
+            } else {
+                formContainer.classList.add('hidden');
+                formActionBar.classList.add('hidden');
+                bottomActionBar.classList.add('hidden');
+                recordsView.classList.remove('hidden');
+
+                tabBtnRecords.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5";
+                tabBtnForm.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer";
+                renderRecordsList();
+            }
+        };
+
+        // Tetapkan Penapis Status di Tab Senarai Rekod
+        window.setStatusFilter = function(status) {
+            currentStatusFilter = status;
+            const btns = {
+                'ALL': document.getElementById('filterAll'),
+                'Sedang Dipinjam': document.getElementById('filterBorrowed'),
+                'Telah Dipulangkan': document.getElementById('filterReturned')
+            };
+
+            Object.keys(btns).forEach(key => {
+                if (key === status) {
+                    btns[key].className = "flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-xs transition cursor-pointer";
+                } else {
+                    btns[key].className = "flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer";
+                }
+            });
+
+            renderRecordsList();
+        };
+
+        // Papar Senarai Rekod yang Ditapis & Dicari
+        window.renderRecordsList = function() {
+            const container = document.getElementById('recordsContainer');
+            const queryText = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+
+            const filtered = allRecords.filter(rec => {
+                const isRecReturned = isRecordReturned(rec);
+                const normalizedRecStatus = isRecReturned ? 'Telah Dipulangkan' : 'Sedang Dipinjam';
+                const matchesStatus = currentStatusFilter === 'ALL' || normalizedRecStatus === currentStatusFilter;
+                if (!matchesStatus) return false;
+
+                if (!queryText) return true;
+                const haystack = [
+                    rec.namaPemohon,
+                    rec.noGaji,
+                    rec.devTerminal,
+                    rec.devNoPendaftaran,
+                    rec.devSn,
+                    rec.devImei,
+                    rec.unitBahagian,
+                    rec.jabatan
+                ].join(' ').toLowerCase();
+
+                return haystack.includes(queryText);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                        <p class="text-sm font-medium text-slate-600">Tiada rekod pinjaman ditemui.</p>
+                        <p class="text-xs text-slate-400 mt-1">Cuba kata kunci carian lain atau daftar pinjaman peranti handheld baru.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(rec => {
+                const isReturned = isRecordReturned(rec);
+                const badgeHtml = isReturned
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Telah Dipulangkan
+                       </span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Sedang Dipinjam
+                       </span>`;
+
+                const unitJabatan = [rec.unitBahagian, rec.jabatan].filter(Boolean).join(' / ') || '-';
+                const hasCardPenerima = Boolean(rec.idCards && rec.idCards.penerima);
+                const hasCardPemulang = Boolean(rec.idCards && rec.idCards.pemulang);
+
+                return `
+                    <div class="border border-slate-200 hover:border-blue-300 rounded-xl p-4 bg-white shadow-2xs transition">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(rec.namaPemohon || 'Tanpa Nama')}</h3>
+                                <p class="text-xs text-slate-500">
+                                    No. Gaji/ID: <strong class="text-slate-700">${escapeHtml(rec.noGaji || '-')}</strong> • ${escapeHtml(unitJabatan)}
+                                </p>
+                            </div>
+                            ${badgeHtml}
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100 mb-3">
+                            <div>
+                                <span class="text-slate-400 block text-[11px]">No. Terminal</span>
+                                <span class="font-bold text-blue-700">${escapeHtml(rec.devTerminal || '-')}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[11px]">No. Siri Aset / Daftar</span>
+                                <span class="font-medium text-slate-700 truncate block" title="${escapeHtml(rec.devNoPendaftaran || '')}">${escapeHtml(rec.devSn || '-')}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[11px]">Tarikh Pinjam</span>
+                                <span class="font-medium text-slate-700">${formatDisplayDate(rec.tarikhPinjam)}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[11px]">Tarikh Pulang</span>
+                                <span class="font-medium ${isReturned ? 'text-emerald-700 font-semibold' : 'text-slate-500'}">${formatDisplayDate(rec.tarikhPulang || rec.tarikhPemulang)}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                                <span>Tel: ${escapeHtml(rec.noTelefon || '-')}</span>
+                                ${hasCardPenerima ? '<span class="px-1.5 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded font-medium">🪪 Kad Penerima</span>' : ''}
+                                ${hasCardPemulang ? '<span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded font-medium">🪪 Kad Pemulang</span>' : ''}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="confirmDeleteRecord('${rec.id}', '${escapeHtml(rec.namaPemohon || 'rekod ini').replace(/'/g, "\'")}')" class="px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer">
+                                    Padam
+                                </button>
+                                <button type="button" onclick="loadRecordIntoForm('${rec.id}')" class="px-3.5 py-1.5 text-xs font-semibold text-white ${isReturned ? 'bg-slate-700 hover:bg-slate-800' : 'bg-blue-600 hover:bg-blue-700'} rounded-lg shadow-2xs transition cursor-pointer">
+                                    ${isReturned ? 'Lihat / Cetak Borang' : 'Proses Pemulangan / Lihat'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // Fungsi Pemadaman Rekod dengan Modal
+        window.confirmDeleteRecord = function(id, name) {
+            recordIdToDelete = id;
+            document.getElementById('deleteTargetName').textContent = name;
+            const modal = document.getElementById('deleteRecordModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeDeleteModal = function() {
+            recordIdToDelete = null;
+            const modal = document.getElementById('deleteRecordModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.executeDeleteRecord = async function() {
+            if (!recordIdToDelete) return;
+            const targetId = recordIdToDelete;
+            try {
+                if (currentUser && db) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ezpay_handheld_records', targetId));
+                }
+                if (googleSheetWebhookUrl) {
+                    await fetch(googleSheetWebhookUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'delete', recordId: targetId })
+                    });
+                }
+                allRecords = allRecords.filter(r => r.id !== targetId);
+                document.getElementById('recordCountBadge').textContent = allRecords.length;
+                updateDeviceAvailabilityOptions();
+                renderRecordsList();
+
+                if (currentEditingId === targetId) {
+                    confirmResetForm(true);
+                }
+                showToast("Rekod berjaya dipadam.");
+            } catch (error) {
+                console.error("Ralat memadam rekod:", error);
+                showToast("Gagal memadam rekod.");
+            } finally {
+                closeDeleteModal();
+            }
+        };
+
+        // Fungsi Kosongkan Kanvas Individu
+        window.clearCanvas = function(id) {
+            if (signaturePads[id]) {
+                signaturePads[id].clear();
+            }
+        };
+
+        // Fungsi Muat Naik / Ambil Gambar Kad Pekerja (Dengan Pemampatan Automatik)
+        window.handleIdCardUpload = function(event, role) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 420;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+                    setIdCardPreview(role, compressedDataUrl);
+                    showToast(`Gambar Kad Pekerja (${role === 'penerima' ? 'Penerima' : 'Pemulang'}) berjaya dimuat naik.`);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        function setIdCardPreview(role, dataUrl) {
+            const isPenerima = role === 'penerima';
+            if (isPenerima) {
+                cardPenerimaDataUrl = dataUrl;
+            } else {
+                cardPemulangDataUrl = dataUrl;
+            }
+
+            const previewImg = document.getElementById(isPenerima ? 'cardPreviewPenerima' : 'cardPreviewPemulang');
+            const placeholder = document.getElementById(isPenerima ? 'cardPlaceholderPenerima' : 'cardPlaceholderPemulang');
+            const clearBtn = document.getElementById(isPenerima ? 'clearCardBtnPenerima' : 'clearCardBtnPemulang');
+
+            if (dataUrl) {
+                previewImg.src = dataUrl;
+                previewImg.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                clearBtn.classList.remove('hidden');
+            } else {
+                previewImg.src = '';
+                previewImg.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                clearBtn.classList.add('hidden');
+            }
+        }
+
+        window.clearIdCard = function(role) {
+            setIdCardPreview(role, '');
+            const inputEl = document.getElementById(role === 'penerima' ? 'cardInputPenerima' : 'cardInputPemulang');
+            if (inputEl) inputEl.value = '';
+        };
+
+        // Fungsi Muat Naik Logo Rasmi Tersuai
+        window.handleLogoUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                customLogoDataUrl = e.target.result;
+                const customImg = document.getElementById('customLogoImg');
+                const defaultSvg = document.getElementById('defaultDbklEmblem');
+                customImg.src = customLogoDataUrl;
+                customImg.classList.remove('hidden');
+                defaultSvg.classList.add('hidden');
+                showToast('Logo rasmi berjaya dikemaskini.');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        // Fungsi Utiliti Format Tarikh & Keselamatan HTML
+        function formatDisplayDate(isoDate) {
+            if (!isoDate) return '-';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Fungsi Cetakan / Simpan PDF (Dikunci ketat kepada saiz A4 Portrait 1 muka surat)
+        window.printDocument = async function() {
+            const terminalId = (document.getElementById('devTerminal').value || 'Terminal').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+            const namaPemohon = (document.getElementById('namaPemohon').value || 'Peminjam').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+            const filename = `Borang_Handheld_eZpay_${terminalId}_${namaPemohon}.pdf`;
+
+            showToast('Menyediakan dokumen 1 helaian A4 Portrait...');
+
+            let printTriggered = false;
+            try {
+                const isSandboxedIframe = window.self !== window.top;
+                if (!isSandboxedIframe) {
+                    window.print();
+                    printTriggered = true;
+                } else {
+                    const printWin = window.open('', '_blank', 'width=900,height=1150');
+                    if (printWin) {
+                        const formClone = cloneFormForExport();
+                        printWin.document.open();
+                        printWin.document.write(
+                            '<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><title>' + filename + '</title>' +
+                            '<script src="https://cdn.tailwindcss.com"><\/script>' +
+                            '<style>' +
+                            '@page{size:A4 portrait;margin:7mm 10mm;}' +
+                            'html,body{width:210mm;height:282mm;max-height:282mm;overflow:hidden;margin:0 auto;padding:0;font-family:Arial,sans-serif;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
+                            '.a4-export-sheet{width:100%;padding:2mm 4mm;box-sizing:border-box;background:#fff;font-size:12px;line-height:1.25;}' +
+                            '.official-table{width:100%;border-collapse:collapse;}' +
+                            '.official-table th,.official-table td{border:1px solid #000;padding:3px 6px;vertical-align:middle;font-size:12px;}' +
+                            '.sig-box{border:1px dashed #666;display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;}' +
+                            '.sig-box > div:first-child{border-bottom:none !important;border-right:1px dashed #666 !important;}' +
+                            '</style>' +
+                            '</head><body><div class="a4-export-sheet">' + formClone.innerHTML + '</div>' +
+                            '<script>window.onload=function(){setTimeout(function(){window.print();},500);};<\/script>' +
+                            '</body></html>'
+                        );
+                        printWin.document.close();
+                        printTriggered = true;
+                    }
+                }
+            } catch (e) {
+                console.warn('Tetingkap cetakan disekat, beralih ke muat turun PDF A4 Portrait terus:', e);
+            }
+
+            if (!printTriggered && typeof html2pdf !== 'undefined') {
+                try {
+                    const wrapper = document.createElement('div');
+                    wrapper.style.position = 'fixed';
+                    wrapper.style.left = '-9999px';
+                    wrapper.style.top = '0';
+                    wrapper.style.width = '210mm';
+                    wrapper.style.height = '296mm';
+                    wrapper.style.maxHeight = '296mm';
+                    wrapper.style.overflow = 'hidden';
+                    wrapper.style.background = '#ffffff';
+
+                    const exportElement = cloneFormForExport();
+                    exportElement.style.width = '210mm';
+                    exportElement.style.maxWidth = '210mm';
+                    exportElement.style.minHeight = 'auto';
+                    exportElement.style.padding = '8mm 12mm';
+                    exportElement.style.margin = '0';
+                    exportElement.style.boxSizing = 'border-box';
+                    exportElement.style.background = '#ffffff';
+                    exportElement.style.color = '#000000';
+                    exportElement.style.boxShadow = 'none';
+                    exportElement.style.transformOrigin = 'top left';
+
+                    wrapper.appendChild(exportElement);
+                    document.body.appendChild(wrapper);
+
+                    const maxPageHeightPx = 1110;
+                    const actualHeight = exportElement.scrollHeight;
+                    if (actualHeight > maxPageHeightPx) {
+                        const scaleRatio = maxPageHeightPx / actualHeight;
+                        exportElement.style.transform = `scale(${scaleRatio.toFixed(4)})`;
+                        exportElement.style.width = `${(210 / scaleRatio).toFixed(2)}mm`;
+                        exportElement.style.maxWidth = `${(210 / scaleRatio).toFixed(2)}mm`;
+                    }
+
+                    const opt = {
+                        margin: [0, 0, 0, 0],
+                        filename: filename,
+                        image: { type: 'jpeg', quality: 0.98 },
+                        html2canvas: {
+                            scale: 2,
+                            useCORS: true,
+                            logging: false,
+                            width: 794,
+                            height: 1122,
+                            windowWidth: 794
+                        },
+                        jsPDF: {
+                            unit: 'mm',
+                            format: 'a4',
+                            orientation: 'portrait'
+                        }
+                    };
+
+                    await html2pdf().set(opt).from(wrapper).save();
+                    document.body.removeChild(wrapper);
+                    showToast('PDF 1 helaian A4 "' + filename + '" berjaya dimuat turun!');
+                } catch (err) {
+                    console.error('Ralat menjana PDF:', err);
+                    window.print();
+                }
+            } else if (!printTriggered) {
+                window.print();
+            }
+        };
+
+        // Fungsi pembantu untuk menyalin borang beserta susun atur padat 1 helaian A4 Portrait
+        function cloneFormForExport() {
+            const original = document.getElementById('formContainer');
+            const clone = original.cloneNode(true);
+
+            clone.querySelectorAll('.no-print').forEach(el => el.remove());
+
+            const header = clone.querySelector('header');
+            if (header) {
+                header.style.marginBottom = '6px';
+                const logoWrap = header.querySelector('#logoWrapper');
+                if (logoWrap) {
+                    logoWrap.style.width = '58px';
+                    logoWrap.style.height = '58px';
+                    const svg = logoWrap.querySelector('svg');
+                    const img = logoWrap.querySelector('img');
+                    if (svg) { svg.style.width = '58px'; svg.style.height = '58px'; }
+                    if (img) { img.style.maxHeight = '58px'; }
+                }
+                const hr = header.querySelector('hr');
+                if (hr) { hr.style.margin = '6px 0'; }
+            }
+
+            clone.querySelectorAll('section').forEach(sec => {
+                sec.style.marginBottom = '7px';
+            });
+
+            clone.querySelectorAll('hr').forEach(hr => {
+                hr.style.marginTop = '6px';
+                hr.style.marginBottom = '4px';
+            });
+
+            clone.querySelectorAll('.official-table th, .official-table td').forEach(cell => {
+                cell.style.padding = '3px 6px';
+                cell.style.fontSize = '12px';
+            });
+
+            clone.querySelectorAll('.sig-box').forEach(box => {
+                box.style.display = 'grid';
+                box.style.gridTemplateColumns = '1fr 1fr';
+                const cols = box.children;
+                if (cols.length >= 2) {
+                    cols[0].style.borderBottom = 'none';
+                    cols[0].style.borderRight = '1px dashed #9ca3af';
+                }
+                Array.from(cols).forEach(col => {
+                    col.style.padding = '6px 10px';
+                    const labelP = col.querySelector('p');
+                    if (labelP) {
+                        labelP.style.marginTop = '2px';
+                        labelP.style.marginBottom = '6px';
+                        labelP.style.fontSize = '12px';
+                    }
+                });
+            });
+
+            clone.querySelectorAll('#cardBoxPenerima, #cardBoxPemulang').forEach(box => {
+                box.style.height = '54px';
+                box.style.background = '#ffffff';
+            });
+
+            const origInputs = Array.from(original.querySelectorAll('input, textarea, select')).filter(el => !el.closest('.no-print') && !el.classList.contains('no-print'));
+            const cloneInputs = clone.querySelectorAll('input, textarea, select');
+            origInputs.forEach((origEl, idx) => {
+                const cloneEl = cloneInputs[idx];
+                if (!cloneEl) return;
+
+                let displayVal = origEl.value || '';
+                if (origEl.type === 'date' && displayVal) {
+                    displayVal = formatDisplayDate(displayVal);
+                } else {
+                    displayVal = displayVal.toUpperCase();
+                }
+
+                const span = document.createElement('div');
+                span.textContent = displayVal || ' ';
+                span.className = cloneEl.className;
+                span.style.minHeight = '1.05rem';
+                span.style.padding = '1px 4px';
+                span.style.fontSize = '12px';
+                span.style.whiteSpace = origEl.tagName === 'TEXTAREA' ? 'pre-wrap' : 'nowrap';
+                cloneEl.replaceWith(span);
+            });
+
+            canvasIds.forEach(id => {
+                const origCanvas = document.getElementById(id);
+                const cloneCanvas = clone.querySelector(`#${id}`);
+                if (origCanvas && cloneCanvas) {
+                    const img = document.createElement('img');
+                    img.src = origCanvas.toDataURL('image/png');
+                    img.style.width = '100%';
+                    img.style.height = '68px';
+                    img.style.objectFit = 'contain';
+                    cloneCanvas.replaceWith(img);
+                }
+            });
+
+            return clone;
+        }
+
+        // Kawalan Modal Pengesahan Borang Baru
+        window.openResetModal = function() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeResetModal = function() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // Kawalan Modal Popup Pengesahan Rekod Telah Disimpan
+        window.openSaveSuccessModal = function(data, isUpdate = false, sheetSynced = false) {
+            const modal = document.getElementById('saveSuccessModal');
+            const titleEl = document.getElementById('saveModalTitle');
+            const subtitleEl = document.getElementById('saveModalSubtitle');
+            const nameEl = document.getElementById('savedSummaryName');
+            const deptEl = document.getElementById('savedSummaryDept');
+            const deviceEl = document.getElementById('savedSummaryDevice');
+            const statusBadgeEl = document.getElementById('savedSummaryStatusBadge');
+            const sheetStatusEl = document.getElementById('savedSummarySheetStatus');
+
+            titleEl.textContent = isUpdate ? 'Rekod Telah Dikemaskini & Disimpan!' : 'Rekod Telah Disimpan!';
+            subtitleEl.textContent = data.status === 'Telah Dipulangkan'
+                ? 'Pengesahan pemulangan peranti handheld eZpay dan tandatangan digital telah berjaya direkodkan.'
+                : 'Maklumat pinjaman peranti handheld eZpay dan tandatangan digital telah berjaya disimpan ke dalam sistem.';
+
+            nameEl.textContent = data.namaPemohon || '-';
+            const deptInfo = [data.noGaji ? `${data.noGaji}` : '', data.jabatan || data.unitBahagian].filter(Boolean).join(' • ');
+            deptEl.textContent = deptInfo || '-';
+            deviceEl.textContent = [data.devTerminal, data.devSn].filter(Boolean).join(' (') + (data.devTerminal && data.devSn ? ')' : '');
+
+            statusBadgeEl.textContent = data.status;
+            if (data.status === 'Telah Dipulangkan') {
+                statusBadgeEl.className = 'px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800';
+            } else {
+                statusBadgeEl.className = 'px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800';
+            }
+
+            if (sheetSynced) {
+                sheetStatusEl.textContent = '✓ Dihantar ke Google Sheet';
+                sheetStatusEl.className = 'font-semibold text-emerald-700 text-right';
+            } else if (googleSheetWebhookUrl) {
+                sheetStatusEl.textContent = '⚠ Cuba semula nanti';
+                sheetStatusEl.className = 'font-semibold text-amber-600 text-right';
+            } else {
+                sheetStatusEl.innerHTML = `<button type="button" onclick="closeSaveSuccessModal(); openGoogleSheetModal();" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Sambung URL Sheet</button>`;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeSaveSuccessModal = function() {
+            const modal = document.getElementById('saveSuccessModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.goToRecordsFromSaveModal = function() {
+            closeSaveSuccessModal();
+            switchTab('records');
+        };
+
+        window.startNewFormFromSaveModal = function() {
+            closeSaveSuccessModal();
+            confirmResetForm(true);
+            showToast('Borang baharu sedia untuk diisi.');
+        };
+
+        window.startNewFormFromRecords = function() {
+            confirmResetForm(true);
+            switchTab('form');
+            showToast("Borang baharu sedia untuk diisi.");
+        };
+
+        window.confirmResetForm = function(silent = false) {
+            currentEditingId = null;
+
+            const fieldsToClear = [
+                'unitBahagian', 'jabatan',
+                'namaPemohon', 'jawatanGred', 'noGaji',
+                'tujuanKegunaan', 'noTelefon', 'tarikhPinjam', 'tarikhPulang',
+                'tarikhPenerima', 'tarikhUmkmTerima',
+                'namaPemulang', 'tarikhPemulang', 'tarikhUmkmPulang', 'ulasanUmkm'
+            ];
+
+            fieldsToClear.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+
+            clearIdCard('penerima');
+            clearIdCard('pemulang');
+            canvasIds.forEach(id => clearCanvas(id));
+            updateFormModeUI(null, '');
+            updateDeviceAvailabilityOptions(true);
+            closeResetModal();
+
+            if (!silent) {
+                showToast('Borang baru sedia untuk diisi.');
+            }
+        };
+
+        // Normalisasi nilai nombor siri / IMEI (buang simbol petikan tunggal atau ruang kosong)
+        function normalizeDeviceCode(val) {
+            return String(val || '').replace(/^'+/, '').replace(/\s+/g, '').toUpperCase();
+        }
+
+        function normalizeTerminalId(val) {
+            return String(val || '').replace(/\s+/g, '').trim().toUpperCase();
+        }
+
+        // Semak sama ada sesuatu rekod telah dipulangkan
+        function isRecordReturned(rec) {
+            if (!rec) return false;
+            const statusUpper = String(rec.status || '').trim().toUpperCase();
+            if (statusUpper.includes('PULANG')) return true;
+            if (String(rec.tarikhPulang || '').trim() !== '') return true;
+            if (String(rec.tarikhPemulang || '').trim() !== '') return true;
+            return false;
+        }
+
+        // Cari rekod pinjaman aktif bagi sesuatu unit terminal (padanan S/N, IMEI dan No. Terminal)
+        function findActiveLoanForDevice(sn, imei, terminal) {
+            const normSn = normalizeDeviceCode(sn);
+            const normImei = normalizeDeviceCode(imei);
+            const normTerm = normalizeTerminalId(terminal);
+
+            return allRecords.find(rec => {
+                if (currentEditingId && rec.id === currentEditingId) return false;
+                if (isRecordReturned(rec)) return false;
+
+                const recSn = normalizeDeviceCode(rec.devSn);
+                const recImei = normalizeDeviceCode(rec.devImei);
+                const recTerm = normalizeTerminalId(rec.devTerminal);
+
+                if (normSn && recSn && normSn === recSn) return true;
+                if (normImei && recImei && normImei === recImei) return true;
+                if (normTerm && recTerm && normTerm === recTerm) return true;
+
+                return false;
+            }) || null;
+        }
+
+        function findPresetKeyByDevice(sn, imei, terminal) {
+            const normSn = normalizeDeviceCode(sn);
+            const normImei = normalizeDeviceCode(imei);
+            const normTerm = normalizeTerminalId(terminal);
+
+            if (normSn && normSn !== '-' && devicePresets[normSn]) return normSn;
+
+            return Object.keys(devicePresets).find(key => {
+                const p = devicePresets[key];
+                if (normSn && normSn !== '-' && normalizeDeviceCode(p.devSn) === normSn) return true;
+                if (normImei && normImei !== '-' && normalizeDeviceCode(p.devImei) === normImei) return true;
+                if (normTerm && normalizeTerminalId(p.devTerminal) === normTerm) return true;
+                return false;
+            }) || '';
+        }
+
+        // Kemaskini senarai datalist NO. SIRI ASET: tapis/tanda unit yang sedang dipinjam
+        function updateDeviceAvailabilityOptions(selectFirstAvailable = false) {
+            const datalistEl = document.getElementById('deviceAsetDatalist');
+            const searchInputEl = document.getElementById('deviceSearchInput');
+            const hintEl = document.getElementById('deviceAvailabilityHint');
+            if (!datalistEl) return;
+
+            datalistEl.innerHTML = '';
+            let borrowedCount = 0;
+            let firstAvailableKey = '';
+
+            Object.keys(devicePresets).forEach(key => {
+                const preset = devicePresets[key];
+                const activeLoan = findActiveLoanForDevice(preset.devSn, preset.devImei, preset.devTerminal);
+                const opt = document.createElement('option');
+                const displayCode = (preset.devSn && preset.devSn !== '-') ? preset.devSn : preset.devTerminal;
+
+                if (activeLoan) {
+                    borrowedCount++;
+                    const borrower = (activeLoan.namaPemohon || 'PEMINJAM').toUpperCase();
+                    opt.value = displayCode;
+                    opt.textContent = `🔒 [SEDANG DIPINJAM - ${borrower}] ${preset.devTerminal} | ${preset.devNoPendaftaran}`;
+                } else {
+                    opt.value = displayCode;
+                    opt.textContent = `✓ TERSEDIA • ${preset.devTerminal} | ${preset.devNoPendaftaran}`;
+                    if (!firstAvailableKey) firstAvailableKey = key;
+                }
+                datalistEl.appendChild(opt);
+            });
+
+            if (hintEl) {
+                const totalDevices = Object.keys(devicePresets).length;
+                const availableCount = totalDevices - borrowedCount;
+                if (borrowedCount > 0) {
+                    hintEl.classList.remove('hidden');
+                    hintEl.innerHTML = `<span class="text-amber-700 font-semibold">⚠ ${borrowedCount} daripada ${totalDevices} aset sedang dipinjam dan dikunci</span> • <span class="text-emerald-700 font-semibold">${availableCount} aset tersedia.</span>`;
+                } else {
+                    hintEl.classList.add('hidden');
+                }
+            }
+
+            if (selectFirstAvailable && !currentEditingId) {
+                if (firstAvailableKey) {
+                    const firstPreset = devicePresets[firstAvailableKey];
+                    if (searchInputEl) {
+                        searchInputEl.value = (firstPreset.devSn && firstPreset.devSn !== '-') ? firstPreset.devSn : firstPreset.devTerminal;
+                    }
+                    applyDevicePreset(firstAvailableKey, true);
+                } else {
+                    if (searchInputEl) searchInputEl.value = '';
+                    clearDeviceFields();
+                }
+            }
+        }
+
+        window.clearDeviceSearchInput = function() {
+            const searchInputEl = document.getElementById('deviceSearchInput');
+            if (searchInputEl) {
+                searchInputEl.value = '';
+                searchInputEl.focus();
+            }
+            clearDeviceFields();
+        };
+
+        window.handleDeviceSearchInput = function(rawVal) {
+            const query = normalizeDeviceCode(rawVal);
+            if (!query) return;
+
+            // Padanan tepat mengikut NO. SIRI ASET (key utama) atau No. Terminal / IMEI
+            let matchedKey = devicePresets[query] ? query : '';
+            if (!matchedKey) {
+                matchedKey = Object.keys(devicePresets).find(key => {
+                    const p = devicePresets[key];
+                    return normalizeDeviceCode(p.devSn) === query ||
+                           normalizeTerminalId(p.devTerminal) === query ||
+                           normalizeDeviceCode(p.devImei) === query;
+                }) || '';
+            }
+
+            if (matchedKey) {
+                applyDevicePreset(matchedKey, false);
+            }
+        };
+
+        function clearDeviceFields() {
+            document.getElementById('perantiNama').value = '';
+            document.getElementById('devTerminal').value = '';
+            document.getElementById('devNoPendaftaran').value = '';
+            document.getElementById('devSn').value = '';
+            document.getElementById('devImei').value = '';
+            document.getElementById('devSim').value = '';
+        }
+
+        window.applyDevicePreset = function(presetKey, silent = false) {
+            const preset = devicePresets[presetKey];
+            if (!preset) {
+                clearDeviceFields();
+                return;
+            }
+            const activeLoan = findActiveLoanForDevice(preset.devSn, preset.devImei, preset.devTerminal);
+            if (activeLoan && !currentEditingId) {
+                showToast(`No. Siri Aset ${preset.devSn || preset.devTerminal} (${preset.devTerminal}) sedang dipinjam oleh ${activeLoan.namaPemohon} dan dikunci.`);
+                const searchInputEl = document.getElementById('deviceSearchInput');
+                if (searchInputEl) searchInputEl.value = '';
+                clearDeviceFields();
+                return;
+            }
+            document.getElementById('perantiNama').value = preset.perantiNama;
+            document.getElementById('devTerminal').value = preset.devTerminal;
+            document.getElementById('devNoPendaftaran').value = preset.devNoPendaftaran;
+            document.getElementById('devSn').value = preset.devSn;
+            document.getElementById('devImei').value = preset.devImei;
+            document.getElementById('devSim').value = preset.devSim;
+            if (!silent) {
+                showToast(`Aset ${preset.devSn || preset.devTerminal} (${preset.devTerminal}) dipilih.`);
+            }
+        };
+
+        // Papar pemberitahuan ringkas (Toast)
+        window.showToast = function(message) {
+            const toast = document.getElementById('toastNotification');
+            toast.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        };
+
+        async function syncRecordToGoogleSheet(data) {
+            if (!googleSheetWebhookUrl) return false;
+            try {
+                const payload = { ...data };
+                delete payload.customLogo;
+
+                await fetch(googleSheetWebhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return true;
+            } catch (err) {
+                console.error('Gagal menghantar data ke Google Sheet:', err);
+                return false;
+            }
+        }
+
+        window.copyAppsScriptCode = function() {
+            const codeText = document.getElementById('appsScriptCodeBlock').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('Kod Google Apps Script berjaya disalin!');
+        };
+
+        window.exportAllToCsv = function() {
+            if (!allRecords || allRecords.length === 0) {
+                showToast('Tiada rekod untuk dieksport.');
+                return;
+            }
+            const headers = [
+                'ID REKOD', 'STATUS', 'UNIT & BAHAGIAN', 'JABATAN', 'PERANTI', 'NO. TERMINAL',
+                'NO. SIRI PENDAFTARAN', 'NO. SIRI ASET / S/N', 'IMEI1', 'SIMCARD NUMBER', 'NAMA PEMOHON',
+                'JAWATAN & GRED', 'NO GAJI / ID', 'TUJUAN KEGUNAAN', 'NO TELEFON',
+                'TARIKH PINJAM', 'TARIKH PULANG', 'NAMA PEMULANG', 'TARIKH PEMULANG', 'ULASAN UMKB'
+            ];
+            const escapeCsv = (val) => `"${String(val || '').replace(/
+?
+/g, ' ').replace(/"/g, '""')}"`;
+
+            const rows = allRecords.map(r => [
+                r.id, r.status, r.unitBahagian, r.jabatan, r.perantiNama, r.devTerminal,
+                r.devNoPendaftaran, r.devSn ? `'${r.devSn}` : '', r.devImei ? `'${r.devImei}` : '',
+                r.devSim ? `'${r.devSim}` : '',
+                r.namaPemohon, r.jawatanGred, r.noGaji, r.tujuanKegunaan,
+                r.noTelefon ? `'${r.noTelefon}` : '', r.tarikhPinjam, r.tarikhPulang,
+                r.namaPemulang, r.tarikhPemulang, r.ulasanUmkm
+            ].map(escapeCsv).join(','));
+
+            const csvContent = '﻿' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Rekod_Handheld_eZpay_UMKB_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Fail CSV sedia untuk dibuka dalam Google Sheets!');
+        };
+
+        window.downloadGoogleSheetTemplate = function() {
+            const headers = [
+                'ID REKOD', 'MASA KEMASKINI', 'STATUS', 'UNIT & BAHAGIAN', 'JABATAN',
+                'PERANTI', 'NO. TERMINAL', 'NO. SIRI PENDAFTARAN', 'NO. SIRI ASET / S/N', 'IMEI1', 'SIMCARD NUMBER',
+                'NAMA PEMOHON', 'JAWATAN & GRED', 'NO GAJI / ID', 'TUJUAN KEGUNAAN', 'NO TELEFON',
+                'TARIKH PINJAM', 'TARIKH PULANG', 'NAMA PEMULANG', 'TARIKH PEMULANG', 'ULASAN UMKB'
+            ];
+            const sampleRow = [
+                'EZP-001', '05/12/2026 10:30:00', 'Sedang Dipinjam', 'BAHAGIAN HASIL', 'JABATAN KEWANGAN',
+                'HANDHELD POS EZPAY SUNMI P2', 'P5846', 'DBKL/JKEW/01/H/2024/07(S)',
+                "'PB0B22CU20514", "'862318060158709", "'8944502401191693096",
+                'MUHAMMAD SHAFIQ BIN MOHD TAHIR', 'PEGAWAI KUTIPAN', 'ID: 350', 'OPERASI KUTIPAN HASIL EZPAY',
+                "'0135265976", '2026-12-05', '', '', '', ''
+            ];
+            const escapeCsv = (val) => `"${String(val || '').replace(/
+?
+/g, ' ').replace(/"/g, '""')}"`;
+            const csvContent = '﻿' + [headers.map(escapeCsv).join(','), sampleRow.map(escapeCsv).join(',')].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Templat_Rekod_Handheld_eZpay_GoogleSheet.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Templat Google Sheet berjaya dimuat turun!');
+        };
+
+        // Segerakkan Tarikh Penerima & Tarikh Wakil UMKB secara automatik apabila Tarikh Pinjam diisi
+        window.syncTarikhPenerimaanFromPinjam = function(tarikhVal) {
+            const penerimaEl = document.getElementById('tarikhPenerima');
+            const umkbTerimaEl = document.getElementById('tarikhUmkmTerima');
+            if (penerimaEl) penerimaEl.value = tarikhVal || '';
+            if (umkbTerimaEl) umkbTerimaEl.value = tarikhVal || '';
+        };
+
+        // Segerakkan Tarikh Pemulang & Tarikh Wakil UMKB (Pemulangan) secara automatik apabila Tarikh Pulang diisi
+        window.syncTarikhPemulanganFromPulang = function(tarikhVal) {
+            const pemulangEl = document.getElementById('tarikhPemulang');
+            const umkbPulangEl = document.getElementById('tarikhUmkmPulang');
+            if (pemulangEl) pemulangEl.value = tarikhVal || '';
+            if (umkbPulangEl) umkbPulangEl.value = tarikhVal || '';
+        };
+
+        // Tukar nilai input teks kepada HURUF BESAR secara masa nyata semasa pengguna menaip
+        document.querySelectorAll('#formContainer input[type="text"], #formContainer input[type="tel"], #formContainer textarea').forEach(el => {
+            el.addEventListener('input', function() {
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.toUpperCase();
+                if (typeof start === 'number' && typeof end === 'number') {
+                    this.setSelectionRange(start, end);
+                }
+            });
+        });
+
+        // Mulakan sambungan pangkalan data, pilih terminal pertama yang tersedia & aktifkan penyegerakan 1 minit
+        updateDeviceAvailabilityOptions(true);
+        updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+        startAutoSyncTimer();
+        initFirebase();
+
+        // Perlindungan Sumber Kod & Sekatan Developer Tools / Inspect Element
+        (function protectSourceCode() {
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                showToast('Akses klik kanan dan Inspect Element dilindungi.');
+                return false;
+            });
+
+            document.addEventListener('keydown', function(e) {
+                const key = (e.key || '').toUpperCase();
+                const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+
+                if (e.key === 'F12' || e.keyCode === 123) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showToast('Mod Pembangun (DevTools) dinyahaktifkan.');
+                    return false;
+                }
+
+                if (isCtrlOrCmd && (e.shiftKey || e.altKey) && (key === 'I' || key === 'J' || key === 'C' || key === 'K')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showToast('Mod Pembangun (DevTools) dinyahaktifkan.');
+                    return false;
+                }
+
+                if (isCtrlOrCmd && (key === 'U' || key === 'S')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showToast('Tindakan ini dilindungi.');
+                    return false;
+                }
+            }, true);
+
+            let devToolsWarningShown = false;
+            setInterval(function() {
+                const widthThreshold = window.outerWidth - window.innerWidth > 170;
+                const heightThreshold = window.outerHeight - window.innerHeight > 170;
+                const isSandboxed = window.self !== window.top;
+
+                if (!isSandboxed && (widthThreshold || heightThreshold)) {
+                    if (!devToolsWarningShown) {
+                        devToolsWarningShown = true;
+                        document.body.innerHTML = `
+                            <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#f8fafc;font-family:Inter,Arial,sans-serif;padding:24px;text-align:center;">
+                                <div style="max-width:420px;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:28px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.4);">
+                                    <div style="width:52px;height:52px;margin:0 auto 14px;border-radius:9999px;background:rgba(239,68,68,0.15);color:#f87171;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;">!</div>
+                                    <h2 style="font-size:18px;font-weight:700;margin-bottom:8px;">Akses Mod Pembangun Disekat</h2>
+                                    <p style="font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:18px;">
+                                        Sistem Borang Digital UMKB DBKL ini dilindungi. Sila tutup tetingkap <strong>Developer Tools / Inspect</strong> dan muat semula halaman untuk meneruskan penggunaan.
+                                    </p>
+                                    <button onclick="window.location.reload()" style="background:#2563eb;color:#ffffff;border:none;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;">
+                                        Muat Semula Halaman
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            }, 1000);
+        })();
+    </script>
+</body>
+</html>

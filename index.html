@@ -277,16 +277,22 @@
                 <p class="text-xs text-slate-500">Cari rekod menggunakan Nama Pemohon, No. Gaji, ID Terminal (cth: P5846), No. Siri Aset atau IMEI.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <!-- Butang Kawalan Log Masuk / Log Keluar Admin -->
+                <button type="button" id="adminToggleBtn" onclick="handleAdminButtonClick()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition cursor-pointer">
+                    <span>🔐 Mod Admin</span>
+                </button>
                 <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition cursor-pointer">
                     <span>🔄 Segerak Sekarang</span>
                 </button>
-                <button type="button" onclick="openGoogleSheetModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer">
+                <!-- Hanya dipaparkan apabila Admin Log Masuk -->
+                <button type="button" id="btnGoogleSheetSetting" onclick="openGoogleSheetModal()" class="admin-only-control hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                     <span>Tetapan Google Sheet</span>
                 </button>
-                <button type="button" onclick="downloadGoogleSheetTemplate()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition cursor-pointer">
+                <!-- Hanya dipaparkan apabila Admin Log Masuk -->
+                <button type="button" id="btnTemplatSheet" onclick="downloadGoogleSheetTemplate()" class="admin-only-control hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition cursor-pointer">
                     <span>📄 Templat Sheet</span>
                 </button>
                 <button type="button" onclick="exportAllToCsv()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition cursor-pointer">
@@ -747,6 +753,41 @@ SUNMI P2</textarea>
         </div>
     </div>
 
+    <!-- Modal Log Masuk Admin -->
+    <div id="adminLoginModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-800">Pengesahan Akses Admin</h3>
+                    <p class="text-[11px] text-slate-500">Unit Maklumat Kewangan Berkomputer (UMKB)</p>
+                </div>
+            </div>
+            <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+                Sila masukkan kata laluan pentadbir untuk mengakses fungsi <strong>Tetapan Google Sheet</strong>, <strong>Templat Sheet</strong>, dan <strong>Proses Pemulangan / Lihat</strong>.
+            </p>
+            <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label for="adminPasswordInput" class="block text-xs font-semibold text-slate-700 mb-1">Kata Laluan Admin:</label>
+                    <input type="password" id="adminPasswordInput" placeholder="Masukkan kata laluan admin..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100" required>
+                    <p id="adminLoginError" class="hidden text-xs text-red-600 font-medium mt-1">Kata laluan tidak sah. Sila cuba lagi.</p>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition cursor-pointer">
+                        Log Masuk Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Modal Pengesahan Set Semula (Menggantikan confirm()) -->
     <div id="resetModal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-100">
@@ -1110,6 +1151,85 @@ function doPost(e) {
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
 
+        // =========================================================================
+        // KAWALAN AKSES ADMIN (Tetapan Sheet, Templat Sheet, & Proses Pemulangan/Lihat)
+        // =========================================================================
+        const ADMIN_PASSCODE = 'umkb2026'; // Tukar kata laluan admin di sini jika perlu
+        let isAdminLoggedIn = sessionStorage.getItem('umkb_ezpay_admin_auth') === 'true';
+        let pendingAdminAction = null;
+
+        function updateAdminUI() {
+            const adminBtn = document.getElementById('adminToggleBtn');
+            const adminControls = document.querySelectorAll('.admin-only-control');
+
+            if (isAdminLoggedIn) {
+                if (adminBtn) {
+                    adminBtn.innerHTML = '<span>🔓 Admin Aktif (Log Keluar)</span>';
+                    adminBtn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 rounded-lg transition cursor-pointer';
+                }
+                adminControls.forEach(el => el.classList.remove('hidden'));
+            } else {
+                if (adminBtn) {
+                    adminBtn.innerHTML = '<span>🔐 Mod Admin</span>';
+                    adminBtn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition cursor-pointer';
+                }
+                adminControls.forEach(el => el.classList.add('hidden'));
+            }
+
+            updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+            renderRecordsList();
+        }
+
+        window.handleAdminButtonClick = function() {
+            if (isAdminLoggedIn) {
+                isAdminLoggedIn = false;
+                sessionStorage.removeItem('umkb_ezpay_admin_auth');
+                updateAdminUI();
+                showToast('Sesi Admin telah dilog keluar.');
+            } else {
+                openAdminLoginModal();
+            }
+        };
+
+        window.openAdminLoginModal = function(callbackAfterLogin = null) {
+            pendingAdminAction = typeof callbackAfterLogin === 'function' ? callbackAfterLogin : null;
+            const modal = document.getElementById('adminLoginModal');
+            const input = document.getElementById('adminPasswordInput');
+            const errEl = document.getElementById('adminLoginError');
+            if (input) input.value = '';
+            if (errEl) errEl.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input?.focus(), 80);
+        };
+
+        window.closeAdminLoginModal = function() {
+            pendingAdminAction = null;
+            const modal = document.getElementById('adminLoginModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.submitAdminLogin = function(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('adminPasswordInput');
+            const errEl = document.getElementById('adminLoginError');
+            const entered = (input?.value || '').trim();
+
+            if (entered === ADMIN_PASSCODE) {
+                isAdminLoggedIn = true;
+                sessionStorage.setItem('umkb_ezpay_admin_auth', 'true');
+                const actionToRun = pendingAdminAction;
+                closeAdminLoginModal();
+                updateAdminUI();
+                showToast('Akses Admin UMKB diaktifkan.');
+                if (actionToRun) actionToRun();
+            } else {
+                if (errEl) errEl.classList.remove('hidden');
+                input?.select();
+            }
+        };
+
         let app, auth, db;
         let currentUser = null;
         let allRecords = [];
@@ -1140,7 +1260,6 @@ function doPost(e) {
             MASTER_DEVICES.forEach(d => {
                 const termKey = normalizeTerminalId(d.terminal);
                 if (!termKey || termKey === '-') return;
-                // Hanya masukkan terminal handheld (atau rekod yang mempunyai No. Siri Aset / P5846-P5915)
                 if (!d.sn || d.sn === '-') return;
                 devicePresets[termKey] = {
                     key: termKey,
@@ -1218,7 +1337,6 @@ function doPost(e) {
                             const sheetStatus = getVal(6);
                             const sheetBorrower = getVal(7);
 
-                            // Abaikan baris tajuk atau baris tanpa NO. SIRI ASET
                             if (!terminal || terminal === '-' || terminal === 'TERMINAL' || !sn || sn === '-') return;
 
                             parsedDevices.push({
@@ -1272,7 +1390,7 @@ function doPost(e) {
         };
 
         /**
-         * Pengurusan Kanvas Tandatangan Digital (Sokongan Tetikus, Sentuhan, Eksport & Import Imej)
+         * Pengurusan Kanvas Tandatangan Digital
          */
         const canvasIds = ['sigPenerima', 'sigUmkmTerima', 'sigPemulang', 'sigUmkmPulang'];
         const signaturePads = {};
@@ -1405,13 +1523,11 @@ function doPost(e) {
             }
         }
 
-        // Inisialisasi dropdown & kanvas tandatangan
         populatePresetDropdowns();
         canvasIds.forEach(id => {
             signaturePads[id] = new SignaturePad(id);
         });
 
-        // Laraskan semula kanvas semasa saiz skrin berubah
         let resizeTimeout;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimeout);
@@ -1424,7 +1540,6 @@ function doPost(e) {
             }, 250);
         });
 
-        // Inisialisasi Firebase Auth & Firestore (jika persekitaran menyokong) + Pangkalan Data Google Sheet
         async function initFirebase() {
             if (!firebaseConfig) {
                 updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
@@ -1464,7 +1579,6 @@ function doPost(e) {
             }
         }
 
-        // Langgan perubahan rekod masa nyata dari Firestore
         function subscribeToRecords() {
             if (!currentUser || !db) return;
 
@@ -1487,7 +1601,6 @@ function doPost(e) {
             });
         }
 
-        // Kumpul semua data dari borang
         function collectFormData() {
             const tarikhPulangVal = document.getElementById('tarikhPulang').value;
             const tarikhPemulangVal = document.getElementById('tarikhPemulang').value;
@@ -1540,7 +1653,6 @@ function doPost(e) {
             };
         }
 
-        // Simpan atau Kemaskini Rekod ke Firestore & Google Sheets
         window.saveFormRecord = async function() {
             const data = collectFormData();
 
@@ -1556,7 +1668,6 @@ function doPost(e) {
                 return;
             }
 
-            // Semak jika terminal ini sedang dipinjam oleh rekod lain semasa daftar pinjaman baharu
             if (!currentEditingId) {
                 const activeLoan = findActiveLoanForDevice(data.devSn, data.devImei, data.devTerminal);
                 if (activeLoan) {
@@ -1602,7 +1713,6 @@ function doPost(e) {
                     }
                 }
 
-                // Kemaskini senarai memori tempatan serta-merta supaya terminal dikunci tanpa menunggu kelewatan rangkaian
                 const localRecordObj = {
                     id: savedRecordId,
                     ...data,
@@ -1618,7 +1728,6 @@ function doPost(e) {
                 updateDeviceAvailabilityOptions();
                 renderRecordsList();
 
-                // Hantar juga ke pangkalan data Google Sheets sekiranya disambungkan
                 const sheetSynced = await syncRecordToGoogleSheet({
                     recordId: savedRecordId,
                     ...data
@@ -1639,7 +1748,6 @@ function doPost(e) {
             }
         };
 
-        // Pengurusan Integrasi Google Sheets
         async function loadGoogleSheetConfig() {
             if (!currentUser || !db) {
                 if (googleSheetWebhookUrl) {
@@ -1672,15 +1780,19 @@ function doPost(e) {
             const statusEl = document.getElementById('connectionStatus');
             if (!statusEl) return;
             const asetCount = Object.keys(devicePresets).length;
+            const adminLinkHtml = isAdminLoggedIn
+                ? ` • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Tetapan Google Sheet</button>`
+                : '';
+
             if (connected) {
                 const syncText = isSyncingNow
                     ? 'Menyegerak...'
                     : (lastSyncTimeStr ? `${lastSyncTimeStr} • Seterusnya: ${syncCountdownSeconds}s` : `Auto-Sync: ${syncCountdownSeconds}s`);
                 statusEl.innerHTML = `<span class="w-2 h-2 rounded-full ${isSyncingNow ? 'bg-blue-500 animate-ping' : 'bg-emerald-500 animate-pulse'} inline-block"></span> Sheet ASET (${asetCount} Terminal) • <strong class="text-emerald-700">Google Sheet Aktif</strong> <span class="text-slate-400 text-[11px]">(${syncText})</span>`;
             } else if (directSheetConnected) {
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block"></span> <strong class="text-emerald-700">Sheet ASET Terhubung (${asetCount} Terminal)</strong> • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Tetapan Simpan Rekod</button>`;
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block"></span> <strong class="text-emerald-700">Sheet ASET Terhubung (${asetCount} Terminal)</strong>${adminLinkHtml}`;
             } else {
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Memuatkan Sheet ASET (${asetCount} Terminal)... • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Tetapan Google Sheet</button>`;
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Memuatkan Sheet ASET (${asetCount} Terminal)...${adminLinkHtml}`;
             }
         }
 
@@ -1713,7 +1825,7 @@ function doPost(e) {
 
         window.fetchRecordsFromGoogleSheet = async function(notify = false) {
             if (!googleSheetWebhookUrl) {
-                if (notify) showToast('Sila masukkan URL Web App Google Apps Script terlebih dahulu.');
+                if (notify) showToast('Sambungan Google Sheet belum ditetapkan oleh Admin.');
                 return;
             }
             if (isSyncingNow) return;
@@ -1770,6 +1882,10 @@ function doPost(e) {
         };
 
         window.openGoogleSheetModal = function() {
+            if (!isAdminLoggedIn) {
+                openAdminLoginModal(() => window.openGoogleSheetModal());
+                return;
+            }
             document.getElementById('googleSheetWebhookUrl').value = googleSheetWebhookUrl || '';
             const modal = document.getElementById('googleSheetModal');
             modal.classList.remove('hidden');
@@ -1783,6 +1899,10 @@ function doPost(e) {
         };
 
         window.saveGoogleSheetWebhook = async function() {
+            if (!isAdminLoggedIn) {
+                showToast('Akses ditolak. Sila log masuk sebagai Admin.');
+                return;
+            }
             const urlVal = document.getElementById('googleSheetWebhookUrl').value.trim();
             if (urlVal && !urlVal.startsWith('https://script.google.com/')) {
                 showToast('Sila masukkan URL Web App Google Apps Script yang sah (https://script.google.com/...).');
@@ -1808,8 +1928,13 @@ function doPost(e) {
             }
         };
 
-        // Muatkan Rekod dari Senarai ke dalam Borang A4 (Untuk Lihat / Proses Pemulangan)
+        // Muatkan Rekod dari Senarai ke dalam Borang A4 (Akses Admin Sahaja)
         window.loadRecordIntoForm = function(recordId) {
+            if (!isAdminLoggedIn) {
+                openAdminLoginModal(() => window.loadRecordIntoForm(recordId));
+                return;
+            }
+
             const record = allRecords.find(r => r.id === recordId);
             if (!record) return;
 
@@ -1889,7 +2014,6 @@ function doPost(e) {
             showToast(`Rekod "${record.namaPemohon}" (${record.devTerminal}) dimuatkan. Sila lengkapkan bahagian pemulangan.`);
         };
 
-        // Kemaskini UI Bar Tindakan Borang (Mod Baru vs Mod Kemaskini/Pemulangan)
         function updateFormModeUI(recordId, status) {
             const banner = document.getElementById('editingModeBanner');
             const btnText = document.getElementById('saveRecordBtnText');
@@ -1912,7 +2036,6 @@ function doPost(e) {
             }
         }
 
-        // Tukar Tab antara Borang A4 dan Senarai Rekod
         window.switchTab = function(tabName) {
             const formContainer = document.getElementById('formContainer');
             const formActionBar = document.getElementById('formActionBar');
@@ -1945,7 +2068,6 @@ function doPost(e) {
             }
         };
 
-        // Tetapkan Penapis Status di Tab Senarai Rekod
         window.setStatusFilter = function(status) {
             currentStatusFilter = status;
             const btns = {
@@ -1968,6 +2090,7 @@ function doPost(e) {
         // Papar Senarai Rekod yang Ditapis & Dicari
         window.renderRecordsList = function() {
             const container = document.getElementById('recordsContainer');
+            if (!container) return;
             const queryText = (document.getElementById('searchInput').value || '').toLowerCase().trim();
 
             const filtered = allRecords.filter(rec => {
@@ -2015,6 +2138,17 @@ function doPost(e) {
                 const hasCardPenerima = Boolean(rec.idCards && rec.idCards.penerima);
                 const hasCardPemulang = Boolean(rec.idCards && rec.idCards.pemulang);
 
+                const adminActionButtonsHtml = isAdminLoggedIn
+                    ? `
+                        <button type="button" onclick="confirmDeleteRecord('${rec.id}', '${escapeHtml(rec.namaPemohon || 'rekod ini').replace(/'/g, "\'")}')" class="px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer">
+                            Padam
+                        </button>
+                        <button type="button" onclick="loadRecordIntoForm('${rec.id}')" class="px-3.5 py-1.5 text-xs font-semibold text-white ${isReturned ? 'bg-slate-700 hover:bg-slate-800' : 'bg-blue-600 hover:bg-blue-700'} rounded-lg shadow-2xs transition cursor-pointer">
+                            ${isReturned ? 'Lihat / Cetak Borang' : 'Proses Pemulangan / Lihat'}
+                        </button>
+                      `
+                    : `<span class="px-2.5 py-1 text-[11px] font-medium text-slate-400 bg-slate-100 border border-slate-200 rounded-lg select-none">🔒 Akses Admin Sahaja</span>`;
+
                 return `
                     <div class="border border-slate-200 hover:border-blue-300 rounded-xl p-4 bg-white shadow-2xs transition">
                         <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
@@ -2053,12 +2187,7 @@ function doPost(e) {
                                 ${hasCardPemulang ? '<span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded font-medium">🪪 Kad Pemulang</span>' : ''}
                             </div>
                             <div class="flex items-center gap-2">
-                                <button type="button" onclick="confirmDeleteRecord('${rec.id}', '${escapeHtml(rec.namaPemohon || 'rekod ini').replace(/'/g, "\'")}')" class="px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer">
-                                    Padam
-                                </button>
-                                <button type="button" onclick="loadRecordIntoForm('${rec.id}')" class="px-3.5 py-1.5 text-xs font-semibold text-white ${isReturned ? 'bg-slate-700 hover:bg-slate-800' : 'bg-blue-600 hover:bg-blue-700'} rounded-lg shadow-2xs transition cursor-pointer">
-                                    ${isReturned ? 'Lihat / Cetak Borang' : 'Proses Pemulangan / Lihat'}
-                                </button>
+                                ${adminActionButtonsHtml}
                             </div>
                         </div>
                     </div>
@@ -2066,8 +2195,11 @@ function doPost(e) {
             }).join('');
         };
 
-        // Fungsi Pemadaman Rekod dengan Modal
         window.confirmDeleteRecord = function(id, name) {
+            if (!isAdminLoggedIn) {
+                openAdminLoginModal(() => window.confirmDeleteRecord(id, name));
+                return;
+            }
             recordIdToDelete = id;
             document.getElementById('deleteTargetName').textContent = name;
             const modal = document.getElementById('deleteRecordModal');
@@ -2083,7 +2215,7 @@ function doPost(e) {
         };
 
         window.executeDeleteRecord = async function() {
-            if (!recordIdToDelete) return;
+            if (!recordIdToDelete || !isAdminLoggedIn) return;
             const targetId = recordIdToDelete;
             try {
                 if (currentUser && db) {
@@ -2114,14 +2246,12 @@ function doPost(e) {
             }
         };
 
-        // Fungsi Kosongkan Kanvas Individu
         window.clearCanvas = function(id) {
             if (signaturePads[id]) {
                 signaturePads[id].clear();
             }
         };
 
-        // Fungsi Muat Naik / Ambil Gambar Kad Pekerja (Dengan Pemampatan Automatik)
         window.handleIdCardUpload = function(event, role) {
             const file = event.target.files[0];
             if (!file) return;
@@ -2190,7 +2320,6 @@ function doPost(e) {
             if (inputEl) inputEl.value = '';
         };
 
-        // Fungsi Muat Naik Logo Rasmi Tersuai
         window.handleLogoUpload = function(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -2208,7 +2337,6 @@ function doPost(e) {
             reader.readAsDataURL(file);
         };
 
-        // Fungsi Utiliti Format Tarikh & Keselamatan HTML
         function formatDisplayDate(isoDate) {
             if (!isoDate) return '-';
             const parts = isoDate.split('-');
@@ -2224,7 +2352,6 @@ function doPost(e) {
                 .replace(/"/g, '&quot;');
         }
 
-        // Fungsi Cetakan / Simpan PDF (Dikunci ketat kepada saiz A4 Portrait 1 muka surat)
         window.printDocument = async function() {
             const terminalId = (document.getElementById('devTerminal').value || 'Terminal').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
             const namaPemohon = (document.getElementById('namaPemohon').value || 'Peminjam').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -2334,7 +2461,6 @@ function doPost(e) {
             }
         };
 
-        // Fungsi pembantu untuk menyalin borang beserta susun atur padat 1 helaian A4 Portrait
         function cloneFormForExport() {
             const original = document.getElementById('formContainer');
             const clone = original.cloneNode(true);
@@ -2434,7 +2560,6 @@ function doPost(e) {
             return clone;
         }
 
-        // Kawalan Modal Pengesahan Borang Baru
         window.openResetModal = function() {
             const modal = document.getElementById('resetModal');
             modal.classList.remove('hidden');
@@ -2447,7 +2572,6 @@ function doPost(e) {
             modal.classList.remove('flex');
         };
 
-        // Kawalan Modal Popup Pengesahan Rekod Telah Disimpan
         window.openSaveSuccessModal = function(data, isUpdate = false, sheetSynced = false) {
             const modal = document.getElementById('saveSuccessModal');
             const titleEl = document.getElementById('saveModalTitle');
@@ -2481,8 +2605,11 @@ function doPost(e) {
             } else if (googleSheetWebhookUrl) {
                 sheetStatusEl.textContent = '⚠ Cuba semula nanti';
                 sheetStatusEl.className = 'font-semibold text-amber-600 text-right';
-            } else {
+            } else if (isAdminLoggedIn) {
                 sheetStatusEl.innerHTML = `<button type="button" onclick="closeSaveSuccessModal(); openGoogleSheetModal();" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Sambung URL Sheet</button>`;
+            } else {
+                sheetStatusEl.textContent = 'Disimpan di Sistem';
+                sheetStatusEl.className = 'font-semibold text-slate-600 text-right';
             }
 
             modal.classList.remove('hidden');
@@ -2544,7 +2671,6 @@ function doPost(e) {
             }
         };
 
-        // Normalisasi nilai nombor siri / IMEI (buang simbol petikan tunggal atau ruang kosong)
         function normalizeDeviceCode(val) {
             return String(val || '').replace(/^'+/, '').replace(/\s+/g, '').toUpperCase();
         }
@@ -2553,7 +2679,6 @@ function doPost(e) {
             return String(val || '').replace(/\s+/g, '').trim().toUpperCase();
         }
 
-        // Semak sama ada sesuatu rekod telah dipulangkan
         function isRecordReturned(rec) {
             if (!rec) return false;
             const statusUpper = String(rec.status || '').trim().toUpperCase();
@@ -2563,7 +2688,6 @@ function doPost(e) {
             return false;
         }
 
-        // Cari rekod pinjaman aktif bagi sesuatu unit aset
         function findActiveLoanForDevice(sn, imei, terminal) {
             const normSn = normalizeDeviceCode(sn);
             const normImei = normalizeDeviceCode(imei);
@@ -2585,7 +2709,6 @@ function doPost(e) {
             });
             if (activeFromRecords) return activeFromRecords;
 
-            // Semak juga jika lajur STATUS SEMASA di dalam Sheet ASET sendiri ditanda sebagai 'Sedang Dipinjam'
             const preset = normTerm && devicePresets[normTerm] ? devicePresets[normTerm] : null;
             if (preset && String(preset.sheetStatus || '').toUpperCase().includes('PINJAM') && !currentEditingId) {
                 return {
@@ -2613,7 +2736,6 @@ function doPost(e) {
             }) || '';
         }
 
-        // Kemaskini status ketersediaan Terminal dalam dropdown Pilih Terminal eZpay
         function updateDeviceAvailabilityOptions(selectFirstAvailable = false) {
             const selectEl = document.getElementById('devicePresetSelect');
             const hintEl = document.getElementById('deviceAvailabilityHint');
@@ -2703,7 +2825,6 @@ function doPost(e) {
             }
         };
 
-        // Papar pemberitahuan ringkas (Toast)
         window.showToast = function(message) {
             const toast = document.getElementById('toastNotification');
             toast.textContent = message;
@@ -2780,6 +2901,10 @@ function doPost(e) {
         };
 
         window.downloadGoogleSheetTemplate = function() {
+            if (!isAdminLoggedIn) {
+                openAdminLoginModal(() => window.downloadGoogleSheetTemplate());
+                return;
+            }
             const headers = [
                 'ID REKOD', 'MASA KEMASKINI', 'STATUS', 'UNIT & BAHAGIAN', 'JABATAN',
                 'PERANTI', 'NO. TERMINAL', 'NO. SIRI PENDAFTARAN', 'NO. SIRI ASET / S/N', 'IMEI1', 'SIMCARD NUMBER',
@@ -2808,7 +2933,6 @@ function doPost(e) {
             showToast('Templat Google Sheet berjaya dimuat turun!');
         };
 
-        // Segerakkan Tarikh Penerima & Tarikh Wakil UMKB secara automatik apabila Tarikh Pinjam diisi
         window.syncTarikhPenerimaanFromPinjam = function(tarikhVal) {
             const penerimaEl = document.getElementById('tarikhPenerima');
             const umkbTerimaEl = document.getElementById('tarikhUmkmTerima');
@@ -2816,7 +2940,6 @@ function doPost(e) {
             if (umkbTerimaEl) umkbTerimaEl.value = tarikhVal || '';
         };
 
-        // Segerakkan Tarikh Pemulang & Tarikh Wakil UMKB (Pemulangan) secara automatik apabila Tarikh Pulang diisi
         window.syncTarikhPemulanganFromPulang = function(tarikhVal) {
             const pemulangEl = document.getElementById('tarikhPemulang');
             const umkbPulangEl = document.getElementById('tarikhUmkmPulang');
@@ -2824,7 +2947,6 @@ function doPost(e) {
             if (umkbPulangEl) umkbPulangEl.value = tarikhVal || '';
         };
 
-        // Tukar nilai input teks kepada HURUF BESAR secara masa nyata semasa pengguna menaip
         document.querySelectorAll('#formContainer input[type="text"], #formContainer input[type="tel"], #formContainer textarea').forEach(el => {
             el.addEventListener('input', function() {
                 const start = this.selectionStart;
@@ -2836,9 +2958,9 @@ function doPost(e) {
             });
         });
 
-        // Mulakan bacaan terus dari Google Sheet ASET (gid=1766422424) & aktifkan penyegerakan 1 minit
+        // Mulakan bacaan terus dari Google Sheet ASET & tetapkan paparan Admin
         updateDeviceAvailabilityOptions(false);
-        updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+        updateAdminUI();
         fetchDirectFromGoogleSheetGviz(false);
         startAutoSyncTimer();
         initFirebase();

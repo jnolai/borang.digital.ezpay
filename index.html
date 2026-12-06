@@ -768,7 +768,7 @@ SUNMI P2</textarea>
                 </div>
             </div>
             <p class="text-xs text-slate-600 mb-3 leading-relaxed">
-                Sila masukkan kata laluan pentadbir untuk mengakses fungsi <strong>Tetapan Google Sheet</strong>, <strong>Templat Sheet</strong>, dan <strong>Proses Pemulangan / Lihat</strong>.
+                Sila masukkan kata laluan pentadbir untuk mengakses fungsi <strong>Tetapan Google Sheet</strong>, <strong>Templat Sheet</strong>, dan <strong>Proses Pemulangan / Kemaskini / Lihat</strong>.
             </p>
             <form onsubmit="submitAdminLogin(event)" class="space-y-4">
                 <div>
@@ -1152,9 +1152,9 @@ function doPost(e) {
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
 
         // =========================================================================
-        // KAWALAN AKSES ADMIN (Tetapan Sheet, Templat Sheet, & Proses Pemulangan/Lihat)
+        // KAWALAN AKSES ADMIN (Tetapan Sheet, Templat Sheet, & Proses Pemulangan/Kemaskini)
         // =========================================================================
-        const ADMIN_PASSCODE = 'umkb13813'; // Kata laluan admin dikemaskini
+        const ADMIN_PASSCODE = 'umkb13813'; // Kata laluan admin
         let isAdminLoggedIn = sessionStorage.getItem('umkb_ezpay_admin_auth') === 'true';
         let pendingAdminAction = null;
 
@@ -2006,7 +2006,7 @@ function doPost(e) {
 
             updateFormModeUI(record.id, record.status);
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast(`Rekod "${record.namaPemohon}" (${record.devTerminal}) dimuatkan. Sila lengkapkan bahagian pemulangan.`);
+            showToast(`Rekod "${record.namaPemohon}" (${record.devTerminal}) dimuatkan. Anda boleh mengubah/mengemas kini maklumat.`);
         };
 
         function updateFormModeUI(recordId, status) {
@@ -2019,9 +2019,9 @@ function doPost(e) {
                     : 'bg-amber-100 text-amber-800';
                 banner.innerHTML = `
                     <span class="px-2 py-0.5 rounded-full ${badgeClass} font-semibold">Mod Kemaskini (${escapeHtml(status)})</span>
-                    <span class="text-slate-600 hidden sm:inline">Tandatangan asal dipelihara. Sila isi bahagian pemulangan &amp; simpan.</span>
+                    <span class="text-slate-600 hidden sm:inline">Anda boleh mengubah maklumat permohonan &amp; klik Simpan.</span>
                 `;
-                btnText.textContent = "Kemaskini / Simpan Pemulangan";
+                btnText.textContent = "Simpan &amp; Kemaskini Rekod";
             } else {
                 banner.innerHTML = `
                     <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Mod: Borang Baru</span>
@@ -2138,7 +2138,7 @@ function doPost(e) {
                             Padam
                         </button>
                         <button type="button" onclick="loadRecordIntoForm('${rec.id}')" class="px-3.5 py-1.5 text-xs font-semibold text-white ${isReturned ? 'bg-slate-700 hover:bg-slate-800' : 'bg-blue-600 hover:bg-blue-700'} rounded-lg shadow-2xs transition cursor-pointer">
-                            ${isReturned ? 'Lihat / Cetak Borang' : 'Proses Pemulangan / Lihat'}
+                            Proses / Kemaskini / Lihat
                         </button>
                       `
                     : `<span class="px-2.5 py-1 text-[11px] font-medium text-slate-400 bg-slate-100 border border-slate-200 rounded-lg select-none">🔒 Akses Admin Sahaja</span>`;

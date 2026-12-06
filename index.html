@@ -1154,7 +1154,7 @@ function doPost(e) {
         // =========================================================================
         // KAWALAN AKSES ADMIN (Tetapan Sheet, Templat Sheet, & Proses Pemulangan/Lihat)
         // =========================================================================
-        const ADMIN_PASSCODE = 'umkb2026'; // Tukar kata laluan admin di sini jika perlu
+        const ADMIN_PASSCODE = 'umkb13813'; // Kata laluan admin dikemaskini
         let isAdminLoggedIn = sessionStorage.getItem('umkb_ezpay_admin_auth') === 'true';
         let pendingAdminAction = null;
 
@@ -1296,7 +1296,6 @@ function doPost(e) {
             }
         }
 
-        // Baca data terus secara langsung dari Google Sheet ASET (gid=1766422424) menggunakan JSONP
         window.fetchDirectFromGoogleSheetGviz = function(notify = false) {
             return new Promise((resolve) => {
                 const callbackName = 'gvizAsetCallback_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
@@ -1389,9 +1388,6 @@ function doPost(e) {
             }
         };
 
-        /**
-         * Pengurusan Kanvas Tandatangan Digital
-         */
         const canvasIds = ['sigPenerima', 'sigUmkmTerima', 'sigPemulang', 'sigUmkmPulang'];
         const signaturePads = {};
 
@@ -1928,7 +1924,6 @@ function doPost(e) {
             }
         };
 
-        // Muatkan Rekod dari Senarai ke dalam Borang A4 (Akses Admin Sahaja)
         window.loadRecordIntoForm = function(recordId) {
             if (!isAdminLoggedIn) {
                 openAdminLoginModal(() => window.loadRecordIntoForm(recordId));
@@ -2087,7 +2082,6 @@ function doPost(e) {
             renderRecordsList();
         };
 
-        // Papar Senarai Rekod yang Ditapis & Dicari
         window.renderRecordsList = function() {
             const container = document.getElementById('recordsContainer');
             if (!container) return;
@@ -2958,14 +2952,12 @@ function doPost(e) {
             });
         });
 
-        // Mulakan bacaan terus dari Google Sheet ASET & tetapkan paparan Admin
         updateDeviceAvailabilityOptions(false);
         updateAdminUI();
         fetchDirectFromGoogleSheetGviz(false);
         startAutoSyncTimer();
         initFirebase();
 
-        // Perlindungan Sumber Kod & Sekatan Developer Tools / Inspect Element
         (function protectSourceCode() {
             document.addEventListener('contextmenu', function(e) {
                 e.preventDefault();

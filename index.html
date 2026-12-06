@@ -6,7 +6,7 @@
     <title>Borang Akuan Penerimaan Peranti Handheld eZpay (Sunmi P2) - UMKB DBKL</title>
     <!-- Muat turun Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Pustaka Penjana PDF Terus (html2pdf) -->
+    <!-- Pustaka Penjana PDF Terus (html2pdf) sebagai sandaran sekiranya window.print disekat -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <!-- Fon Google: Inter & Arial fallback untuk dokumen rasmi -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,6 +17,7 @@
             color: #000000;
         }
 
+        /* Pastikan semua medan teks & pilihan pada borang menggunakan HURUF BESAR */
         #formContainer input[type="text"],
         #formContainer input[type="tel"],
         #formContainer textarea,
@@ -28,6 +29,7 @@
             text-transform: uppercase;
         }
 
+        /* Gaya Kertas A4 pada skrin desktop */
         .a4-paper {
             width: 100%;
             max-width: 210mm;
@@ -39,13 +41,14 @@
             box-sizing: border-box;
         }
 
+        /* Gaya Garisan Input & Jadual Rasmi */
         .form-input-line {
             border: none;
             border-bottom: 1px dotted #000000;
             background: transparent;
             outline: none;
             width: 100%;
-            padding: 2px 4px;
+            padding: 1px 3px;
             font-size: 13px;
             color: #000000;
         }
@@ -63,7 +66,7 @@
         .official-table th,
         .official-table td {
             border: 1px solid #000000;
-            padding: 5px 8px;
+            padding: 4px 6px;
             vertical-align: middle;
         }
 
@@ -81,9 +84,10 @@
             background-color: #f0f9ff;
         }
 
+        /* Kanvas Tandatangan */
         .sig-canvas {
             width: 100%;
-            height: 90px;
+            height: 85px;
             touch-action: none;
             cursor: crosshair;
             display: block;
@@ -94,13 +98,9 @@
                 padding: 12px;
                 min-height: auto;
             }
-            .official-table th,
-            .official-table td {
-                padding: 4px 5px;
-                font-size: 12px;
-            }
         }
 
+        /* Tetapan Cetakan (Print Media Query) - Dikunci ketat tepat 1 helaian A4 Portrait tanpa terkeluar */
         @media print {
             @page {
                 size: A4 portrait;
@@ -136,14 +136,55 @@
                 overflow: hidden !important;
             }
 
+            .a4-paper header {
+                margin-bottom: 4px !important;
+            }
+
+            .a4-paper header #logoWrapper,
+            .a4-paper header #logoWrapper svg,
+            .a4-paper header #logoWrapper img {
+                width: 46px !important;
+                height: 46px !important;
+                max-height: 46px !important;
+            }
+
+            .a4-paper header hr {
+                margin-top: 3px !important;
+                margin-bottom: 3px !important;
+            }
+
+            .a4-paper section {
+                margin-bottom: 4px !important;
+            }
+
             .official-table th,
             .official-table td {
                 padding: 2px 4px !important;
                 font-size: 11px !important;
             }
 
+            .table-input,
+            .form-input-line {
+                padding: 1px 3px !important;
+                font-size: 11px !important;
+            }
+
             .sig-canvas {
                 height: 50px !important;
+            }
+
+            .id-card-preview-img {
+                max-height: 42px !important;
+            }
+
+            .form-input-line:focus,
+            .table-input:focus {
+                background-color: transparent !important;
+            }
+
+            input[type="date"]::-webkit-calendar-picker-indicator {
+                display: none;
+                -webkit-appearance: none;
             }
 
             .sig-box {
@@ -152,13 +193,23 @@
                 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
                 break-inside: avoid;
             }
+
+            .sig-box > div {
+                padding: 4px 6px !important;
+            }
+
+            .sig-box > div:first-child {
+                border-bottom: none !important;
+                border-right: 1px dashed #666666 !important;
+            }
         }
     </style>
 </head>
 <body class="py-4 sm:py-8 px-2 sm:px-4">
 
-    <!-- Bar Kawalan Atas & Navigasi Tab -->
+    <!-- Bar Kawalan Atas & Navigasi Tab (Disembunyikan semasa cetakan) -->
     <div class="no-print max-w-[210mm] mx-auto mb-4 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Bahagian Tajuk & Tab -->
         <div class="p-3 sm:p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
@@ -169,12 +220,13 @@
                 <div>
                     <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">Sistem Borang Digital Peranti Handheld eZpay (UMKB)</h1>
                     <p id="connectionStatus" class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-                        Sedia (70 Terminal ASET)
+                        <span class="w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse"></span>
+                        Menyambung ke pangkalan data...
                     </p>
                 </div>
             </div>
 
+            <!-- Navigasi Tab Utama -->
             <div class="flex bg-slate-100 p-1 rounded-lg w-full sm:w-auto">
                 <button type="button" id="tabBtnForm" onclick="switchTab('form')" class="flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer">
                     Borang Pinjaman / Pemulangan
@@ -186,146 +238,274 @@
             </div>
         </div>
 
+        <!-- Bar Tindakan Khusus untuk Tab Borang -->
         <div id="formActionBar" class="px-3 sm:px-4 py-2.5 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
             <div id="editingModeBanner" class="flex items-center gap-2 text-xs">
                 <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Mod: Borang Baru</span>
+                <span class="text-slate-500 hidden sm:inline">Pilih Terminal (P5846-P5915) &amp; tandatangan penerimaan.</span>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
                 <button type="button" onclick="openResetModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
                     Borang Baru (Reset)
                 </button>
+
                 <button type="button" id="saveRecordBtn" onclick="saveFormRecord()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
                     <span id="saveRecordBtnText">Simpan Rekod Pinjaman</span>
                 </button>
+
                 <button type="button" onclick="printDocument()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
                     Cetak / PDF
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- PAPARAN TAB 2: SENARAI REKOD & CARIAN -->
+    <!-- PAPARAN TAB 2: SENARAI REKOD & CARIAN (Disembunyikan semasa cetakan) -->
     <section id="recordsView" class="no-print hidden max-w-[210mm] mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
                 <h2 class="text-base sm:text-lg font-bold text-slate-800">Rekod Pinjaman &amp; Pemulangan Peranti Handheld eZpay</h2>
-                <p class="text-xs text-slate-500">Cari rekod menggunakan Nama Pemohon, No. Gaji, ID Terminal, atau IMEI.</p>
+                <p class="text-xs text-slate-500">Cari rekod menggunakan Nama Pemohon, No. Gaji, ID Terminal (cth: P5846), No. Siri Aset atau IMEI.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                 <button type="button" id="adminToggleBtn" onclick="handleAdminButtonClick()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition cursor-pointer">
                     <span>🔐 Mod Admin</span>
                 </button>
-                <button type="button" onclick="syncAllFromSheetNow(true)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition cursor-pointer">
-                    <span>🔄 Segerak</span>
+                <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition cursor-pointer">
+                    <span>🔄 Segerak Sekarang</span>
                 </button>
                 <button type="button" id="btnGoogleSheetSetting" onclick="openGoogleSheetModal()" class="admin-only-control hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer">
-                    Tetapan Sheet
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Tetapan Google Sheet</span>
+                </button>
+                <button type="button" id="btnTemplatSheet" onclick="downloadGoogleSheetTemplate()" class="admin-only-control hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition cursor-pointer">
+                    <span>📄 Templat Sheet</span>
+                </button>
+                <button type="button" onclick="exportAllToCsv()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition cursor-pointer">
+                    <span>⬇ Eksport CSV</span>
+                </button>
+                <button type="button" onclick="startNewFormFromRecords()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition cursor-pointer">
+                    + Daftar Pinjaman Baru
                 </button>
             </div>
         </div>
 
+        <!-- Bar Carian Masa Nyata & Penapis Status -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5">
             <div class="md:col-span-7 relative">
-                <input type="text" id="searchInput" oninput="renderRecordsList()" placeholder="Cari Nama, No. Gaji, Terminal..." class="w-full pl-3 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500">
+                <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </span>
+                <input type="text" id="searchInput" oninput="renderRecordsList()" placeholder="Cari Nama, No. Gaji, Terminal (cth: P5846), Serial No, atau IMEI..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
             </div>
+
             <div class="md:col-span-5 flex bg-slate-100 p-1 rounded-lg">
-                <button type="button" onclick="setStatusFilter('ALL')" id="filterAll" class="flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-xs transition cursor-pointer">Semua</button>
-                <button type="button" onclick="setStatusFilter('Sedang Dipinjam')" id="filterBorrowed" class="flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600 transition cursor-pointer">Dipinjam</button>
-                <button type="button" onclick="setStatusFilter('Telah Dipulangkan')" id="filterReturned" class="flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600 transition cursor-pointer">Dipulangkan</button>
+                <button type="button" onclick="setStatusFilter('ALL')" id="filterAll" class="flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-xs transition cursor-pointer">
+                    Semua
+                </button>
+                <button type="button" onclick="setStatusFilter('Sedang Dipinjam')" id="filterBorrowed" class="flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                    Sedang Dipinjam
+                </button>
+                <button type="button" onclick="setStatusFilter('Telah Dipulangkan')" id="filterReturned" class="flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                    Dipulangkan
+                </button>
             </div>
         </div>
 
+        <!-- Senarai Kad / Jadual Rekod -->
         <div id="recordsContainer" class="space-y-3">
-            <div class="text-center py-10 text-sm text-slate-400">Tiada rekod ditemui.</div>
+            <div class="text-center py-10 text-sm text-slate-400">Memuatkan rekod dari awan...</div>
         </div>
     </section>
 
     <!-- PAPARAN TAB 1: KERTAS BORANG RASMI A4 -->
     <main class="a4-paper rounded-none sm:rounded-sm" id="formContainer">
         
+        <!-- 1. Kepala Borang -->
         <header class="text-center mb-2">
-            <div class="flex flex-col items-center justify-center mb-1.5">
+            <div class="flex flex-col items-center justify-center mb-1.5 relative group">
                 <div id="logoWrapper" class="w-20 h-20 flex items-center justify-center">
-                    <img id="customLogoImg" src="logo.png" alt="Jata DBKL" class="max-h-20 max-w-20 object-contain" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Coat_of_arms_of_Kuala_Lumpur.svg/250px-Coat_of_arms_of_Kuala_Lumpur.svg.png';">
+                    <img id="customLogoImg" src="logo.png" alt="Jata Rasmi Dewan Bandaraya Kuala Lumpur" class="max-h-20 max-w-20 object-contain" onerror="if(this.src.indexOf('wikimedia')===-1){this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Coat_of_arms_of_Kuala_Lumpur.svg/250px-Coat_of_arms_of_Kuala_Lumpur.svg.png';}else{this.classList.add('hidden');document.getElementById('defaultDbklEmblem').classList.remove('hidden');}">
+                    <svg id="defaultDbklEmblem" viewBox="0 0 260 300" class="hidden w-20 h-20" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M95 58 C84 48, 82 28, 96 16 C108 6, 134 5, 148 12 C154 10, 160 12, 158 18 C155 24, 162 34, 158 46 C154 56, 146 62, 138 64 L95 62 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="2.2"/>
+                        <path d="M96 34 L82 40 L90 48 L104 45 Z" fill="#dc2626" stroke="#0f172a" stroke-width="1.5"/>
+                        <path d="M84 44 Q92 50 100 45" fill="#ef4444" stroke="#0f172a" stroke-width="1.2"/>
+                        <path d="M114 14 Q118 24 112 32 M126 12 Q130 24 124 34 M138 14 Q142 26 135 38 M146 22 Q150 32 142 44 M118 42 Q124 50 116 58 M132 44 Q138 52 130 60" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                        <path d="M62 76 C54 68, 56 58, 66 62 L84 74 L76 84 Z" fill="#b45309" stroke="#0f172a" stroke-width="1.8"/>
+                        <path d="M198 76 C206 68, 204 58, 194 62 L176 74 L184 84 Z" fill="#b45309" stroke="#0f172a" stroke-width="1.8"/>
+                        <path d="M84 74 Q130 62 176 74 L172 84 Q130 72 88 84 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.8"/>
+                        <path d="M96 71 L104 81 M114 68 L122 78 M132 67 L140 77 M150 69 L158 79" stroke="#facc15" stroke-width="4"/>
+                        <path d="M52 88 C30 82, 24 106, 46 118 C64 128, 26 144, 42 168 C54 186, 40 206, 56 218" stroke="#dc2626" stroke-width="7" fill="none"/>
+                        <path d="M52 88 C30 82, 24 106, 46 118 C64 128, 26 144, 42 168 C54 186, 40 206, 56 218" stroke="#ffffff" stroke-width="3.5" fill="none"/>
+                        <path d="M52 88 C30 82, 24 106, 46 118 C64 128, 26 144, 42 168 C54 186, 40 206, 56 218" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+                        <path d="M208 88 C230 82, 236 106, 214 118 C196 128, 234 144, 218 168 C206 186, 220 206, 204 218" stroke="#dc2626" stroke-width="7" fill="none"/>
+                        <path d="M208 88 C230 82, 236 106, 214 118 C196 128, 234 144, 218 168 C206 186, 220 206, 204 218" stroke="#ffffff" stroke-width="3.5" fill="none"/>
+                        <path d="M208 88 C230 82, 236 106, 214 118 C196 128, 234 144, 218 168 C206 186, 220 206, 204 218" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+                        <g fill="#16a34a" stroke="#0f172a" stroke-width="1.2">
+                            <ellipse cx="42" cy="112" rx="9" ry="5" transform="rotate(-30 42 112)"/>
+                            <ellipse cx="36" cy="152" rx="10" ry="5" transform="rotate(-20 36 152)"/>
+                            <ellipse cx="44" cy="196" rx="10" ry="5" transform="rotate(-25 44 196)"/>
+                            <ellipse cx="218" cy="112" rx="9" ry="5" transform="rotate(30 218 112)"/>
+                            <ellipse cx="224" cy="152" rx="10" ry="5" transform="rotate(20 224 152)"/>
+                            <ellipse cx="216" cy="196" rx="10" ry="5" transform="rotate(25 216 196)"/>
+                        </g>
+                        <g fill="#dc2626" stroke="#0f172a" stroke-width="1.3">
+                            <circle cx="48" cy="134" r="11"/>
+                            <circle cx="44" cy="176" r="12"/>
+                            <circle cx="212" cy="134" r="11"/>
+                            <circle cx="216" cy="176" r="12"/>
+                        </g>
+                        <path d="M58 88 L202 88 L194 176 C190 214, 130 248, 130 248 C130 248, 70 214, 66 176 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/>
+                        <path d="M68 184 L130 156 L192 184 C186 216, 130 248, 130 248 C130 248, 74 216, 68 184 Z" fill="#d1d5db" stroke="#0f172a" stroke-width="1.5"/>
+                        <path d="M65 162 L130 132 L195 162 L193 184 L130 154 L67 184 Z" fill="#ffffff"/>
+                        <path d="M66 168 L130 138 L194 168 L193 179 L130 149 L67 179 Z" fill="#1d4ed8"/>
+                        <path d="M84 94 L94 84 L176 142 L172 146 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                        <path d="M176 94 L166 84 L84 142 L88 146 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                        <polygon points="130,174 143,182 143,197 130,205 117,197 117,182" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.2"/>
+                        <circle cx="130" cy="188" r="5" fill="#facc15"/>
+                        <circle cx="132" cy="187" r="4" fill="#1d4ed8"/>
+                        <polygon points="116,198 129,206 129,221 116,229 103,221 103,206" fill="#16a34a" stroke="#0f172a" stroke-width="1.2"/>
+                        <polygon points="144,198 157,206 157,221 144,229 131,221 131,206" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>
+                        <path d="M16 232 C10 218, 28 214, 38 228 Q130 272 222 228 C232 214, 250 218, 244 232 L238 256 C224 246, 214 252, 206 258 Q130 294 54 258 C46 252, 36 246, 22 256 Z" fill="#d1d5db" stroke="#0f172a" stroke-width="2"/>
+                        <text x="130" y="264" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="Georgia, serif" letter-spacing="0.4">Dewan Bandaraya Kuala Lumpur</text>
+                    </svg>
                 </div>
+                <label class="no-print mt-0.5 text-[10px] text-blue-600 hover:underline cursor-pointer">
+                    <span>[Tukar Logo Rasmi]</span>
+                    <input type="file" id="logoUploader" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                </label>
             </div>
-            <h2 class="text-[14px] sm:text-[15px] font-bold text-black leading-snug">Unit Maklumat Kewangan Berkomputer (UMKB)</h2>
-            <p class="text-[13px] sm:text-[14px] font-bold text-black leading-snug">Jabatan Kewangan, Dewan Bandaraya Kuala Lumpur</p>
+
+            <h2 class="text-[14px] sm:text-[15px] font-bold text-black leading-snug">
+                Unit Maklumat Kewangan Berkomputer (UMKB)
+            </h2>
+            <p class="text-[13px] sm:text-[14px] font-bold text-black leading-snug">
+                Jabatan Kewangan, Dewan Bandaraya Kuala Lumpur
+            </p>
             <hr class="border-t-[1.5px] border-black my-2">
-            <h3 class="text-[14px] sm:text-[15px] font-bold text-black tracking-wide uppercase mt-1 mb-1">BORANG AKUAN PENERIMAAN PERANTI HANDHELD EZPAY</h3>
+            <h3 class="text-[14px] sm:text-[15px] font-bold text-black tracking-wide uppercase mt-1 mb-1">
+                BORANG AKUAN PENERIMAAN PERANTI HANDHELD EZPAY
+            </h3>
         </header>
 
+        <!-- 2. Maklumat Jabatan -->
         <section class="mb-2.5 text-[13px]">
             <div class="grid grid-cols-12 items-center gap-y-1">
                 <label for="unitBahagian" class="col-span-4 sm:col-span-3 font-medium text-black">Unit &amp; Bahagian</label>
                 <div class="col-span-8 sm:col-span-9 flex items-center gap-2">
                     <span class="font-bold">:</span>
-                    <input type="text" id="unitBahagian" class="form-input-line" placeholder="MASUKKAN UNIT & BAHAGIAN...">
+                    <input type="text" id="unitBahagian" class="form-input-line" placeholder="Masukkan Unit & Bahagian...">
                 </div>
 
                 <label for="jabatan" class="col-span-4 sm:col-span-3 font-medium text-black">Jabatan</label>
                 <div class="col-span-8 sm:col-span-9 flex items-center gap-2">
                     <span class="font-bold">:</span>
                     <select id="jabatan" class="form-input-line bg-transparent cursor-pointer">
-                        <option value="">-- SILA PILIH JABATAN --</option>
+                        <option value="">-- Sila Pilih Jabatan --</option>
+                        <option value="PEJABAT PENGURUSAN TERTINGGI">Pejabat Pengurusan Tertinggi</option>
                         <option value="JABATAN KEWANGAN">Jabatan Kewangan</option>
                         <option value="BAHAGIAN HASIL">Bahagian Hasil</option>
-                        <option value="JABATAN PENGUATKUASAAN">Jabatan Penguatkuasaan</option>
+                        <option value="JABATAN PENGURUSAN SUMBER MANUSIA">Jabatan Pengurusan Sumber Manusia</option>
+                        <option value="JABATAN PENTADBIRAN">Jabatan Pentadbiran</option>
+                        <option value="JABATAN PENGURUSAN MAKLUMAT">Jabatan Pengurusan Maklumat</option>
                         <option value="JABATAN PENILAIAN DAN PENGURUSAN HARTA">Jabatan Penilaian Dan Pengurusan Harta</option>
+                        <option value="JABATAN PERANCANGAN INFRASTRUKTUR">Jabatan Perancangan Infrastruktur</option>
+                        <option value="JABATAN PERANCANGAN EKONOMI DAN PEMBANGUNAN">Jabatan Perancangan Ekonomi Dan Pembangunan</option>
+                        <option value="JABATAN KAWALAN BANGUNAN">Jabatan Kawalan Bangunan</option>
+                        <option value="JABATAN PERANCANGAN BANDARAYA">Jabatan Perancangan Bandaraya</option>
+                        <option value="JABATAN PELAKSANAAN PROJEK DAN PENYELENGGARAAN BANGUNAN">Jabatan Pelaksanaan Projek Dan Penyelenggaraan Bangunan</option>
+                        <option value="JABATAN KEJURUTERAAN MEKANIKAL DAN ELEKTRIKAL">Jabatan Kejuruteraan Mekanikal Dan Elektrikal</option>
+                        <option value="JABATAN PEMBANGUNAN LANDSKAP DAN REKREASI">Jabatan Pembangunan Landskap Dan Rekreasi</option>
+                        <option value="JABATAN UKUR BAHAN">Jabatan Ukur Bahan</option>
+                        <option value="JABATAN KEJURUTERAAN AWAM DAN SALIRAN">Jabatan Kejuruteraan Awam Dan Saliran</option>
+                        <option value="JABATAN PENGANGKUTAN BANDAR">Jabatan Pengangkutan Bandar</option>
+                        <option value="JABATAN UNDANG-UNDANG DAN PENDAKWAAN">Jabatan Undang-Undang Dan Pendakwaan</option>
+                        <option value="JABATAN PERANCANGAN KORPORAT">Jabatan Perancangan Korporat</option>
+                        <option value="JABATAN AUDIT DALAM">Jabatan Audit Dalam</option>
+                        <option value="JABATAN INTEGRITI">Jabatan Integriti</option>
+                        <option value="JABATAN PENGUATKUASAAN">Jabatan Penguatkuasaan</option>
+                        <option value="JABATAN PEMBANGUNAN KOMUNITI DAN KESEJAHTERAAN BANDAR">Jabatan Pembangunan Komuniti Dan Kesejahteraan Bandar</option>
                         <option value="JABATAN PELESENAN DAN PEMBANGUNAN PERNIAGAAN">Jabatan Pelesenan Dan Pembangunan Perniagaan</option>
                         <option value="JABATAN KESIHATAN DAN ALAM SEKITAR">Jabatan Kesihatan Dan Alam Sekitar</option>
+                        <option value="JABATAN KEBUDAYAAN KESENIAN PELANCONGAN DAN SUKAN">Jabatan Kebudayaan Kesenian Pelancongan Dan Sukan</option>
                     </select>
                 </div>
             </div>
         </section>
 
-        <!-- Pilihan Terminal eZpay -->
+        <!-- Pilihan Terminal eZpay - Disembunyikan semasa cetakan -->
         <div class="no-print mb-2 p-2 bg-blue-50/80 border border-blue-200 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-1.5 text-blue-900 font-semibold shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
                 <label for="devicePresetSelect">Pilih Terminal eZpay (Sheet ASET):</label>
             </div>
             <div class="flex-1 min-w-[260px] flex items-center gap-1.5">
-                <select id="devicePresetSelect" onchange="applyDevicePreset(this.value)" class="w-full bg-white border border-blue-300 text-slate-800 rounded-md px-3 py-1 font-semibold focus:outline-none cursor-pointer uppercase">
+                <select id="devicePresetSelect" onchange="applyDevicePreset(this.value, false)" class="w-full bg-white border border-blue-300 text-slate-800 rounded-md px-3 py-1 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer uppercase">
                     <option value="">-- SILA PILIH TERMINAL HANDHELD (P5846 - P5915) --</option>
                 </select>
+                <button type="button" onclick="syncAllFromSheetNow(true)" title="Muat semula data terkini" class="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-semibold cursor-pointer shrink-0">🔄</button>
             </div>
+            <div id="deviceAvailabilityHint" class="w-full text-[11px] text-slate-600 hidden"></div>
         </div>
 
+        <!-- 3. Jadual Peranti & Maklumat -->
         <section class="mb-2.5">
             <table class="official-table text-[13px]">
                 <thead>
                     <tr>
-                        <th class="w-[30%] text-center font-bold bg-white">Peranti</th>
-                        <th class="w-[70%] text-center font-bold bg-white">Maklumat</th>
+                        <th class="w-[26%] text-center font-bold bg-white">Peranti</th>
+                        <th class="w-[74%] text-center font-bold bg-white">Maklumat</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td class="font-bold align-middle">
-                            <textarea id="perantiNama" rows="3" class="table-input font-bold resize-none leading-snug uppercase">HANDHELD POS EZPAY SUNMI P2</textarea>
+                            <textarea id="perantiNama" rows="3" class="table-input font-bold resize-none leading-snug uppercase" aria-label="Nama Peranti">HANDHELD
+POS EZPAY
+SUNMI P2</textarea>
                         </td>
                         <td class="p-1.5">
-                            <div class="space-y-1 text-[12.5px] leading-tight">
-                                <div class="flex flex-col sm:flex-row sm:items-center">
-                                    <span class="w-full sm:w-40 font-medium shrink-0">NO. TERMINAL</span>
-                                    <input type="text" id="devTerminal" class="flex-1 font-bold bg-transparent outline-none px-1">
+                            <div class="space-y-0.5 text-[12.5px] leading-tight">
+                                <div class="flex flex-wrap items-center">
+                                    <span class="w-44 font-medium">NO. TERMINAL</span>
+                                    <span class="mr-1.5">:</span>
+                                    <input type="text" id="devTerminal" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
-                                <div class="flex flex-col sm:flex-row sm:items-center">
-                                    <span class="w-full sm:w-40 font-medium shrink-0">NO. SIRI PENDAFTARAN</span>
-                                    <input type="text" id="devNoPendaftaran" class="flex-1 font-bold bg-transparent outline-none px-1">
+                                <div class="flex flex-wrap items-center">
+                                    <span class="w-44 font-medium">NO. SIRI PENDAFTARAN</span>
+                                    <span class="mr-1.5">:</span>
+                                    <input type="text" id="devNoPendaftaran" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
-                                <div class="flex flex-col sm:flex-row sm:items-center">
-                                    <span class="w-full sm:w-40 font-medium shrink-0">NO. SIRI ASET / S/N</span>
-                                    <input type="text" id="devSn" class="flex-1 font-bold bg-transparent outline-none px-1">
+                                <div class="flex flex-wrap items-center">
+                                    <span class="w-44 font-medium">NO. SIRI ASET / S/N</span>
+                                    <span class="mr-1.5">:</span>
+                                    <input type="text" id="devSn" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
-                                <div class="flex flex-col sm:flex-row sm:items-center">
-                                    <span class="w-full sm:w-40 font-medium shrink-0">IMEI 1</span>
-                                    <input type="text" id="devImei" class="flex-1 font-bold bg-transparent outline-none px-1">
+                                <div class="flex flex-wrap items-center">
+                                    <span class="w-44 font-medium">IMEI 1</span>
+                                    <span class="mr-1.5">:</span>
+                                    <input type="text" id="devImei" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
-                                <div class="flex flex-col sm:flex-row sm:items-center">
-                                    <span class="w-full sm:w-40 font-medium shrink-0">SIM CARD NO</span>
-                                    <input type="text" id="devSim" class="flex-1 font-bold bg-transparent outline-none px-1">
+                                <div class="flex flex-wrap items-center">
+                                    <span class="w-44 font-medium">SIM CARD NO</span>
+                                    <span class="mr-1.5">:</span>
+                                    <input type="text" id="devSim" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
                                 </div>
                             </div>
                         </td>
@@ -334,65 +514,115 @@
             </table>
         </section>
 
+        <!-- 4. Jadual Maklumat Pemohon -->
         <section class="mb-2">
             <table class="official-table text-[13px]">
                 <tbody>
                     <tr>
-                        <td class="w-[28%] font-medium">Nama Pemohon</td>
-                        <td colspan="3" class="p-0"><input type="text" id="namaPemohon" class="table-input" placeholder="NAMA PENUH PEMOHON"></td>
+                        <td class="w-[26%] font-medium">Nama Pemohon</td>
+                        <td colspan="3" class="p-0">
+                            <input type="text" id="namaPemohon" class="table-input" placeholder="Nama penuh pemohon">
+                        </td>
                     </tr>
                     <tr>
-                        <td class="font-medium">Jawatan &amp; Gred</td>
-                        <td class="w-[32%] p-0"><input type="text" id="jawatanGred" class="table-input" placeholder="CTH: PEN. PEG. / N29"></td>
-                        <td class="w-[18%] font-medium">No. Gaji / ID</td>
-                        <td class="w-[22%] p-0"><input type="text" id="noGaji" class="table-input" placeholder="NO. GAJI"></td>
+                        <td class="font-medium">Jawatan &amp; Gred / Peranan</td>
+                        <td class="w-[34%] p-0">
+                            <input type="text" id="jawatanGred" class="table-input" placeholder="Cth: Pegawai Kutipan / N29">
+                        </td>
+                        <td class="w-[17%] font-medium">No. Gaji / ID</td>
+                        <td class="w-[23%] p-0">
+                            <input type="text" id="noGaji" class="table-input" placeholder="No. Gaji / ID eZpay">
+                        </td>
                     </tr>
                     <tr>
                         <td class="font-medium">Tujuan Kegunaan</td>
-                        <td colspan="3" class="p-0"><input type="text" id="tujuanKegunaan" class="table-input" placeholder="CTH: OPERASI KUTIPAN HASIL"></td>
+                        <td colspan="3" class="p-0">
+                            <input type="text" id="tujuanKegunaan" class="table-input" placeholder="Cth: Operasi Kutipan Hasil">
+                        </td>
                     </tr>
                     <tr>
                         <td class="font-medium">No. Telefon</td>
-                        <td colspan="3" class="p-0"><input type="tel" id="noTelefon" class="table-input" placeholder="CTH: 0123456789"></td>
+                        <td colspan="3" class="p-0">
+                            <input type="tel" id="noTelefon" class="table-input" placeholder="Cth: 012-3456789">
+                        </td>
                     </tr>
                     <tr>
                         <td class="font-medium">Tarikh Pinjam</td>
-                        <td class="p-0"><input type="date" id="tarikhPinjam" oninput="syncTarikhPenerimaanFromPinjam(this.value)" class="table-input"></td>
+                        <td class="p-0">
+                            <input type="date" id="tarikhPinjam" oninput="syncTarikhPenerimaanFromPinjam(this.value)" onchange="syncTarikhPenerimaanFromPinjam(this.value)" class="table-input">
+                        </td>
                         <td class="font-medium">Tarikh Pulang</td>
-                        <td class="p-0"><input type="date" id="tarikhPulang" oninput="syncTarikhPemulanganFromPulang(this.value)" class="table-input"></td>
+                        <td class="p-0">
+                            <input type="date" id="tarikhPulang" oninput="syncTarikhPemulanganFromPulang(this.value)" onchange="syncTarikhPemulanganFromPulang(this.value)" class="table-input">
+                        </td>
                     </tr>
                 </tbody>
             </table>
+            <p class="text-[11px] italic text-black mt-0.5">
+                *Diisi oleh peminjam semasa penerimaan peranti handheld eZpay.
+            </p>
         </section>
 
+        <!-- 5. Bahagian Perakuan Penerimaan Barang Oleh Peminjam -->
         <section class="mb-2.5">
-            <h4 class="text-[12.5px] font-bold uppercase text-black mb-0.5">PERAKUAN PENERIMAAN BARANG OLEH PEMINJAM</h4>
+            <h4 class="text-[12.5px] font-bold uppercase text-black mb-0.5">
+                PERAKUAN PENERIMAAN BARANG OLEH PEMINJAM
+            </h4>
             <ol class="list-decimal list-inside text-[12px] text-black space-y-0 mb-1.5 pl-1">
-                <li>Saya mengaku telah menerima peranti handheld eZpay beserta aksesori dalam keadaan baik.</li>
-                <li>Bertanggungjawab di atas sebarang kerosakan atau kehilangan peranti sepanjang tempoh penggunaan.</li>
+                <li>Saya mengaku telah menerima peranti handheld eZpay beserta aksesori seperti tertera di atas dalam keadaan baik.</li>
+                <li>Dengan ini saya bertanggungjawab di atas sebarang kerosakan atau kehilangan peranti ini sepanjang tempoh penggunaan.</li>
             </ol>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 border border-dashed border-gray-400 sig-box">
-                <div class="p-2 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between">
+                <!-- Kotak Kiri: Penerima -->
+                <div class="p-2 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between relative">
                     <div class="flex justify-between items-center no-print mb-0.5">
-                        <span class="text-[10px] text-slate-400">Tandatangan Penerima</span>
-                        <button type="button" onclick="clearCanvas('sigPenerima')" class="text-[10px] px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded cursor-pointer">Padam</button>
+                        <span class="text-[10px] text-slate-400">Tandatangan Digital</span>
+                        <button type="button" onclick="clearCanvas('sigPenerima')" class="text-[10px] px-1.5 py-0.2 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 rounded cursor-pointer">Padam</button>
                     </div>
-                    <div class="relative w-full"><canvas id="sigPenerima" class="sig-canvas"></canvas></div>
-                    <p class="text-center text-[12px] font-medium text-black mt-0.5 mb-1.5">Tandatangan &amp; No.Gaji Penerima</p>
+                    <div class="relative w-full">
+                        <canvas id="sigPenerima" class="sig-canvas"></canvas>
+                        <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
+                    </div>
+                    <p class="text-center text-[12px] font-medium text-black mt-0.5 mb-1.5">
+                        Tandatangan &amp; No.Gaji Penerima
+                    </p>
                     <div class="flex items-center gap-2 text-[12px]">
                         <label for="tarikhPenerima" class="font-medium whitespace-nowrap">Tarikh :</label>
                         <input type="date" id="tarikhPenerima" class="form-input-line text-xs">
                     </div>
+
+                    <div class="mt-1.5 pt-1 border-t border-dotted border-gray-300">
+                        <div class="flex items-center justify-between gap-1 mb-0.5">
+                            <span class="text-[10.5px] font-semibold text-black">Gambar Kad Pekerja (Penerima):</span>
+                            <div class="no-print flex items-center gap-1">
+                                <label class="text-[9.5px] px-1.5 py-0.2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded cursor-pointer">
+                                    📷 Muat Naik
+                                    <input type="file" id="cardInputPenerima" accept="image/*" capture="environment" class="hidden" onchange="handleIdCardUpload(event, 'penerima')">
+                                </label>
+                                <button type="button" id="clearCardBtnPenerima" onclick="clearIdCard('penerima')" class="hidden text-[9.5px] px-1 py-0.2 bg-red-50 text-red-600 border border-red-200 rounded cursor-pointer">Padam</button>
+                            </div>
+                        </div>
+                        <div id="cardBoxPenerima" class="w-full h-14 border border-dashed border-gray-300 rounded bg-slate-50/70 flex items-center justify-center overflow-hidden">
+                            <span id="cardPlaceholderPenerima" class="text-[10px] text-slate-400 italic">Tiada lampiran kad pekerja</span>
+                            <img id="cardPreviewPenerima" src="" alt="Kad Pekerja Penerima" class="hidden max-h-full max-w-full object-contain id-card-preview-img">
+                        </div>
+                    </div>
                 </div>
 
-                <div class="p-2 flex flex-col justify-between">
+                <!-- Kotak Kanan: Wakil UMKB (Penerimaan) -->
+                <div class="p-2 flex flex-col justify-between relative">
                     <div class="flex justify-between items-center no-print mb-0.5">
-                        <span class="text-[10px] text-slate-400">Tandatangan Wakil UMKB</span>
-                        <button type="button" onclick="clearCanvas('sigUmkmTerima')" class="text-[10px] px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded cursor-pointer">Padam</button>
+                        <span class="text-[10px] text-slate-400">Tandatangan Digital</span>
+                        <button type="button" onclick="clearCanvas('sigUmkmTerima')" class="text-[10px] px-1.5 py-0.2 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 rounded cursor-pointer">Padam</button>
                     </div>
-                    <div class="relative w-full"><canvas id="sigUmkmTerima" class="sig-canvas"></canvas></div>
-                    <p class="text-center text-[12px] font-medium text-black mt-0.5 mb-1.5">Tandatangan &amp; No.Gaji wakil UMKB</p>
+                    <div class="relative w-full">
+                        <canvas id="sigUmkmTerima" class="sig-canvas"></canvas>
+                        <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
+                    </div>
+                    <p class="text-center text-[12px] font-medium text-black mt-0.5 mb-1.5">
+                        Tandatangan &amp; No.Gaji wakil UMKB
+                    </p>
                     <div class="flex items-center gap-2 text-[12px]">
                         <label for="tarikhUmkmTerima" class="font-medium whitespace-nowrap">Tarikh :</label>
                         <input type="date" id="tarikhUmkmTerima" class="form-input-line text-xs">
@@ -401,98 +631,299 @@
             </div>
         </section>
 
+        <!-- Garisan Pemisah & Nota Pemulangan -->
         <hr class="border-t-[1.5px] border-black my-1.5">
+        <p class="text-[11px] italic text-black mb-1">
+            *Diisi oleh peminjam semasa pemulangan peranti.
+        </p>
 
+        <!-- 6. Bahagian Pengesahan Penerimaan Barang Oleh UMKB -->
         <section class="mb-1">
-            <h4 class="text-[12.5px] font-bold uppercase text-black mb-1">PENGESAHAN PENERIMAAN BARANG OLEH UMKB (PEMULANGAN)</h4>
+            <h4 class="text-[12.5px] font-bold uppercase text-black mb-1">
+                PENGESAHAN PENERIMAAN BARANG OLEH UMKB
+            </h4>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 border border-dashed border-gray-400 sig-box">
-                <div class="p-2 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between">
+                <!-- Kotak Kiri: Pemulang -->
+                <div class="p-2 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between relative">
                     <div class="flex justify-between items-center no-print mb-0.5">
-                        <span class="text-[10px] text-slate-400">Tandatangan Pemulang</span>
-                        <button type="button" onclick="clearCanvas('sigPemulang')" class="text-[10px] px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded cursor-pointer">Padam</button>
+                        <span class="text-[10px] text-slate-400">Tandatangan Digital</span>
+                        <button type="button" onclick="clearCanvas('sigPemulang')" class="text-[10px] px-1.5 py-0.2 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 rounded cursor-pointer">Padam</button>
                     </div>
-                    <div class="relative w-full"><canvas id="sigPemulang" class="sig-canvas"></canvas></div>
-                    <p class="text-center text-[12px] font-medium text-black mt-0.5 mb-1">Tandatangan &amp; No.Gaji Pemulang</p>
+                    <div class="relative w-full">
+                        <canvas id="sigPemulang" class="sig-canvas"></canvas>
+                        <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
+                    </div>
+                    <p class="text-center text-[12px] font-medium text-black mt-0.5 mb-1">
+                        Tandatangan &amp; No.Gaji Pemulang
+                    </p>
                     <div class="space-y-1 text-[12px]">
-                        <div class="flex items-center gap-2"><label class="font-medium w-14">Nama:</label><input type="text" id="namaPemulang" class="form-input-line text-xs"></div>
-                        <div class="flex items-center gap-2"><label class="font-medium w-14">Tarikh:</label><input type="date" id="tarikhPemulang" class="form-input-line text-xs"></div>
+                        <div class="flex items-center gap-2">
+                            <label for="namaPemulang" class="font-medium w-14 whitespace-nowrap">Nama :</label>
+                            <input type="text" id="namaPemulang" class="form-input-line text-xs" placeholder="Nama pemulang">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="tarikhPemulang" class="font-medium w-14 whitespace-nowrap">Tarikh :</label>
+                            <input type="date" id="tarikhPemulang" class="form-input-line text-xs">
+                        </div>
+                    </div>
+
+                    <div class="mt-1.5 pt-1 border-t border-dotted border-gray-300">
+                        <div class="flex items-center justify-between gap-1 mb-0.5">
+                            <span class="text-[10.5px] font-semibold text-black">Gambar Kad Pekerja (Pemulang):</span>
+                            <div class="no-print flex items-center gap-1">
+                                <label class="text-[9.5px] px-1.5 py-0.2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded cursor-pointer">
+                                    📷 Muat Naik
+                                    <input type="file" id="cardInputPemulang" accept="image/*" capture="environment" class="hidden" onchange="handleIdCardUpload(event, 'pemulang')">
+                                </label>
+                                <button type="button" id="clearCardBtnPemulang" onclick="clearIdCard('pemulang')" class="hidden text-[9.5px] px-1 py-0.2 bg-red-50 text-red-600 border border-red-200 rounded cursor-pointer">Padam</button>
+                            </div>
+                        </div>
+                        <div id="cardBoxPemulang" class="w-full h-14 border border-dashed border-gray-300 rounded bg-slate-50/70 flex items-center justify-center overflow-hidden">
+                            <span id="cardPlaceholderPemulang" class="text-[10px] text-slate-400 italic">Tiada lampiran kad pekerja</span>
+                            <img id="cardPreviewPemulang" src="" alt="Kad Pekerja Pemulang" class="hidden max-h-full max-w-full object-contain id-card-preview-img">
+                        </div>
                     </div>
                 </div>
 
-                <div class="p-2 flex flex-col justify-between">
+                <!-- Kotak Kanan: Wakil UMKB (Pemulangan) -->
+                <div class="p-2 flex flex-col justify-between relative">
                     <div class="flex justify-between items-center no-print mb-0.5">
-                        <span class="text-[10px] text-slate-400">Tandatangan Wakil UMKB</span>
-                        <button type="button" onclick="clearCanvas('sigUmkmPulang')" class="text-[10px] px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded cursor-pointer">Padam</button>
+                        <span class="text-[10px] text-slate-400">Tandatangan Digital</span>
+                        <button type="button" onclick="clearCanvas('sigUmkmPulang')" class="text-[10px] px-1.5 py-0.2 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 rounded cursor-pointer">Padam</button>
                     </div>
-                    <div class="relative w-full"><canvas id="sigUmkmPulang" class="sig-canvas"></canvas></div>
-                    <p class="text-center text-[12px] font-medium text-black mt-0.5 mb-1">Tandatangan &amp; No.Gaji wakil UMKB</p>
+                    <div class="relative w-full">
+                        <canvas id="sigUmkmPulang" class="sig-canvas"></canvas>
+                        <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
+                    </div>
+                    <p class="text-center text-[12px] font-medium text-black mt-0.5 mb-1">
+                        Tandatangan &amp; No.Gaji wakil UMKB
+                    </p>
                     <div class="space-y-1 text-[12px]">
-                        <div class="flex items-center gap-2"><label class="font-medium w-14">Tarikh:</label><input type="date" id="tarikhUmkmPulang" class="form-input-line text-xs"></div>
-                        <div class="flex items-center gap-2"><label class="font-medium w-14">Ulasan:</label><input type="text" id="ulasanUmkm" class="form-input-line text-xs" placeholder="STATUS PEMULANGAN"></div>
+                        <div class="flex items-center gap-2">
+                            <label for="tarikhUmkmPulang" class="font-medium w-14 whitespace-nowrap">Tarikh :</label>
+                            <input type="date" id="tarikhUmkmPulang" class="form-input-line text-xs">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="ulasanUmkm" class="font-medium w-14 whitespace-nowrap">Ulasan :</label>
+                            <input type="text" id="ulasanUmkm" class="form-input-line text-xs" placeholder="Status pemulangan">
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Modal Tetapan Google Sheets -->
-    <div id="googleSheetModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100">
-            <h3 class="text-base font-bold text-slate-900 mb-2">Tetapan Google Sheet</h3>
-            <p class="text-xs text-slate-500 mb-3">Masukkan URL Web App Google Apps Script anda di bawah:</p>
-            <input type="url" id="googleSheetWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs mb-4">
-            <div class="flex justify-end gap-2">
-                <button type="button" onclick="closeGoogleSheetModal()" class="px-3.5 py-2 text-xs font-medium text-slate-600 bg-slate-100 rounded-lg cursor-pointer">Batal</button>
-                <button type="button" onclick="saveGoogleSheetWebhook()" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg cursor-pointer">Simpan</button>
-            </div>
+    <!-- Bar Kawalan Bawah (Disembunyikan semasa cetakan) -->
+    <div id="bottomActionBar" class="no-print max-w-[210mm] mx-auto mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 px-1">
+        <p>Tip: Simpan rekod selepas peminjam menandatangani borang supaya terminal dikunci.</p>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="saveFormRecord()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold shadow-xs transition cursor-pointer">Simpan Rekod</button>
+            <button type="button" onclick="printDocument()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg font-medium shadow-xs transition cursor-pointer">Cetak / PDF</button>
         </div>
     </div>
 
-    <!-- Modal Reset -->
-    <div id="resetModal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
-            <h3 class="text-base font-bold text-slate-800 mb-2">Buka Borang Baru?</h3>
-            <div class="flex justify-end gap-2 mt-4">
-                <button type="button" onclick="closeResetModal()" class="px-4 py-2 text-sm bg-slate-100 rounded-lg cursor-pointer">Batal</button>
-                <button type="button" onclick="confirmResetForm()" class="px-4 py-2 text-sm text-white bg-blue-600 rounded-lg cursor-pointer">Ya</button>
+    <!-- Modal Log Masuk Admin -->
+    <div id="adminLoginModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-800">Pengesahan Akses Admin</h3>
+                    <p class="text-[11px] text-slate-500">Unit Maklumat Kewangan Berkomputer (UMKB)</p>
+                </div>
+            </div>
+            <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+                Sila masukkan kata laluan pentadbir untuk mengakses fungsi <strong>Tetapan Google Sheet</strong>, <strong>Templat Sheet</strong>, dan <strong>Proses Pemulangan / Lihat</strong>.
+            </p>
+            <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label for="adminPasswordInput" class="block text-xs font-semibold text-slate-700 mb-1">Kata Laluan Admin:</label>
+                    <input type="password" id="adminPasswordInput" placeholder="Masukkan kata laluan admin..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100" required>
+                    <p id="adminLoginError" class="hidden text-xs text-red-600 font-medium mt-1">Kata laluan tidak sah. Sila cuba lagi.</p>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition cursor-pointer">Log Masuk Admin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tetapan Integrasi Google Sheets -->
+    <div id="googleSheetModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Simpan Automatik ke Google Sheet</h3>
+                        <p class="text-xs text-slate-500">Hantar setiap rekod pinjaman &amp; pemulangan ke tab REKOD_PINJAMAN.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGoogleSheetModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-3 text-xs text-slate-700">
+                <div>
+                    <label for="googleSheetWebhookUrl" class="block font-semibold text-slate-800 mb-1">URL Web App Google Apps Script:</label>
+                    <input type="url" id="googleSheetWebhookUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs">
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 mt-5 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeGoogleSheetModal()" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">Batal</button>
+                <button type="button" onclick="saveGoogleSheetWebhook()" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs cursor-pointer">Simpan &amp; Sambung</button>
             </div>
         </div>
     </div>
 
     <!-- Notifikasi Toast -->
-    <div id="toastNotification" class="no-print fixed bottom-5 right-5 bg-slate-800 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">Tindakan berjaya.</div>
+    <div id="toastNotification" class="no-print fixed bottom-5 right-5 bg-slate-800 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        Tindakan berjaya.
+    </div>
 
-    <!-- Skrip Aplikasi -->
-    <script>
-        const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx.../exec'; // Masukkan URL Apps Script anda di sini jika ada
-        let googleSheetWebhookUrl = localStorage.getItem('umkb_ezpay_google_sheet_url') || DEFAULT_WEBHOOK_URL;
+    <!-- Skrip Modul Firebase & Logik Aplikasi -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        const ADMIN_PASSCODE = 'umkb13813';
         let isAdminLoggedIn = sessionStorage.getItem('umkb_ezpay_admin_auth') === 'true';
+        let pendingAdminAction = null;
+
+        function updateAdminUI() {
+            const adminBtn = document.getElementById('adminToggleBtn');
+            const adminControls = document.querySelectorAll('.admin-only-control');
+
+            if (isAdminLoggedIn) {
+                if (adminBtn) {
+                    adminBtn.innerHTML = '<span>🔓 Admin Aktif (Log Keluar)</span>';
+                    adminBtn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 rounded-lg transition cursor-pointer';
+                }
+                adminControls.forEach(el => el.classList.remove('hidden'));
+            } else {
+                if (adminBtn) {
+                    adminBtn.innerHTML = '<span>🔐 Mod Admin</span>';
+                    adminBtn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition cursor-pointer';
+                }
+                adminControls.forEach(el => el.classList.add('hidden'));
+            }
+
+            updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+            renderRecordsList();
+        }
+
+        window.handleAdminButtonClick = function() {
+            if (isAdminLoggedIn) {
+                isAdminLoggedIn = false;
+                sessionStorage.removeItem('umkb_ezpay_admin_auth');
+                updateAdminUI();
+                showToast('Sesi Admin telah dilog keluar.');
+            } else {
+                openAdminLoginModal();
+            }
+        };
+
+        window.openAdminLoginModal = function(callbackAfterLogin = null) {
+            pendingAdminAction = typeof callbackAfterLogin === 'function' ? callbackAfterLogin : null;
+            const modal = document.getElementById('adminLoginModal');
+            const input = document.getElementById('adminPasswordInput');
+            const errEl = document.getElementById('adminLoginError');
+            if (input) input.value = '';
+            if (errEl) errEl.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input?.focus(), 80);
+        };
+
+        window.closeAdminLoginModal = function() {
+            pendingAdminAction = null;
+            const modal = document.getElementById('adminLoginModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.submitAdminLogin = function(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('adminPasswordInput');
+            const errEl = document.getElementById('adminLoginError');
+            const entered = (input?.value || '').trim();
+
+            if (entered === ADMIN_PASSCODE) {
+                isAdminLoggedIn = true;
+                sessionStorage.setItem('umkb_ezpay_admin_auth', 'true');
+                const actionToRun = pendingAdminAction;
+                closeAdminLoginModal();
+                updateAdminUI();
+                showToast('Akses Admin UMKB diaktifkan.');
+                if (actionToRun) actionToRun();
+            } else {
+                if (errEl) errEl.classList.remove('hidden');
+                input?.select();
+            }
+        };
+
+        let app, auth, db;
+        let currentUser = null;
         let allRecords = [];
         let currentEditingId = null;
         let currentStatusFilter = 'ALL';
+        let recordIdToDelete = null;
+        let customLogoDataUrl = '';
+        let cardPenerimaDataUrl = '';
+        let cardPemulangDataUrl = '';
+        let googleSheetWebhookUrl = localStorage.getItem('umkb_ezpay_google_sheet_url') || '';
+        let autoSyncIntervalId = null;
+        let syncCountdownSeconds = 60;
+        let isSyncingNow = false;
+        let lastSyncTimeStr = '';
 
-        const MASTER_DEVICES = [
-            {"terminal":"P5846","noPendaftaran":"DBKL/JKEW/01/H/2024/07(S)","sn":"PB0B22CU20514","sim":"8944502401191693096","imei":"862318060158709"},
-            {"terminal":"P5847","noPendaftaran":"DBKL/JKEW/01/H/2024/08(S)","sn":"PB0B22CU20868","sim":"8944502401191693088","imei":"862318060166223"},
-            {"terminal":"P5848","noPendaftaran":"DBKL/JKEW/01/H/2024/09(S)","sn":"PB0B22CU20939","sim":"8944502401191693005","imei":"862318060161927"}
-        ];
+        const MASTER_DEVICES = [{"terminal":"P5846","noPendaftaran":"DBKL/JKEW/01/H/2024/07(S)","sn":"PB0B22CU20514","sim":"8944502401191693096","imei":"862318060158709"},{"terminal":"P5847","noPendaftaran":"DBKL/JKEW/01/H/2024/08(S)","sn":"PB0B22CU20868","sim":"8944502401191693088","imei":"862318060166223"},{"terminal":"P5848","noPendaftaran":"DBKL/JKEW/01/H/2024/09(S)","sn":"PB0B22CU20939","sim":"8944502401191693005","imei":"862318060161927"},{"terminal":"P5849","noPendaftaran":"DBKL/JKEW/01/H/2024/10(S)","sn":"PB0B22CU20988","sim":"8944502401191692890","imei":"862318060168369"},{"terminal":"P5850","noPendaftaran":"DBKL/JKEW/01/H/2024/11(S)","sn":"PB0B22CU20519","sim":"8944502401191692924","imei":"862318060158386"},{"terminal":"P5851","noPendaftaran":"DBKL/JKEW/01/H/2024/12(S)","sn":"PB0B22CT20040","sim":"8944502401191692932","imei":"862318060136887"},{"terminal":"P5852","noPendaftaran":"DBKL/JKEW/01/H/2024/13(S)","sn":"PB0B22CU20177","sim":"8944502401191693070","imei":"862318060147082"},{"terminal":"P5853","noPendaftaran":"DBKL/JKEW/01/H/2024/14(S)","sn":"PB0B22CU20699","sim":"8944502401191693104","imei":"862318060162701"},{"terminal":"P5854","noPendaftaran":"DBKL/JKEW/01/H/2024/15(S)","sn":"PB0B22CU20726","sim":"8944502401191692957","imei":"862318060157040"},{"terminal":"P5855","noPendaftaran":"DBKL/JKEW/01/H/2024/16(S)","sn":"PB0B22CT20077","sim":"8944502401191692940","imei":"862318060137661"},{"terminal":"P5856","noPendaftaran":"DBKL/JKEW/01/H/2024/17(S)","sn":"PB0B22CU21058","sim":"8944502401191693138","imei":"862318060169961"},{"terminal":"P5857","noPendaftaran":"DBKL/JKEW/01/H/2024/18(S)","sn":"PB0B22CU20697","sim":"8944502401191693120","imei":"862318060157289"},{"terminal":"P5858","noPendaftaran":"DBKL/JKEW/01/H/2024/19(S)","sn":"PB0B22CT20263","sim":"8944502401191693112","imei":"862318060141481"},{"terminal":"P5859","noPendaftaran":"DBKL/JKEW/01/H/2024/20(S)","sn":"PB0B22CU20776","sim":"8944502401191693153","imei":"862318060164509"},{"terminal":"P5860","noPendaftaran":"DBKL/JKEW/01/H/2024/21(S)","sn":"PB0B22CU20136","sim":"8944502401191693146","imei":"862318060148882"},{"terminal":"P5861","noPendaftaran":"DBKL/JKEW/01/H/2024/22(S)","sn":"PB0B231320002","sim":"8944502401191693187","imei":"862318060160325"},{"terminal":"P5862","noPendaftaran":"DBKL/JKEW/01/H/2024/23(S)","sn":"PB0B22CT20048","sim":"8944502401191693203","imei":"862318060136788"},{"terminal":"P5863","noPendaftaran":"DBKL/JKEW/01/H/2024/24(S)","sn":"PB0B22CT20001","sim":"8944502401191693195","imei":"862318060136044"},{"terminal":"P5864","noPendaftaran":"DBKL/JKEW/01/H/2024/25(S)","sn":"PB0B22CT20281","sim":"8944502401191693161","imei":"862318060141820"},{"terminal":"P5865","noPendaftaran":"DBKL/JKEW/01/H/2024/26(S)","sn":"PB0B22CU21122","sim":"8944502401191693179","imei":"862318060170183"},{"terminal":"P5866","noPendaftaran":"DBKL/JKEW/01/H/2024/27(S)","sn":"PB0B22CT20068","sim":"8944502401191693377","imei":"862318060137448"},{"terminal":"P5867","noPendaftaran":"DBKL/JKEW/01/H/2024/28(S)","sn":"PB0B22CU20977","sim":"8944502401191694896","imei":"862318060168120"},{"terminal":"P5868","noPendaftaran":"DBKL/JKEW/01/H/2024/29(S)","sn":"PB0B22CU20714","sim":"8944502401191694888","imei":"862318060163204"},{"terminal":"P5869","noPendaftaran":"DBKL/JKEW/01/H/2024/30(S)","sn":"PB0B22CS20045","sim":"8944502401191693393","imei":"862318060135665"},{"terminal":"P5870","noPendaftaran":"DBKL/JKEW/01/H/2024/31(S)","sn":"PB0B22CT20055","sim":"8944502401191693385","imei":"862318060137182"},{"terminal":"P5871","noPendaftaran":"DBKL/JKEW/01/H/2024/32(S)","sn":"PB0B22CT20457","sim":"8944502401191693427","imei":"862318060145029"},{"terminal":"P5872","noPendaftaran":"DBKL/JKEW/01/H/2024/33(S)","sn":"PB0B22CT20418","sim":"8944502401191693419","imei":"862318060144626"},{"terminal":"P5873","noPendaftaran":"DBKL/JKEW/01/H/2024/34(S)","sn":"PB0B22CT20375","sim":"8944502401191693401","imei":"862318060143362"},{"terminal":"P5874","noPendaftaran":"DBKL/JKEW/01/H/2024/35(S)","sn":"PB0B22CU20205","sim":"8944502401191693443","imei":"862318060150201"},{"terminal":"P5875","noPendaftaran":"DBKL/JKEW/01/H/2024/36(S)","sn":"PB0B22CT20236","sim":"8944502401191693435","imei":"862318060140665"},{"terminal":"P5876","noPendaftaran":"DBKL/JKEW/01/H/2024/37(S)","sn":"PB0B22CU20133","sim":"8944502401191693062","imei":"862318060148767"},{"terminal":"P5877","noPendaftaran":"DBKL/JKEW/01/H/2024/38(S)","sn":"PB0B22CU20778","sim":"8944502401191693054","imei":"862318060164681"},{"terminal":"P5878","noPendaftaran":"DBKL/JKEW/01/H/2024/39(S)","sn":"PB0B22CU20077","sim":"8944502401191693047","imei":"862318060145763"},{"terminal":"P5879","noPendaftaran":"DBKL/JKEW/01/H/2024/40(S)","sn":"PPB0B2CT20183","sim":"8944502401191693039","imei":"862318060139725"},{"terminal":"P5880","noPendaftaran":"DBKL/JKEW/01/H/2024/41(S)","sn":"PB0B22CU20080","sim":"8944502401191693021","imei":"862318060145821"},{"terminal":"P5881","noPendaftaran":"DBKL/JKEW/01/H/2024/42(S)","sn":"PB0B22CS20018","sim":"8944502401191693013","imei":"862318060134486"},{"terminal":"P5882","noPendaftaran":"DBKL/JKEW/01/H/2024/43(S)","sn":"PB0B22CS20043","sim":"8944502401191692922","imei":"862318060135707"},{"terminal":"P5883","noPendaftaran":"DBKL/JKEW/01/H/2024/44(S)","sn":"PB0B22CT20344","sim":"8944502401191692981","imei":"862318060142901"},{"terminal":"P5884","noPendaftaran":"DBKL/JKEW/01/H/2024/45(S)","sn":"PB0B22CU20901","sim":"8944502401191692973","imei":"862318060162685"},{"terminal":"P5885","noPendaftaran":"DBKL/JKEW/01/H/2024/46(S)","sn":"PB0B22CS20102","sim":"8944502401191692965","imei":"862318060134288"},{"terminal":"P5886","noPendaftaran":"DBKL/JKEW/01/H/2024/47(S)","sn":"PB0B22CU21296","sim":"8944502401191693328","imei":"862318060171264"},{"terminal":"P5887","noPendaftaran":"DBKL/JKEW/01/H/2024/48(S)","sn":"PB0B22CV20036","sim":"8944502401191693369","imei":"862318060144063"},{"terminal":"P5888","noPendaftaran":"DBKL/JKEW/01/H/2024/49(S)","sn":"PB0B231320009","sim":"8944502401191694995","imei":"862318060172262"},{"terminal":"P5889","noPendaftaran":"DBKL/JKEW/01/H/2024/50(S)","sn":"PB0B22CU20495","sim":"8944502401191693559","imei":"862318060154807"},{"terminal":"P5890","noPendaftaran":"DBKL/JKEW/01/H/2024/51(S)","sn":"PB0B231320033","sim":"8944502401191693484","imei":"862318060172783"},{"terminal":"P5891","noPendaftaran":"DBKL/JKEW/01/H/2024/52(S)","sn":"PB0B22CU21262","sim":"8944502401191693476","imei":"862318060154161"},{"terminal":"P5892","noPendaftaran":"DBKL/JKEW/01/H/2024/53(S)","sn":"PB0B22CV20025","sim":"8944502401191693351","imei":"862318060168823"},{"terminal":"P5893","noPendaftaran":"DBKL/JKEW/01/H/2024/54(S)","sn":"PB0B231420025","sim":"8944502401191693336","imei":"862318060173286"},{"terminal":"P5894","noPendaftaran":"DBKL/JKEW/01/H/2024/55(S)","sn":"PB0B22CU21308","sim":"8944502401191693344","imei":"862318060171488"},{"terminal":"P5895","noPendaftaran":"DBKL/JKEW/01/H/2024/56(S)","sn":"PB0B22CU20314","sim":"8944502401191693310","imei":"862318060152645"},{"terminal":"P5896","noPendaftaran":"DBKL/JKEW/01/H/2024/57(S)","sn":"PB0B22CU21077","sim":"8944502401191693450","imei":"862318060169144"},{"terminal":"P5897","noPendaftaran":"DBKL/JKEW/01/H/2024/58(S)","sn":"PB0B22CU21201","sim":"8944502401191693468","imei":"862318060166124"},{"terminal":"P5898","noPendaftaran":"DBKL/JKEW/01/H/2024/59(S)","sn":"PB0B22CU21225","sim":"8944502401191693567","imei":"862318060166744"},{"terminal":"P5899","noPendaftaran":"DBKL/JKEW/01/H/2024/60(S)","sn":"PB0B22CU21181","sim":"8944502401191693575","imei":"862318060159947"},{"terminal":"P5900","noPendaftaran":"DBKL/JKEW/01/H/2024/61(S)","sn":"PB0B22CU20014","sim":"8944502401191693591","imei":"862318060145664"},{"terminal":"P5901","noPendaftaran":"DBKL/JKEW/01/H/2024/62(S)","sn":"PB0B22CU20426","sim":"8944502401191693609","imei":"862318060155242"},{"terminal":"P5902","noPendaftaran":"DBKL/JKEW/01/H/2024/63(S)","sn":"PB0B22CT20214","sim":"8944502401191693583","imei":"862318060140541"},{"terminal":"P5903","noPendaftaran":"DBKL/JKEW/01/H/2024/64(S)","sn":"PB0B22CT20280","sim":"8944502401191693625","imei":"862318060141804"},{"terminal":"P5904","noPendaftaran":"DBKL/JKEW/01/H/2024/65(S)","sn":"PB0B22CU20070","sim":"8944502401191693617","imei":"862318060145482"},{"terminal":"P5905","noPendaftaran":"DBKL/JKEW/01/H/2024/66(S)","sn":"PB0B22CV20020","sim":"8944502401191693633","imei":"862318060172221"},{"terminal":"P5906","noPendaftaran":"DBKL/JKEW/01/H/2024/67(S)","sn":"PB0B22CT20071","sim":"8944502401191693286","imei":"862318060137562"},{"terminal":"P5907","noPendaftaran":"DBKL/JKEW/01/H/2024/68(S)","sn":"PB0B22CT20292","sim":"8944502401191693294","imei":"862318060142042"},{"terminal":"P5908","noPendaftaran":"DBKL/JKEW/01/H/2024/69(S)","sn":"PB0B22CU21135","sim":"8944502401191693245","imei":"862318060170126"},{"terminal":"P5909","noPendaftaran":"DBKL/JKEW/01/H/2024/70(S)","sn":"PB0B22CU20477","sim":"8944502401191693237","imei":"862318060152967"},{"terminal":"P5910","noPendaftaran":"DBKL/JKEW/01/H/2024/71(S)","sn":"PB0B22CU21156","sim":"8944502401191693211","imei":"862318060170902"},{"terminal":"P5911","noPendaftaran":"DBKL/JKEW/01/H/2024/72(S)","sn":"PB0B22CU21197","sim":"8944502401191693229","imei":"862318060166264"},{"terminal":"P5912","noPendaftaran":"DBKL/JKEW/01/H/2024/73(S)","sn":"PB0B22CU21126","sim":"8944502401191692379","imei":"862318060170324"},{"terminal":"P5913","noPendaftaran":"DBKL/JKEW/01/H/2024/74(S)","sn":"PB0B22CS20070","sim":"8944502401191693278","imei":"862318060135269"},{"terminal":"P5914","noPendaftaran":"DBKL/JKEW/01/H/2024/75(S)","sn":"PB0B22CU20042","sim":"8944502401191693260","imei":"862318060146647"},{"terminal":"P5915","noPendaftaran":"DBKL/JKEW/01/H/2024/76(S)","sn":"PB0B22CU20947","sim":"8944502401191693252","imei":"862318060164723"}];
+
+        const DIRECT_SHEET_ID = '1m86bzi3WoIGk85nHaWN18N_lW1rxILKHRxh8BrECUO4';
+        const DIRECT_ASET_GID = '1766422424';
+        let directSheetConnected = false;
 
         const devicePresets = {};
-        MASTER_DEVICES.forEach(d => {
-            devicePresets[d.terminal] = {
-                perantiNama: 'HANDHELD\nPOS EZPAY\nSUNMI P2',
-                devTerminal: d.terminal,
-                devNoPendaftaran: d.noPendaftaran,
-                devSn: d.sn,
-                devImei: d.imei,
-                devSim: d.sim
-            };
-        });
+        function rebuildDevicePresetsMap() {
+            Object.keys(devicePresets).forEach(k => delete devicePresets[k]);
+            MASTER_DEVICES.forEach(d => {
+                const termKey = normalizeTerminalId(d.terminal);
+                if (!termKey || termKey === '-') return;
+                if (!d.sn || d.sn === '-') return;
+                devicePresets[termKey] = {
+                    key: termKey,
+                    label: `${d.terminal} — ${d.noPendaftaran} (${d.sn})`,
+                    perantiNama: 'HANDHELD\nPOS EZPAY\nSUNMI P2',
+                    devTerminal: d.terminal,
+                    devNoPendaftaran: d.noPendaftaran,
+                    devSn: d.sn,
+                    devImei: d.imei,
+                    devSim: d.sim,
+                    sheetStatus: d.sheetStatus || '',
+                    sheetBorrower: d.sheetBorrower || ''
+                };
+            });
+        }
+        rebuildDevicePresetsMap();
 
         function populatePresetDropdowns() {
             const selectEl = document.getElementById('devicePresetSelect');
             if (!selectEl) return;
+            const prevVal = selectEl.value;
             selectEl.innerHTML = '<option value="">-- SILA PILIH TERMINAL HANDHELD (P5846 - P5915) --</option>';
+
             Object.keys(devicePresets).forEach(termKey => {
                 const preset = devicePresets[termKey];
                 const opt = document.createElement('option');
@@ -500,10 +931,93 @@
                 opt.textContent = `${preset.devTerminal} — ${preset.devNoPendaftaran} (S/N: ${preset.devSn})`;
                 selectEl.appendChild(opt);
             });
+
+            if (prevVal && devicePresets[prevVal]) {
+                selectEl.value = prevVal;
+            }
         }
 
-        // Pengurusan Kanvas Tandatangan Responsif
-        const canvasIds = ['sigPenerima', 'sigUmkmTerima', 'sigPemulang', 'sigUmkmPulang'];
+        window.fetchDirectFromGoogleSheetGviz = function(notify = false) {
+            return new Promise((resolve) => {
+                const callbackName = 'gvizAsetCallback_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                const script = document.createElement('script');
+                const timeoutId = setTimeout(() => {
+                    cleanup();
+                    if (notify) showToast('Masa tamat membaca Google Sheet.');
+                    resolve(false);
+                }, 8000);
+
+                function cleanup() {
+                    clearTimeout(timeoutId);
+                    delete window[callbackName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[callbackName] = function(response) {
+                    cleanup();
+                    try {
+                        if (!response || !response.table || !Array.isArray(response.table.rows)) {
+                            resolve(false);
+                            return;
+                        }
+                        const rows = response.table.rows;
+                        const parsedDevices = [];
+                        rows.forEach(row => {
+                            const c = row.c || [];
+                            const getVal = (idx) => {
+                                if (!c[idx] || c[idx].v === null || c[idx].v === undefined) return '';
+                                return String(c[idx].f || c[idx].v).replace(/^'+/, '').trim();
+                            };
+                            const bil = getVal(0);
+                            const terminal = getVal(1).toUpperCase();
+                            const noPendaftaran = getVal(2).toUpperCase();
+                            const sn = getVal(3).toUpperCase();
+                            const sim = getVal(4);
+                            const imei = getVal(5);
+                            const sheetStatus = getVal(6);
+                            const sheetBorrower = getVal(7);
+
+                            if (!terminal || terminal === '-' || terminal === 'TERMINAL' || !sn || sn === '-') return;
+
+                            parsedDevices.push({ bil, terminal, noPendaftaran, sn, sim, imei, sheetStatus, sheetBorrower });
+                        });
+
+                        if (parsedDevices.length > 0) {
+                            MASTER_DEVICES.length = 0;
+                            parsedDevices.forEach(d => MASTER_DEVICES.push(d));
+                            rebuildDevicePresetsMap();
+                            populatePresetDropdowns();
+                            directSheetConnected = true;
+                            lastSyncTimeStr = 'Sheet ASET: ' + new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                            updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                            updateDeviceAvailabilityOptions(false);
+                            if (notify) showToast(`Berjaya membaca ${parsedDevices.length} Terminal!`);
+                            resolve(true);
+                        } else {
+                            resolve(false);
+                        }
+                    } catch (err) {
+                        resolve(false);
+                    }
+                };
+
+                script.onerror = function() {
+                    cleanup();
+                    resolve(false);
+                };
+
+                script.src = `https://docs.google.com/spreadsheets/d/${DIRECT_SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${callbackName}&gid=${DIRECT_ASET_GID}&_t=${Date.now()}`;
+                document.body.appendChild(script);
+            });
+        };
+
+        window.syncAllFromSheetNow = async function(notify = true) {
+            await fetchDirectFromGoogleSheetGviz(notify);
+            if (googleSheetWebhookUrl) {
+                await fetchRecordsFromGoogleSheet(false);
+            }
+        };
+
         const signaturePads = {};
 
         class SignaturePad {
@@ -515,144 +1029,668 @@
                 this.lastY = 0;
                 this.hasDrawn = false;
                 this.savedDataUrl = null;
-                this.setupResolution();
+
+                this.setupCanvasResolution();
                 this.bindEvents();
             }
 
-            setupResolution() {
+            setupCanvasResolution() {
                 const rect = this.canvas.getBoundingClientRect();
-                if (rect.width === 0) return;
-                const dpr = window.devicePixelRatio || 1;
-                const tempImage = this.toDataURL();
-                
+                if (rect.width === 0 || rect.height === 0) return;
+
+                const dpr = Math.max(window.devicePixelRatio || 1, 2);
+                const tempImage = this.hasDrawn ? this.toDataURL() : this.savedDataUrl;
+
                 this.canvas.width = rect.width * dpr;
                 this.canvas.height = rect.height * dpr;
                 this.ctx.scale(dpr, dpr);
-                
+
                 this.ctx.strokeStyle = '#0f172a';
                 this.ctx.lineWidth = 2.0;
                 this.ctx.lineCap = 'round';
                 this.ctx.lineJoin = 'round';
 
-                if (tempImage) this.loadFromDataURL(tempImage);
+                if (tempImage) {
+                    this.loadFromDataURL(tempImage);
+                }
             }
 
-            getCoords(e) {
+            getCoordinates(e) {
                 const rect = this.canvas.getBoundingClientRect();
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                let clientX, clientY;
+                if (e.touches && e.touches.length > 0) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
                 return { x: clientX - rect.left, y: clientY - rect.top };
             }
 
-            start(e) {
+            startDrawing(e) {
                 if (e.cancelable) e.preventDefault();
                 this.isDrawing = true;
                 this.hasDrawn = true;
-                const c = this.getCoords(e);
-                this.lastX = c.x; this.lastY = c.y;
+                const coords = this.getCoordinates(e);
+                this.lastX = coords.x;
+                this.lastY = coords.y;
+
+                this.ctx.beginPath();
+                this.ctx.arc(this.lastX, this.lastY, 0.8, 0, Math.PI * 2);
+                this.ctx.fillStyle = '#0f172a';
+                this.ctx.fill();
             }
 
             draw(e) {
                 if (!this.isDrawing) return;
                 if (e.cancelable) e.preventDefault();
-                const c = this.getCoords(e);
+
+                const coords = this.getCoordinates(e);
                 this.ctx.beginPath();
                 this.ctx.moveTo(this.lastX, this.lastY);
-                this.ctx.lineTo(c.x, c.y);
+                this.ctx.lineTo(coords.x, coords.y);
                 this.ctx.stroke();
-                this.lastX = c.x; this.lastY = c.y;
+
+                this.lastX = coords.x;
+                this.lastY = coords.y;
             }
 
-            stop() { this.isDrawing = false; }
+            stopDrawing() {
+                if (this.isDrawing) {
+                    this.isDrawing = false;
+                    this.savedDataUrl = this.toDataURL();
+                }
+            }
 
             clear() {
                 const rect = this.canvas.getBoundingClientRect();
-                this.ctx.clearRect(0, 0, rect.width, rect.height);
+                this.ctx.clearRect(0, 0, rect.width || 400, rect.height || 150);
                 this.hasDrawn = false;
+                this.savedDataUrl = null;
             }
 
             toDataURL() {
-                return this.hasDrawn ? this.canvas.toDataURL('image/png') : '';
+                if (!this.hasDrawn) return '';
+                return this.canvas.toDataURL('image/png');
             }
 
             loadFromDataURL(dataUrl) {
-                if (!dataUrl) return;
                 this.clear();
+                if (!dataUrl) return;
+                this.savedDataUrl = dataUrl;
+                this.hasDrawn = true;
+                const rect = this.canvas.getBoundingClientRect();
                 const img = new Image();
+                if (dataUrl.startsWith('http')) img.crossOrigin = 'anonymous';
                 img.onload = () => {
-                    const rect = this.canvas.getBoundingClientRect();
-                    this.ctx.drawImage(img, 0, 0, rect.width, rect.height);
-                    this.hasDrawn = true;
+                    this.ctx.drawImage(img, 0, 0, rect.width || 320, rect.height || 85);
                 };
                 img.src = dataUrl;
             }
 
             bindEvents() {
-                this.canvas.addEventListener('mousedown', e => this.start(e));
-                this.canvas.addEventListener('mousemove', e => this.draw(e));
-                window.addEventListener('mouseup', () => this.stop());
-                this.canvas.addEventListener('touchstart', e => this.start(e), { passive: false });
-                this.canvas.addEventListener('touchmove', e => this.draw(e), { passive: false });
-                this.canvas.addEventListener('touchend', () => this.stop());
+                this.canvas.addEventListener('mousedown', (e) => this.startDrawing(e));
+                this.canvas.addEventListener('mousemove', (e) => this.draw(e));
+                window.addEventListener('mouseup', () => this.stopDrawing());
+
+                this.canvas.addEventListener('touchstart', (e) => this.startDrawing(e), { passive: false });
+                this.canvas.addEventListener('touchmove', (e) => this.draw(e), { passive: false });
+                this.canvas.addEventListener('touchend', () => this.stopDrawing());
             }
         }
 
-        window.addEventListener('resize', () => {
-            canvasIds.forEach(id => signaturePads[id]?.setupResolution());
+        populatePresetDropdowns();
+        canvasIds.forEach(id => {
+            signaturePads[id] = new SignaturePad(id);
         });
 
-        populatePresetDropdowns();
-        canvasIds.forEach(id => signaturePads[id] = new SignaturePad(id));
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                canvasIds.forEach(id => {
+                    if (signaturePads[id]) signaturePads[id].setupCanvasResolution();
+                });
+            }, 250);
+        });
 
-        window.applyDevicePreset = function(term) {
-            const p = devicePresets[term];
-            if (!p) return;
-            document.getElementById('devTerminal').value = p.devTerminal;
-            document.getElementById('devNoPendaftaran').value = p.devNoPendaftaran;
-            document.getElementById('devSn').value = p.devSn;
-            document.getElementById('devImei').value = p.devImei;
-            document.getElementById('devSim').value = p.devSim;
-        };
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                updateDeviceAvailabilityOptions(false);
+                if (googleSheetWebhookUrl) await fetchRecordsFromGoogleSheet(false);
+                return;
+            }
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                        subscribeToRecords();
+                        loadGoogleSheetConfig();
+                    }
+                });
+            } catch (error) {
+                updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                updateDeviceAvailabilityOptions(false);
+            }
+        }
 
-        window.switchTab = function(tab) {
-            document.getElementById('formContainer').classList.toggle('hidden', tab === 'records');
-            document.getElementById('recordsView').classList.toggle('hidden', tab === 'form');
-            if (tab === 'form') {
-                setTimeout(() => canvasIds.forEach(id => signaturePads[id]?.setupResolution()), 50);
+        function subscribeToRecords() {
+            if (!currentUser || !db) return;
+            const recordsRef = collection(db, 'artifacts', appId, 'public', 'data', 'ezpay_handheld_records');
+            onSnapshot(recordsRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach((docSnap) => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                items.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+                allRecords = items;
+                document.getElementById('recordCountBadge').textContent = allRecords.length;
+                updateDeviceAvailabilityOptions();
+                renderRecordsList();
+            });
+        }
+
+        function collectFormData() {
+            const tarikhPulangVal = document.getElementById('tarikhPulang').value;
+            const tarikhPemulangVal = document.getElementById('tarikhPemulang').value;
+            const tarikhUmkmPulangVal = document.getElementById('tarikhUmkmPulang').value;
+            const sigPemulangData = signaturePads['sigPemulang'].toDataURL();
+            const sigUmkmPulangData = signaturePads['sigUmkmPulang'].toDataURL();
+
+            const isReturned = Boolean(tarikhPulangVal || tarikhPemulangVal || tarikhUmkmPulangVal || sigPemulangData || sigUmkmPulangData);
+
+            return {
+                unitBahagian: document.getElementById('unitBahagian').value.trim().toUpperCase(),
+                jabatan: document.getElementById('jabatan').value.trim().toUpperCase(),
+                perantiNama: document.getElementById('perantiNama').value.trim().toUpperCase(),
+                devTerminal: document.getElementById('devTerminal').value.trim().toUpperCase(),
+                devNoPendaftaran: document.getElementById('devNoPendaftaran').value.trim().toUpperCase(),
+                devSn: document.getElementById('devSn').value.trim().toUpperCase(),
+                devImei: document.getElementById('devImei').value.trim().toUpperCase(),
+                devSim: document.getElementById('devSim').value.trim().toUpperCase(),
+                namaPemohon: document.getElementById('namaPemohon').value.trim().toUpperCase(),
+                jawatanGred: document.getElementById('jawatanGred').value.trim().toUpperCase(),
+                noGaji: document.getElementById('noGaji').value.trim().toUpperCase(),
+                tujuanKegunaan: document.getElementById('tujuanKegunaan').value.trim().toUpperCase(),
+                noTelefon: document.getElementById('noTelefon').value.trim().toUpperCase(),
+                tarikhPinjam: document.getElementById('tarikhPinjam').value,
+                tarikhPulang: tarikhPulangVal,
+                tarikhPenerima: document.getElementById('tarikhPenerima').value,
+                tarikhUmkmTerima: document.getElementById('tarikhUmkmTerima').value,
+                namaPemulang: document.getElementById('namaPemulang').value.trim().toUpperCase(),
+                tarikhPemulang: tarikhPemulangVal,
+                tarikhUmkmPulang: tarikhUmkmPulangVal,
+                ulasanUmkm: document.getElementById('ulasanUmkm').value.trim().toUpperCase(),
+                status: isReturned ? 'Telah Dipulangkan' : 'Sedang Dipinjam',
+                signatures: {
+                    sigPenerima: signaturePads['sigPenerima'].toDataURL(),
+                    sigUmkmTerima: signaturePads['sigUmkmTerima'].toDataURL(),
+                    sigPemulang: sigPemulangData,
+                    sigUmkmPulang: sigUmkmPulangData
+                },
+                idCards: {
+                    penerima: cardPenerimaDataUrl || '',
+                    pemulang: cardPemulangDataUrl || ''
+                },
+                customLogo: customLogoDataUrl || ''
+            };
+        }
+
+        window.saveFormRecord = async function() {
+            const data = collectFormData();
+            if (!data.namaPemohon) {
+                showToast("Sila masukkan Nama Pemohon.");
+                document.getElementById('namaPemohon').focus();
+                return;
+            }
+            if (!data.devTerminal && !data.devSn) {
+                showToast("Sila pilih Terminal Handheld eZpay.");
+                document.getElementById('devicePresetSelect').focus();
+                return;
+            }
+
+            const saveBtn = document.getElementById('saveRecordBtn');
+            saveBtn.disabled = true;
+            saveBtn.classList.add('opacity-70');
+
+            try {
+                const now = Date.now();
+                let savedRecordId = currentEditingId;
+                if (currentUser && db) {
+                    if (currentEditingId) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ezpay_handheld_records', currentEditingId), { ...data, updatedAt: now }, { merge: true });
+                    } else {
+                        const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'ezpay_handheld_records'), { ...data, createdAt: now, updatedAt: now });
+                        currentEditingId = docRef.id;
+                        savedRecordId = docRef.id;
+                    }
+                } else {
+                    if (!savedRecordId) { savedRecordId = 'EZP-' + now; currentEditingId = savedRecordId; }
+                }
+
+                const localRecordObj = { id: savedRecordId, ...data, updatedAt: now };
+                const existingIdx = allRecords.findIndex(r => r.id === savedRecordId);
+                if (existingIdx >= 0) allRecords[existingIdx] = { ...allRecords[existingIdx], ...localRecordObj };
+                else allRecords.unshift(localRecordObj);
+
+                document.getElementById('recordCountBadge').textContent = allRecords.length;
+                updateDeviceAvailabilityOptions();
+                renderRecordsList();
+                await syncRecordToGoogleSheet({ recordId: savedRecordId, ...data });
+                openSaveSuccessModal(data, Boolean(currentEditingId), true);
+            } catch (error) {
+                showToast("Gagal menyimpan rekod.");
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('opacity-70');
             }
         };
 
-        window.saveFormRecord = function() {
-            const nama = document.getElementById('namaPemohon').value.trim();
-            if (!nama) { showToast('Sila masukkan Nama Pemohon.'); return; }
-            showToast('Rekod berjaya disimpan!');
+        async function loadGoogleSheetConfig() {
+            if (!currentUser || !db) return;
+            try {
+                const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'ezpay_google_sheet'));
+                if (snap.exists() && snap.data().webhookUrl) {
+                    googleSheetWebhookUrl = snap.data().webhookUrl;
+                    localStorage.setItem('umkb_ezpay_google_sheet_url', googleSheetWebhookUrl);
+                }
+                updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                if (googleSheetWebhookUrl) await fetchRecordsFromGoogleSheet(false);
+            } catch (e) {}
+        }
+
+        function updateSheetConnectionBadge(connected) {
+            const statusEl = document.getElementById('connectionStatus');
+            if (!statusEl) return;
+            const asetCount = Object.keys(devicePresets).length;
+            const adminLinkHtml = isAdminLoggedIn ? ` • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline cursor-pointer">Tetapan Google Sheet</button>` : '';
+            if (connected) {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Google Sheet Aktif${adminLinkHtml}`;
+            } else {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Memuatkan Sheet ASET (${asetCount} Terminal)${adminLinkHtml}`;
+            }
+        }
+
+        window.fetchRecordsFromGoogleSheet = async function(notify = false) {
+            if (!googleSheetWebhookUrl) return;
+            if (isSyncingNow) return;
+            isSyncingNow = true;
+            try {
+                const res = await fetch(googleSheetWebhookUrl + '&_t=' + Date.now(), { method: 'GET', cache: 'no-store' });
+                const result = await res.json();
+                if (result && Array.isArray(result.records)) {
+                    allRecords = result.records;
+                    document.getElementById('recordCountBadge').textContent = allRecords.length;
+                    updateDeviceAvailabilityOptions();
+                    renderRecordsList();
+                }
+            } catch (err) {} finally { isSyncingNow = false; }
+        };
+
+        window.openGoogleSheetModal = function() {
+            if (!isAdminLoggedIn) { openAdminLoginModal(() => window.openGoogleSheetModal()); return; }
+            document.getElementById('googleSheetWebhookUrl').value = googleSheetWebhookUrl || '';
+            document.getElementById('googleSheetModal').classList.remove('hidden');
+            document.getElementById('googleSheetModal').classList.add('flex');
+        };
+
+        window.closeGoogleSheetModal = function() {
+            document.getElementById('googleSheetModal').classList.add('hidden');
+            document.getElementById('googleSheetModal').classList.remove('flex');
+        };
+
+        window.saveGoogleSheetWebhook = async function() {
+            if (!isAdminLoggedIn) return;
+            const urlVal = document.getElementById('googleSheetWebhookUrl').value.trim();
+            googleSheetWebhookUrl = urlVal;
+            localStorage.setItem('umkb_ezpay_google_sheet_url', urlVal);
+            closeGoogleSheetModal();
+            showToast('Tetapan disimpan!');
+        };
+
+        window.loadRecordIntoForm = function(recordId) {
+            if (!isAdminLoggedIn) { openAdminLoginModal(() => window.loadRecordIntoForm(recordId)); return; }
+            const record = allRecords.find(r => r.id === recordId);
+            if (!record) return;
+            currentEditingId = record.id;
+            switchTab('form');
+            document.getElementById('unitBahagian').value = record.unitBahagian || '';
+            document.getElementById('jabatan').value = record.jabatan || '';
+            document.getElementById('devTerminal').value = record.devTerminal || '';
+            document.getElementById('devNoPendaftaran').value = record.devNoPendaftaran || '';
+            document.getElementById('devSn').value = record.devSn || '';
+            document.getElementById('devImei').value = record.devImei || '';
+            document.getElementById('devSim').value = record.devSim || '';
+            document.getElementById('namaPemohon').value = record.namaPemohon || '';
+            document.getElementById('jawatanGred').value = record.jawatanGred || '';
+            document.getElementById('noGaji').value = record.noGaji || '';
+            document.getElementById('tujuanKegunaan').value = record.tujuanKegunaan || '';
+            document.getElementById('noTelefon').value = record.noTelefon || '';
+            document.getElementById('tarikhPinjam').value = record.tarikhPinjam || '';
+            document.getElementById('tarikhPulang').value = record.tarikhPulang || '';
+            document.getElementById('namaPemulang').value = record.namaPemulang || '';
+            document.getElementById('tarikhPemulang').value = record.tarikhPemulang || '';
+            document.getElementById('ulasanUmkm').value = record.ulasanUmkm || '';
+
+            setIdCardPreview('penerima', record.idCards?.penerima || '');
+            setIdCardPreview('pemulang', record.idCards?.pemulang || '');
+
+            setTimeout(() => {
+                canvasIds.forEach(id => {
+                    signaturePads[id].setupCanvasResolution();
+                    signaturePads[id].loadFromDataURL(record.signatures?.[id] || '');
+                });
+            }, 50);
+            updateFormModeUI(record.id, record.status);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        function updateFormModeUI(recordId, status) {
+            const banner = document.getElementById('editingModeBanner');
+            const btnText = document.getElementById('saveRecordBtnText');
+            if (recordId) {
+                banner.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Mod Kemaskini (${escapeHtml(status)})</span>`;
+                btnText.textContent = "Kemaskini / Simpan Pemulangan";
+            } else {
+                banner.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Mod: Borang Baru</span>`;
+                btnText.textContent = "Simpan Rekod Pinjaman";
+            }
+        }
+
+        window.switchTab = function(tabName) {
+            const formContainer = document.getElementById('formContainer');
+            const formActionBar = document.getElementById('formActionBar');
+            const bottomActionBar = document.getElementById('bottomActionBar');
+            const recordsView = document.getElementById('recordsView');
+
+            if (tabName === 'form') {
+                formContainer.classList.remove('hidden');
+                formActionBar.classList.remove('hidden');
+                bottomActionBar.classList.remove('hidden');
+                recordsView.classList.add('hidden');
+                setTimeout(() => canvasIds.forEach(id => signaturePads[id]?.setupCanvasResolution()), 40);
+            } else {
+                formContainer.classList.add('hidden');
+                formActionBar.classList.add('hidden');
+                bottomActionBar.classList.add('hidden');
+                recordsView.classList.remove('hidden');
+                renderRecordsList();
+            }
+        };
+
+        window.setStatusFilter = function(status) {
+            currentStatusFilter = status;
+            renderRecordsList();
+        };
+
+        window.renderRecordsList = function() {
+            const container = document.getElementById('recordsContainer');
+            if (!container) return;
+            const queryText = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+            const filtered = allRecords.filter(rec => {
+                const isRecReturned = isRecordReturned(rec);
+                const normalizedStatus = isRecReturned ? 'Telah Dipulangkan' : 'Sedang Dipinjam';
+                if (currentStatusFilter !== 'ALL' && normalizedStatus !== currentStatusFilter) return false;
+                if (!queryText) return true;
+                return [rec.namaPemohon, rec.noGaji, rec.devTerminal, rec.devSn].join(' ').toLowerCase().includes(queryText);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">Tiada rekod ditemui.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(rec => {
+                const isReturned = isRecordReturned(rec);
+                const badgeHtml = isReturned ? `<span class="px-2 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-800 rounded-full">Dipulangkan</span>` : `<span class="px-2 py-0.5 text-xs font-semibold bg-amber-100 text-amber-800 rounded-full">Dipinjam</span>`;
+                const adminBtns = isAdminLoggedIn ? `
+                    <button type="button" onclick="confirmDeleteRecord('${rec.id}')" class="px-2 py-1 text-xs text-red-600 hover:bg-red-50 rounded">Padam</button>
+                    <button type="button" onclick="loadRecordIntoForm('${rec.id}')" class="px-3 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded">Proses Pemulangan / Lihat</button>
+                ` : `<span class="text-xs text-slate-400">🔒 Akses Admin</span>`;
+
+                return `
+                    <div class="border border-slate-200 rounded-xl p-3.5 bg-white shadow-2xs">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">${escapeHtml(rec.namaPemohon)}</h3>
+                                <p class="text-xs text-slate-500">Terminal: <strong class="text-blue-700">${escapeHtml(rec.devTerminal)}</strong> (${escapeHtml(rec.devSn)})</p>
+                            </div>
+                            ${badgeHtml}
+                        </div>
+                        <div class="flex justify-between items-center text-xs text-slate-600 pt-2 border-t border-slate-100">
+                            <span>Pinjam: ${formatDisplayDate(rec.tarikhPinjam)}</span>
+                            <div class="flex gap-1.5">${adminBtns}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.confirmDeleteRecord = function(id) {
+            if (!isAdminLoggedIn) { openAdminLoginModal(() => window.confirmDeleteRecord(id)); return; }
+            recordIdToDelete = id;
+            document.getElementById('deleteRecordModal').classList.remove('hidden');
+            document.getElementById('deleteRecordModal').classList.add('flex');
+        };
+
+        window.closeDeleteModal = function() {
+            recordIdToDelete = null;
+            document.getElementById('deleteRecordModal').classList.add('hidden');
+            document.getElementById('deleteRecordModal').classList.remove('flex');
+        };
+
+        window.executeDeleteRecord = async function() {
+            if (!recordIdToDelete || !isAdminLoggedIn) return;
+            const targetId = recordIdToDelete;
+            try {
+                if (currentUser && db) await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ezpay_handheld_records', targetId));
+                allRecords = allRecords.filter(r => r.id !== targetId);
+                renderRecordsList();
+                showToast("Rekod dipadam.");
+            } catch (e) {} finally { closeDeleteModal(); }
+        };
+
+        window.clearCanvas = function(id) { if (signaturePads[id]) signaturePads[id].clear(); };
+
+        window.handleIdCardUpload = function(event, role) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 300; canvas.height = 180;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, 300, 180);
+                    setIdCardPreview(role, canvas.toDataURL('image/jpeg', 0.6));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        function setIdCardPreview(role, dataUrl) {
+            if (role === 'penerima') cardPenerimaDataUrl = dataUrl;
+            else cardPemulangDataUrl = dataUrl;
+
+            const previewImg = document.getElementById(role === 'penerima' ? 'cardPreviewPenerima' : 'cardPreviewPemulang');
+            const placeholder = document.getElementById(role === 'penerima' ? 'cardPlaceholderPenerima' : 'cardPlaceholderPemulang');
+            const clearBtn = document.getElementById(role === 'penerima' ? 'clearCardBtnPenerima' : 'clearCardBtnPemulang');
+
+            if (dataUrl) {
+                previewImg.src = dataUrl;
+                previewImg.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                clearBtn.classList.remove('hidden');
+            } else {
+                previewImg.src = '';
+                previewImg.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                clearBtn.classList.add('hidden');
+            }
+        }
+
+        window.clearIdCard = function(role) { setIdCardPreview(role, ''); };
+
+        window.handleLogoUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                customLogoDataUrl = e.target.result;
+                document.getElementById('customLogoImg').src = customLogoDataUrl;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        function formatDisplayDate(isoDate) {
+            if (!isoDate) return '-';
+            const parts = isoDate.split('-');
+            return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : isoDate;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        window.printDocument = async function() {
+            showToast('Menyediakan cetakan 1 muka surat...');
+            window.print();
+        };
+
+        window.openResetModal = function() {
+            document.getElementById('resetModal').classList.remove('hidden');
+            document.getElementById('resetModal').classList.add('flex');
+        };
+
+        window.closeResetModal = function() {
+            document.getElementById('resetModal').classList.add('hidden');
+            document.getElementById('resetModal').classList.remove('flex');
+        };
+
+        window.openSaveSuccessModal = function(data, isUpdate = false) {
+            document.getElementById('saveModalTitle').textContent = isUpdate ? 'Rekod Dikemaskini!' : 'Rekod Disimpan!';
+            document.getElementById('savedSummaryName').textContent = data.namaPemohon || '-';
+            document.getElementById('savedSummaryDept').textContent = data.jabatan || '-';
+            document.getElementById('savedSummaryDevice').textContent = data.devTerminal || '-';
+            document.getElementById('saveSuccessModal').classList.remove('hidden');
+            document.getElementById('saveSuccessModal').classList.add('flex');
+        };
+
+        window.closeSaveSuccessModal = function() {
+            document.getElementById('saveSuccessModal').classList.add('hidden');
+            document.getElementById('saveSuccessModal').classList.remove('flex');
+        };
+
+        window.goToRecordsFromSaveModal = function() { closeSaveSuccessModal(); switchTab('records'); };
+        window.startNewFormFromSaveModal = function() { closeSaveSuccessModal(); confirmResetForm(true); };
+        window.startNewFormFromRecords = function() { confirmResetForm(true); switchTab('form'); };
+
+        window.confirmResetForm = function(silent = false) {
+            currentEditingId = null;
+            ['unitBahagian', 'jabatan', 'namaPemohon', 'jawatanGred', 'noGaji', 'tujuanKegunaan', 'noTelefon', 'tarikhPinjam', 'tarikhPulang', 'tarikhPenerima', 'tarikhUmkmTerima', 'namaPemulang', 'tarikhPemulang', 'tarikhUmkmPulang', 'ulasanUmkm'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            document.getElementById('devicePresetSelect').value = '';
+            clearDeviceFields();
+            clearIdCard('penerima');
+            clearIdCard('pemulang');
+            canvasIds.forEach(id => clearCanvas(id));
+            updateFormModeUI(null, '');
+            closeResetModal();
+            if (!silent) showToast('Borang baharu.');
+        };
+
+        function isRecordReturned(rec) {
+            if (!rec) return false;
+            return String(rec.status || '').toUpperCase().includes('PULANG') || Boolean(rec.tarikhPulang || rec.tarikhPemulang);
+        }
+
+        function findActiveLoanForDevice(sn, imei, terminal) {
+            return allRecords.find(rec => {
+                if (currentEditingId && rec.id === currentEditingId) return false;
+                if (isRecordReturned(rec)) return false;
+                return rec.devTerminal === terminal || rec.devSn === sn;
+            });
+        }
+
+        function updateDeviceAvailabilityOptions() {
+            const selectEl = document.getElementById('devicePresetSelect');
+            if (!selectEl) return;
+            Array.from(selectEl.options).forEach(opt => {
+                const key = opt.value;
+                if (!key) return;
+                const preset = devicePresets[key];
+                if (!preset) return;
+                const activeLoan = findActiveLoanForDevice(preset.devSn, preset.devImei, preset.devTerminal);
+                if (activeLoan) {
+                    opt.disabled = true;
+                    opt.textContent = `🔒 ${preset.devTerminal} — DIPINJAM (${activeLoan.namaPemohon})`;
+                } else {
+                    opt.disabled = false;
+                    opt.textContent = `${preset.devTerminal} — ${preset.devNoPendaftaran} (S/N: ${preset.devSn})`;
+                }
+            });
+        }
+
+        function clearDeviceFields() {
+            ['devTerminal', 'devNoPendaftaran', 'devSn', 'devImei', 'devSim'].forEach(id => document.getElementById(id).value = '');
+        }
+
+        window.applyDevicePreset = function(presetKey) {
+            const preset = devicePresets[presetKey];
+            if (!preset) { clearDeviceFields(); return; }
+            document.getElementById('perantiNama').value = preset.perantiNama;
+            document.getElementById('devTerminal').value = preset.devTerminal;
+            document.getElementById('devNoPendaftaran').value = preset.devNoPendaftaran;
+            document.getElementById('devSn').value = preset.devSn;
+            document.getElementById('devImei').value = preset.devImei;
+            document.getElementById('devSim').value = preset.devSim;
         };
 
         window.showToast = function(msg) {
-            const t = document.getElementById('toastNotification');
-            t.textContent = msg;
-            t.classList.remove('translate-y-20', 'opacity-0');
-            setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 3000);
+            const toast = document.getElementById('toastNotification');
+            toast.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
         };
 
-        window.clearCanvas = function(id) { signaturePads[id]?.clear(); };
-        window.printDocument = () => window.print();
-        window.openResetModal = () => document.getElementById('resetModal').classList.remove('hidden');
-        window.closeResetModal = () => document.getElementById('resetModal').classList.add('hidden');
-        window.confirmResetForm = () => { location.reload(); };
-        window.openGoogleSheetModal = () => document.getElementById('googleSheetModal').classList.remove('hidden');
-        window.closeGoogleSheetModal = () => document.getElementById('googleSheetModal').classList.add('hidden');
-        window.saveGoogleSheetWebhook = () => { closeGoogleSheetModal(); showToast('Tetapan disimpan.'); };
-        window.handleAdminButtonClick = () => {
-            isAdminLoggedIn = !isAdminLoggedIn;
-            document.querySelectorAll('.admin-only-control').forEach(el => el.classList.toggle('hidden', !isAdminLoggedIn));
-            showToast(isAdminLoggedIn ? 'Mod Admin diaktifkan' : 'Mod Admin ditutup');
+        async function syncRecordToGoogleSheet(data) {
+            if (!googleSheetWebhookUrl) return false;
+            try {
+                const payload = { ...data };
+                delete payload.customLogo;
+                await fetch(googleSheetWebhookUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+                return true;
+            } catch (e) { return false; }
+        }
+
+        window.syncTarikhPenerimaanFromPinjam = function(val) {
+            document.getElementById('tarikhPenerima').value = val || '';
+            document.getElementById('tarikhUmkmTerima').value = val || '';
         };
-        window.syncAllFromSheetNow = () => showToast('Penyegerakan selesai.');
-        window.syncTarikhPenerimaanFromPinjam = val => { document.getElementById('tarikhPenerima').value = val; document.getElementById('tarikhUmkmTerima').value = val; };
-        window.syncTarikhPemulanganFromPulang = val => { document.getElementById('tarikhPemulang').value = val; document.getElementById('tarikhUmkmPulang').value = val; };
-        window.setStatusFilter = f => { currentStatusFilter = f; };
-        window.renderRecordsList = () => {};
+
+        window.syncTarikhPemulanganFromPulang = function(val) {
+            document.getElementById('tarikhPemulang').value = val || '';
+            document.getElementById('tarikhUmkmPulang').value = val || '';
+        };
+
+        updateAdminUI();
+        fetchDirectFromGoogleSheetGviz(false);
+        initFirebase();
     </script>
 </body>
 </html>

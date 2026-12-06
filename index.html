@@ -2957,67 +2957,6 @@ function doPost(e) {
         fetchDirectFromGoogleSheetGviz(false);
         startAutoSyncTimer();
         initFirebase();
-
-        (function protectSourceCode() {
-            document.addEventListener('contextmenu', function(e) {
-                e.preventDefault();
-                showToast('Akses klik kanan dan Inspect Element dilindungi.');
-                return false;
-            });
-
-            document.addEventListener('keydown', function(e) {
-                const key = (e.key || '').toUpperCase();
-                const isCtrlOrCmd = e.ctrlKey || e.metaKey;
-
-                if (e.key === 'F12' || e.keyCode === 123) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    showToast('Mod Pembangun (DevTools) dinyahaktifkan.');
-                    return false;
-                }
-
-                if (isCtrlOrCmd && (e.shiftKey || e.altKey) && (key === 'I' || key === 'J' || key === 'C' || key === 'K')) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    showToast('Mod Pembangun (DevTools) dinyahaktifkan.');
-                    return false;
-                }
-
-                if (isCtrlOrCmd && (key === 'U' || key === 'S')) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    showToast('Tindakan ini dilindungi.');
-                    return false;
-                }
-            }, true);
-
-            let devToolsWarningShown = false;
-            setInterval(function() {
-                const widthThreshold = window.outerWidth - window.innerWidth > 170;
-                const heightThreshold = window.outerHeight - window.innerHeight > 170;
-                const isSandboxed = window.self !== window.top;
-
-                if (!isSandboxed && (widthThreshold || heightThreshold)) {
-                    if (!devToolsWarningShown) {
-                        devToolsWarningShown = true;
-                        document.body.innerHTML = `
-                            <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#f8fafc;font-family:Inter,Arial,sans-serif;padding:24px;text-align:center;">
-                                <div style="max-width:420px;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:28px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.4);">
-                                    <div style="width:52px;height:52px;margin:0 auto 14px;border-radius:9999px;background:rgba(239,68,68,0.15);color:#f87171;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;">!</div>
-                                    <h2 style="font-size:18px;font-weight:700;margin-bottom:8px;">Akses Mod Pembangun Disekat</h2>
-                                    <p style="font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:18px;">
-                                        Sistem Borang Digital UMKB DBKL ini dilindungi. Sila tutup tetingkap <strong>Developer Tools / Inspect</strong> dan muat semula halaman untuk meneruskan penggunaan.
-                                    </p>
-                                    <button onclick="window.location.reload()" style="background:#2563eb;color:#ffffff;border:none;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;">
-                                        Muat Semula Halaman
-                                    </button>
-                                </div>
-                            </div>
-                        `;
-                    }
-                }
-            }, 1000);
-        })();
     </script>
 </body>
 </html>

@@ -6,7 +6,7 @@
     <title>Borang Akuan Penerimaan Peranti Handheld eZpay (Sunmi P2) - UMKB DBKL</title>
     <!-- Muat turun Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Pustaka Penjana PDF Terus (html2pdf) sebagai sandaran sekiranya window.print disekat -->
+    <!-- Pustaka Penjana PDF Terus (html2pdf) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <!-- Fon Google: Inter & Arial fallback untuk dokumen rasmi -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -100,7 +100,7 @@
             }
         }
 
-        /* Tetapan Cetakan (Print Media Query) - Dikunci ketat tepat 1 helaian A4 Portrait tanpa terkeluar */
+        /* Tetapan Cetakan (Print Media Query) - Dikunci ketat tepat 1 helaian A4 Portrait */
         @media print {
             @page {
                 size: A4 portrait;
@@ -220,8 +220,8 @@
                 <div>
                     <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">Sistem Borang Digital Peranti Handheld eZpay (UMKB)</h1>
                     <p id="connectionStatus" class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse"></span>
-                        Menyambung ke pangkalan data...
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                        Sedia (70 Terminal ASET)
                     </p>
                 </div>
             </div>
@@ -281,7 +281,7 @@
                 <button type="button" id="adminToggleBtn" onclick="handleAdminButtonClick()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition cursor-pointer">
                     <span>🔐 Mod Admin</span>
                 </button>
-                <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition cursor-pointer">
+                <button type="button" onclick="syncAllFromSheetNow(true)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition cursor-pointer">
                     <span>🔄 Segerak Sekarang</span>
                 </button>
                 <button type="button" id="btnGoogleSheetSetting" onclick="openGoogleSheetModal()" class="admin-only-control hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer">
@@ -328,7 +328,7 @@
 
         <!-- Senarai Kad / Jadual Rekod -->
         <div id="recordsContainer" class="space-y-3">
-            <div class="text-center py-10 text-sm text-slate-400">Memuatkan rekod dari awan...</div>
+            <div class="text-center py-10 text-sm text-slate-400">Tiada rekod pinjaman ditemui.</div>
         </div>
     </section>
 
@@ -754,20 +754,61 @@ SUNMI P2</textarea>
         </div>
     </div>
 
+    <!-- Modal Pengesahan Borang Baru (Reset) -->
+    <div id="resetModal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-100">
+            <h3 class="text-base font-bold text-slate-800 mb-2">Buka Borang Baru?</h3>
+            <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+                Tindakan ini akan mengosongkan borang semasa pada skrin untuk pendaftaran pinjaman baharu.
+            </p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Batal</button>
+                <button type="button" onclick="confirmResetForm()" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg cursor-pointer">Ya, Borang Baru</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pengesahan Padam Rekod -->
+    <div id="deleteRecordModal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-100">
+            <h3 class="text-base font-bold text-red-600 mb-2">Padam Rekod Kekal?</h3>
+            <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+                Adakah anda pasti ingin memadam rekod pinjaman <strong id="deleteTargetName" class="text-slate-800">ini</strong>?
+            </p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Batal</button>
+                <button type="button" onclick="executeDeleteRecord()" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg cursor-pointer">Ya, Padam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Popup Pengesahan Rekod Telah Disimpan -->
+    <div id="saveSuccessModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="text-center mb-4">
+                <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2 font-bold text-xl">✓</div>
+                <h3 id="saveModalTitle" class="text-lg font-bold text-slate-900">Rekod Telah Disimpan!</h3>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-4 text-xs space-y-1.5">
+                <div class="flex justify-between"><span class="text-slate-500">Pemohon:</span><span id="savedSummaryName" class="font-bold text-slate-800">-</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Jabatan:</span><span id="savedSummaryDept" class="font-medium text-slate-700">-</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Terminal:</span><span id="savedSummaryDevice" class="font-bold text-slate-800">-</span></div>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeSaveSuccessModal()" class="flex-1 px-3 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg cursor-pointer">Tutup</button>
+                <button type="button" onclick="goToRecordsFromSaveModal()" class="flex-1 px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg cursor-pointer">Senarai Rekod</button>
+            </div>
+            <button type="button" onclick="startNewFormFromSaveModal()" class="w-full mt-2 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">+ Daftar Borang Baharu</button>
+        </div>
+    </div>
+
     <!-- Modal Tetapan Integrasi Google Sheets -->
     <div id="googleSheetModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between gap-3 mb-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900">Simpan Automatik ke Google Sheet</h3>
-                        <p class="text-xs text-slate-500">Hantar setiap rekod pinjaman &amp; pemulangan ke tab REKOD_PINJAMAN.</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Simpan Automatik ke Google Sheet</h3>
+                    <p class="text-xs text-slate-500">Hantar setiap rekod pinjaman &amp; pemulangan ke tab REKOD_PINJAMAN.</p>
                 </div>
                 <button type="button" onclick="closeGoogleSheetModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">✕</button>
             </div>
@@ -777,9 +818,12 @@ SUNMI P2</textarea>
                     <input type="url" id="googleSheetWebhookUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs">
                 </div>
             </div>
-            <div class="flex items-center justify-end gap-2 mt-5 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeGoogleSheetModal()" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">Batal</button>
-                <button type="button" onclick="saveGoogleSheetWebhook()" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs cursor-pointer">Simpan &amp; Sambung</button>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-5 pt-3 border-t border-slate-100">
+                <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="px-3 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg cursor-pointer">🔄 Muat Dari Sheet</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeGoogleSheetModal()" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">Batal</button>
+                    <button type="button" onclick="saveGoogleSheetWebhook()" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs cursor-pointer">Simpan &amp; Sambung</button>
+                </div>
             </div>
         </div>
     </div>
@@ -793,7 +837,7 @@ SUNMI P2</textarea>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
@@ -801,6 +845,151 @@ SUNMI P2</textarea>
         const ADMIN_PASSCODE = 'umkb13813';
         let isAdminLoggedIn = sessionStorage.getItem('umkb_ezpay_admin_auth') === 'true';
         let pendingAdminAction = null;
+
+        let app, auth, db;
+        let currentUser = null;
+        let allRecords = [];
+        let currentEditingId = null;
+        let currentStatusFilter = 'ALL';
+        let recordIdToDelete = null;
+        let customLogoDataUrl = '';
+        let cardPenerimaDataUrl = '';
+        let cardPemulangDataUrl = '';
+        let googleSheetWebhookUrl = localStorage.getItem('umkb_ezpay_google_sheet_url') || '';
+        let autoSyncIntervalId = null;
+        let syncCountdownSeconds = 60;
+        let isSyncingNow = false;
+        let lastSyncTimeStr = '';
+
+        const DIRECT_SHEET_ID = '1m86bzi3WoIGk85nHaWN18N_lW1rxILKHRxh8BrECUO4';
+        const DIRECT_ASET_GID = '1766422424';
+        let directSheetConnected = false;
+
+        const MASTER_DEVICES = [{"terminal":"P5846","noPendaftaran":"DBKL/JKEW/01/H/2024/07(S)","sn":"PB0B22CU20514","sim":"8944502401191693096","imei":"862318060158709"},{"terminal":"P5847","noPendaftaran":"DBKL/JKEW/01/H/2024/08(S)","sn":"PB0B22CU20868","sim":"8944502401191693088","imei":"862318060166223"},{"terminal":"P5848","noPendaftaran":"DBKL/JKEW/01/H/2024/09(S)","sn":"PB0B22CU20939","sim":"8944502401191693005","imei":"862318060161927"},{"terminal":"P5849","noPendaftaran":"DBKL/JKEW/01/H/2024/10(S)","sn":"PB0B22CU20988","sim":"8944502401191692890","imei":"862318060168369"},{"terminal":"P5850","noPendaftaran":"DBKL/JKEW/01/H/2024/11(S)","sn":"PB0B22CU20519","sim":"8944502401191692924","imei":"862318060158386"},{"terminal":"P5851","noPendaftaran":"DBKL/JKEW/01/H/2024/12(S)","sn":"PB0B22CT20040","sim":"8944502401191692932","imei":"862318060136887"},{"terminal":"P5852","noPendaftaran":"DBKL/JKEW/01/H/2024/13(S)","sn":"PB0B22CU20177","sim":"8944502401191693070","imei":"862318060147082"},{"terminal":"P5853","noPendaftaran":"DBKL/JKEW/01/H/2024/14(S)","sn":"PB0B22CU20699","sim":"8944502401191693104","imei":"862318060162701"},{"terminal":"P5854","noPendaftaran":"DBKL/JKEW/01/H/2024/15(S)","sn":"PB0B22CU20726","sim":"8944502401191692957","imei":"862318060157040"},{"terminal":"P5855","noPendaftaran":"DBKL/JKEW/01/H/2024/16(S)","sn":"PB0B22CT20077","sim":"8944502401191692940","imei":"862318060137661"},{"terminal":"P5856","noPendaftaran":"DBKL/JKEW/01/H/2024/17(S)","sn":"PB0B22CU21058","sim":"8944502401191693138","imei":"862318060169961"},{"terminal":"P5857","noPendaftaran":"DBKL/JKEW/01/H/2024/18(S)","sn":"PB0B22CU20697","sim":"8944502401191693120","imei":"862318060157289"},{"terminal":"P5858","noPendaftaran":"DBKL/JKEW/01/H/2024/19(S)","sn":"PB0B22CT20263","sim":"8944502401191693112","imei":"862318060141481"},{"terminal":"P5859","noPendaftaran":"DBKL/JKEW/01/H/2024/20(S)","sn":"PB0B22CU20776","sim":"8944502401191693153","imei":"862318060164509"},{"terminal":"P5860","noPendaftaran":"DBKL/JKEW/01/H/2024/21(S)","sn":"PB0B22CU20136","sim":"8944502401191693146","imei":"862318060148882"},{"terminal":"P5861","noPendaftaran":"DBKL/JKEW/01/H/2024/22(S)","sn":"PB0B231320002","sim":"8944502401191693187","imei":"862318060160325"},{"terminal":"P5862","noPendaftaran":"DBKL/JKEW/01/H/2024/23(S)","sn":"PB0B22CT20048","sim":"8944502401191693203","imei":"862318060136788"},{"terminal":"P5863","noPendaftaran":"DBKL/JKEW/01/H/2024/24(S)","sn":"PB0B22CT20001","sim":"8944502401191693195","imei":"862318060136044"},{"terminal":"P5864","noPendaftaran":"DBKL/JKEW/01/H/2024/25(S)","sn":"PB0B22CT20281","sim":"8944502401191693161","imei":"862318060141820"},{"terminal":"P5865","noPendaftaran":"DBKL/JKEW/01/H/2024/26(S)","sn":"PB0B22CU21122","sim":"8944502401191693179","imei":"862318060170183"},{"terminal":"P5866","noPendaftaran":"DBKL/JKEW/01/H/2024/27(S)","sn":"PB0B22CT20068","sim":"8944502401191693377","imei":"862318060137448"},{"terminal":"P5867","noPendaftaran":"DBKL/JKEW/01/H/2024/28(S)","sn":"PB0B22CU20977","sim":"8944502401191694896","imei":"862318060168120"},{"terminal":"P5868","noPendaftaran":"DBKL/JKEW/01/H/2024/29(S)","sn":"PB0B22CU20714","sim":"8944502401191694888","imei":"862318060163204"},{"terminal":"P5869","noPendaftaran":"DBKL/JKEW/01/H/2024/30(S)","sn":"PB0B22CS20045","sim":"8944502401191693393","imei":"862318060135665"},{"terminal":"P5870","noPendaftaran":"DBKL/JKEW/01/H/2024/31(S)","sn":"PB0B22CT20055","sim":"8944502401191693385","imei":"862318060137182"},{"terminal":"P5871","noPendaftaran":"DBKL/JKEW/01/H/2024/32(S)","sn":"PB0B22CT20457","sim":"8944502401191693427","imei":"862318060145029"},{"terminal":"P5872","noPendaftaran":"DBKL/JKEW/01/H/2024/33(S)","sn":"PB0B22CT20418","sim":"8944502401191693419","imei":"862318060144626"},{"terminal":"P5873","noPendaftaran":"DBKL/JKEW/01/H/2024/34(S)","sn":"PB0B22CT20375","sim":"8944502401191693401","imei":"862318060143362"},{"terminal":"P5874","noPendaftaran":"DBKL/JKEW/01/H/2024/35(S)","sn":"PB0B22CU20205","sim":"8944502401191693443","imei":"862318060150201"},{"terminal":"P5875","noPendaftaran":"DBKL/JKEW/01/H/2024/36(S)","sn":"PB0B22CT20236","sim":"8944502401191693435","imei":"862318060140665"},{"terminal":"P5876","noPendaftaran":"DBKL/JKEW/01/H/2024/37(S)","sn":"PB0B22CU20133","sim":"8944502401191693062","imei":"862318060148767"},{"terminal":"P5877","noPendaftaran":"DBKL/JKEW/01/H/2024/38(S)","sn":"PB0B22CU20778","sim":"8944502401191693054","imei":"862318060164681"},{"terminal":"P5878","noPendaftaran":"DBKL/JKEW/01/H/2024/39(S)","sn":"PB0B22CU20077","sim":"8944502401191693047","imei":"862318060145763"},{"terminal":"P5879","noPendaftaran":"DBKL/JKEW/01/H/2024/40(S)","sn":"PPB0B2CT20183","sim":"8944502401191693039","imei":"862318060139725"},{"terminal":"P5880","noPendaftaran":"DBKL/JKEW/01/H/2024/41(S)","sn":"PB0B22CU20080","sim":"8944502401191693021","imei":"862318060145821"},{"terminal":"P5881","noPendaftaran":"DBKL/JKEW/01/H/2024/42(S)","sn":"PB0B22CS20018","sim":"8944502401191693013","imei":"862318060134486"},{"terminal":"P5882","noPendaftaran":"DBKL/JKEW/01/H/2024/43(S)","sn":"PB0B22CS20043","sim":"8944502401191692922","imei":"862318060135707"},{"terminal":"P5883","noPendaftaran":"DBKL/JKEW/01/H/2024/44(S)","sn":"PB0B22CT20344","sim":"8944502401191692981","imei":"862318060142901"},{"terminal":"P5884","noPendaftaran":"DBKL/JKEW/01/H/2024/45(S)","sn":"PB0B22CU20901","sim":"8944502401191692973","imei":"862318060162685"},{"terminal":"P5885","noPendaftaran":"DBKL/JKEW/01/H/2024/46(S)","sn":"PB0B22CS20102","sim":"8944502401191692965","imei":"862318060134288"},{"terminal":"P5886","noPendaftaran":"DBKL/JKEW/01/H/2024/47(S)","sn":"PB0B22CU21296","sim":"8944502401191693328","imei":"862318060171264"},{"terminal":"P5887","noPendaftaran":"DBKL/JKEW/01/H/2024/48(S)","sn":"PB0B22CV20036","sim":"8944502401191693369","imei":"862318060144063"},{"terminal":"P5888","noPendaftaran":"DBKL/JKEW/01/H/2024/49(S)","sn":"PB0B231320009","sim":"8944502401191694995","imei":"862318060172262"},{"terminal":"P5889","noPendaftaran":"DBKL/JKEW/01/H/2024/50(S)","sn":"PB0B22CU20495","sim":"8944502401191693559","imei":"862318060154807"},{"terminal":"P5890","noPendaftaran":"DBKL/JKEW/01/H/2024/51(S)","sn":"PB0B231320033","sim":"8944502401191693484","imei":"862318060172783"},{"terminal":"P5891","noPendaftaran":"DBKL/JKEW/01/H/2024/52(S)","sn":"PB0B22CU21262","sim":"8944502401191693476","imei":"862318060154161"},{"terminal":"P5892","noPendaftaran":"DBKL/JKEW/01/H/2024/53(S)","sn":"PB0B22CV20025","sim":"8944502401191693351","imei":"862318060168823"},{"terminal":"P5893","noPendaftaran":"DBKL/JKEW/01/H/2024/54(S)","sn":"PB0B231420025","sim":"8944502401191693336","imei":"862318060173286"},{"terminal":"P5894","noPendaftaran":"DBKL/JKEW/01/H/2024/55(S)","sn":"PB0B22CU21308","sim":"8944502401191693344","imei":"862318060171488"},{"terminal":"P5895","noPendaftaran":"DBKL/JKEW/01/H/2024/56(S)","sn":"PB0B22CU20314","sim":"8944502401191693310","imei":"862318060152645"},{"terminal":"P5896","noPendaftaran":"DBKL/JKEW/01/H/2024/57(S)","sn":"PB0B22CU21077","sim":"8944502401191693450","imei":"862318060169144"},{"terminal":"P5897","noPendaftaran":"DBKL/JKEW/01/H/2024/58(S)","sn":"PB0B22CU21201","sim":"8944502401191693468","imei":"862318060166124"},{"terminal":"P5898","noPendaftaran":"DBKL/JKEW/01/H/2024/59(S)","sn":"PB0B22CU21225","sim":"8944502401191693567","imei":"862318060166744"},{"terminal":"P5899","noPendaftaran":"DBKL/JKEW/01/H/2024/60(S)","sn":"PB0B22CU21181","sim":"8944502401191693575","imei":"862318060159947"},{"terminal":"P5900","noPendaftaran":"DBKL/JKEW/01/H/2024/61(S)","sn":"PB0B22CU20014","sim":"8944502401191693591","imei":"862318060145664"},{"terminal":"P5901","noPendaftaran":"DBKL/JKEW/01/H/2024/62(S)","sn":"PB0B22CU20426","sim":"8944502401191693609","imei":"862318060155242"},{"terminal":"P5902","noPendaftaran":"DBKL/JKEW/01/H/2024/63(S)","sn":"PB0B22CT20214","sim":"8944502401191693583","imei":"862318060140541"},{"terminal":"P5903","noPendaftaran":"DBKL/JKEW/01/H/2024/64(S)","sn":"PB0B22CT20280","sim":"8944502401191693625","imei":"862318060141804"},{"terminal":"P5904","noPendaftaran":"DBKL/JKEW/01/H/2024/65(S)","sn":"PB0B22CU20070","sim":"8944502401191693617","imei":"862318060145482"},{"terminal":"P5905","noPendaftaran":"DBKL/JKEW/01/H/2024/66(S)","sn":"PB0B22CV20020","sim":"8944502401191693633","imei":"862318060172221"},{"terminal":"P5906","noPendaftaran":"DBKL/JKEW/01/H/2024/67(S)","sn":"PB0B22CT20071","sim":"8944502401191693286","imei":"862318060137562"},{"terminal":"P5907","noPendaftaran":"DBKL/JKEW/01/H/2024/68(S)","sn":"PB0B22CT20292","sim":"8944502401191693294","imei":"862318060142042"},{"terminal":"P5908","noPendaftaran":"DBKL/JKEW/01/H/2024/69(S)","sn":"PB0B22CU21135","sim":"8944502401191693245","imei":"862318060170126"},{"terminal":"P5909","noPendaftaran":"DBKL/JKEW/01/H/2024/70(S)","sn":"PB0B22CU20477","sim":"8944502401191693237","imei":"862318060152967"},{"terminal":"P5910","noPendaftaran":"DBKL/JKEW/01/H/2024/71(S)","sn":"PB0B22CU21156","sim":"8944502401191693211","imei":"862318060170902"},{"terminal":"P5911","noPendaftaran":"DBKL/JKEW/01/H/2024/72(S)","sn":"PB0B22CU21197","sim":"8944502401191693229","imei":"862318060166264"},{"terminal":"P5912","noPendaftaran":"DBKL/JKEW/01/H/2024/73(S)","sn":"PB0B22CU21126","sim":"8944502401191692379","imei":"862318060170324"},{"terminal":"P5913","noPendaftaran":"DBKL/JKEW/01/H/2024/74(S)","sn":"PB0B22CS20070","sim":"8944502401191693278","imei":"862318060135269"},{"terminal":"P5914","noPendaftaran":"DBKL/JKEW/01/H/2024/75(S)","sn":"PB0B22CU20042","sim":"8944502401191693260","imei":"862318060146647"},{"terminal":"P5915","noPendaftaran":"DBKL/JKEW/01/H/2024/76(S)","sn":"PB0B22CU20947","sim":"8944502401191693252","imei":"862318060164723"}];
+
+        function normalizeTerminalId(val) {
+            return String(val || '').replace(/\s+/g, '').trim().toUpperCase();
+        }
+
+        const devicePresets = {};
+        function rebuildDevicePresetsMap() {
+            Object.keys(devicePresets).forEach(k => delete devicePresets[k]);
+            MASTER_DEVICES.forEach(d => {
+                const termKey = normalizeTerminalId(d.terminal);
+                if (!termKey || termKey === '-' || !d.sn || d.sn === '-') return;
+                devicePresets[termKey] = {
+                    key: termKey,
+                    perantiNama: 'HANDHELD\nPOS EZPAY\nSUNMI P2',
+                    devTerminal: d.terminal,
+                    devNoPendaftaran: d.noPendaftaran,
+                    devSn: d.sn,
+                    devImei: d.imei,
+                    devSim: d.sim,
+                    sheetStatus: d.sheetStatus || '',
+                    sheetBorrower: d.sheetBorrower || ''
+                };
+            });
+        }
+        rebuildDevicePresetsMap();
+
+        function populatePresetDropdowns() {
+            const selectEl = document.getElementById('devicePresetSelect');
+            if (!selectEl) return;
+            const prevVal = selectEl.value;
+            selectEl.innerHTML = '<option value="">-- SILA PILIH TERMINAL HANDHELD (P5846 - P5915) --</option>';
+
+            Object.keys(devicePresets).forEach(termKey => {
+                const preset = devicePresets[termKey];
+                const opt = document.createElement('option');
+                opt.value = termKey;
+                opt.textContent = `${preset.devTerminal} — ${preset.devNoPendaftaran} (S/N: ${preset.devSn})`;
+                selectEl.appendChild(opt);
+            });
+
+            if (prevVal && devicePresets[prevVal]) selectEl.value = prevVal;
+        }
+
+        // Baca data terus secara langsung dari Google Sheet ASET (tanpa menyekat skrin)
+        window.fetchDirectFromGoogleSheetGviz = function(notify = false) {
+            return new Promise((resolve) => {
+                const callbackName = 'gvizAsetCallback_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                const script = document.createElement('script');
+                const timeoutId = setTimeout(() => {
+                    cleanup();
+                    updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                    resolve(false);
+                }, 5000);
+
+                function cleanup() {
+                    clearTimeout(timeoutId);
+                    delete window[callbackName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[callbackName] = function(response) {
+                    cleanup();
+                    try {
+                        if (!response || !response.table || !Array.isArray(response.table.rows)) {
+                            updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                            resolve(false);
+                            return;
+                        }
+                        const parsedDevices = [];
+                        response.table.rows.forEach(row => {
+                            const c = row.c || [];
+                            const getVal = (idx) => (c[idx] && c[idx].v !== null && c[idx].v !== undefined) ? String(c[idx].f || c[idx].v).replace(/^'+/, '').trim() : '';
+                            const terminal = getVal(1).toUpperCase();
+                            const noPendaftaran = getVal(2).toUpperCase();
+                            const sn = getVal(3).toUpperCase();
+                            const sim = getVal(4);
+                            const imei = getVal(5);
+                            const sheetStatus = getVal(6);
+                            const sheetBorrower = getVal(7);
+
+                            if (!terminal || terminal === '-' || terminal === 'TERMINAL' || !sn || sn === '-') return;
+                            parsedDevices.push({ terminal, noPendaftaran, sn, sim, imei, sheetStatus, sheetBorrower });
+                        });
+
+                        if (parsedDevices.length > 0) {
+                            MASTER_DEVICES.length = 0;
+                            parsedDevices.forEach(d => MASTER_DEVICES.push(d));
+                            rebuildDevicePresetsMap();
+                            populatePresetDropdowns();
+                            directSheetConnected = true;
+                            lastSyncTimeStr = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
+                            updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                            updateDeviceAvailabilityOptions();
+                            if (notify) showToast(`Berjaya membaca ${parsedDevices.length} Terminal dari Google Sheet!`);
+                            resolve(true);
+                        } else {
+                            updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                            resolve(false);
+                        }
+                    } catch (err) {
+                        updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                        resolve(false);
+                    }
+                };
+
+                script.onerror = function() {
+                    cleanup();
+                    updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+                    resolve(false);
+                };
+
+                script.src = `https://docs.google.com/spreadsheets/d/${DIRECT_SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${callbackName}&gid=${DIRECT_ASET_GID}&_t=${Date.now()}`;
+                document.body.appendChild(script);
+            });
+        };
+
+        window.syncAllFromSheetNow = async function(notify = true) {
+            if (notify) showToast('Menyegerak data terkini...');
+            await Promise.all([
+                fetchDirectFromGoogleSheetGviz(false),
+                googleSheetWebhookUrl ? fetchRecordsFromGoogleSheet(false) : Promise.resolve()
+            ]);
+            if (notify) showToast('Penyegerakan selesai.');
+        };
 
         function updateAdminUI() {
             const adminBtn = document.getElementById('adminToggleBtn');
@@ -858,9 +1047,7 @@ SUNMI P2</textarea>
             if (e) e.preventDefault();
             const input = document.getElementById('adminPasswordInput');
             const errEl = document.getElementById('adminLoginError');
-            const entered = (input?.value || '').trim();
-
-            if (entered === ADMIN_PASSCODE) {
+            if ((input?.value || '').trim() === ADMIN_PASSCODE) {
                 isAdminLoggedIn = true;
                 sessionStorage.setItem('umkb_ezpay_admin_auth', 'true');
                 const actionToRun = pendingAdminAction;
@@ -874,150 +1061,7 @@ SUNMI P2</textarea>
             }
         };
 
-        let app, auth, db;
-        let currentUser = null;
-        let allRecords = [];
-        let currentEditingId = null;
-        let currentStatusFilter = 'ALL';
-        let recordIdToDelete = null;
-        let customLogoDataUrl = '';
-        let cardPenerimaDataUrl = '';
-        let cardPemulangDataUrl = '';
-        let googleSheetWebhookUrl = localStorage.getItem('umkb_ezpay_google_sheet_url') || '';
-        let autoSyncIntervalId = null;
-        let syncCountdownSeconds = 60;
-        let isSyncingNow = false;
-        let lastSyncTimeStr = '';
-
-        const MASTER_DEVICES = [{"terminal":"P5846","noPendaftaran":"DBKL/JKEW/01/H/2024/07(S)","sn":"PB0B22CU20514","sim":"8944502401191693096","imei":"862318060158709"},{"terminal":"P5847","noPendaftaran":"DBKL/JKEW/01/H/2024/08(S)","sn":"PB0B22CU20868","sim":"8944502401191693088","imei":"862318060166223"},{"terminal":"P5848","noPendaftaran":"DBKL/JKEW/01/H/2024/09(S)","sn":"PB0B22CU20939","sim":"8944502401191693005","imei":"862318060161927"},{"terminal":"P5849","noPendaftaran":"DBKL/JKEW/01/H/2024/10(S)","sn":"PB0B22CU20988","sim":"8944502401191692890","imei":"862318060168369"},{"terminal":"P5850","noPendaftaran":"DBKL/JKEW/01/H/2024/11(S)","sn":"PB0B22CU20519","sim":"8944502401191692924","imei":"862318060158386"},{"terminal":"P5851","noPendaftaran":"DBKL/JKEW/01/H/2024/12(S)","sn":"PB0B22CT20040","sim":"8944502401191692932","imei":"862318060136887"},{"terminal":"P5852","noPendaftaran":"DBKL/JKEW/01/H/2024/13(S)","sn":"PB0B22CU20177","sim":"8944502401191693070","imei":"862318060147082"},{"terminal":"P5853","noPendaftaran":"DBKL/JKEW/01/H/2024/14(S)","sn":"PB0B22CU20699","sim":"8944502401191693104","imei":"862318060162701"},{"terminal":"P5854","noPendaftaran":"DBKL/JKEW/01/H/2024/15(S)","sn":"PB0B22CU20726","sim":"8944502401191692957","imei":"862318060157040"},{"terminal":"P5855","noPendaftaran":"DBKL/JKEW/01/H/2024/16(S)","sn":"PB0B22CT20077","sim":"8944502401191692940","imei":"862318060137661"},{"terminal":"P5856","noPendaftaran":"DBKL/JKEW/01/H/2024/17(S)","sn":"PB0B22CU21058","sim":"8944502401191693138","imei":"862318060169961"},{"terminal":"P5857","noPendaftaran":"DBKL/JKEW/01/H/2024/18(S)","sn":"PB0B22CU20697","sim":"8944502401191693120","imei":"862318060157289"},{"terminal":"P5858","noPendaftaran":"DBKL/JKEW/01/H/2024/19(S)","sn":"PB0B22CT20263","sim":"8944502401191693112","imei":"862318060141481"},{"terminal":"P5859","noPendaftaran":"DBKL/JKEW/01/H/2024/20(S)","sn":"PB0B22CU20776","sim":"8944502401191693153","imei":"862318060164509"},{"terminal":"P5860","noPendaftaran":"DBKL/JKEW/01/H/2024/21(S)","sn":"PB0B22CU20136","sim":"8944502401191693146","imei":"862318060148882"},{"terminal":"P5861","noPendaftaran":"DBKL/JKEW/01/H/2024/22(S)","sn":"PB0B231320002","sim":"8944502401191693187","imei":"862318060160325"},{"terminal":"P5862","noPendaftaran":"DBKL/JKEW/01/H/2024/23(S)","sn":"PB0B22CT20048","sim":"8944502401191693203","imei":"862318060136788"},{"terminal":"P5863","noPendaftaran":"DBKL/JKEW/01/H/2024/24(S)","sn":"PB0B22CT20001","sim":"8944502401191693195","imei":"862318060136044"},{"terminal":"P5864","noPendaftaran":"DBKL/JKEW/01/H/2024/25(S)","sn":"PB0B22CT20281","sim":"8944502401191693161","imei":"862318060141820"},{"terminal":"P5865","noPendaftaran":"DBKL/JKEW/01/H/2024/26(S)","sn":"PB0B22CU21122","sim":"8944502401191693179","imei":"862318060170183"},{"terminal":"P5866","noPendaftaran":"DBKL/JKEW/01/H/2024/27(S)","sn":"PB0B22CT20068","sim":"8944502401191693377","imei":"862318060137448"},{"terminal":"P5867","noPendaftaran":"DBKL/JKEW/01/H/2024/28(S)","sn":"PB0B22CU20977","sim":"8944502401191694896","imei":"862318060168120"},{"terminal":"P5868","noPendaftaran":"DBKL/JKEW/01/H/2024/29(S)","sn":"PB0B22CU20714","sim":"8944502401191694888","imei":"862318060163204"},{"terminal":"P5869","noPendaftaran":"DBKL/JKEW/01/H/2024/30(S)","sn":"PB0B22CS20045","sim":"8944502401191693393","imei":"862318060135665"},{"terminal":"P5870","noPendaftaran":"DBKL/JKEW/01/H/2024/31(S)","sn":"PB0B22CT20055","sim":"8944502401191693385","imei":"862318060137182"},{"terminal":"P5871","noPendaftaran":"DBKL/JKEW/01/H/2024/32(S)","sn":"PB0B22CT20457","sim":"8944502401191693427","imei":"862318060145029"},{"terminal":"P5872","noPendaftaran":"DBKL/JKEW/01/H/2024/33(S)","sn":"PB0B22CT20418","sim":"8944502401191693419","imei":"862318060144626"},{"terminal":"P5873","noPendaftaran":"DBKL/JKEW/01/H/2024/34(S)","sn":"PB0B22CT20375","sim":"8944502401191693401","imei":"862318060143362"},{"terminal":"P5874","noPendaftaran":"DBKL/JKEW/01/H/2024/35(S)","sn":"PB0B22CU20205","sim":"8944502401191693443","imei":"862318060150201"},{"terminal":"P5875","noPendaftaran":"DBKL/JKEW/01/H/2024/36(S)","sn":"PB0B22CT20236","sim":"8944502401191693435","imei":"862318060140665"},{"terminal":"P5876","noPendaftaran":"DBKL/JKEW/01/H/2024/37(S)","sn":"PB0B22CU20133","sim":"8944502401191693062","imei":"862318060148767"},{"terminal":"P5877","noPendaftaran":"DBKL/JKEW/01/H/2024/38(S)","sn":"PB0B22CU20778","sim":"8944502401191693054","imei":"862318060164681"},{"terminal":"P5878","noPendaftaran":"DBKL/JKEW/01/H/2024/39(S)","sn":"PB0B22CU20077","sim":"8944502401191693047","imei":"862318060145763"},{"terminal":"P5879","noPendaftaran":"DBKL/JKEW/01/H/2024/40(S)","sn":"PPB0B2CT20183","sim":"8944502401191693039","imei":"862318060139725"},{"terminal":"P5880","noPendaftaran":"DBKL/JKEW/01/H/2024/41(S)","sn":"PB0B22CU20080","sim":"8944502401191693021","imei":"862318060145821"},{"terminal":"P5881","noPendaftaran":"DBKL/JKEW/01/H/2024/42(S)","sn":"PB0B22CS20018","sim":"8944502401191693013","imei":"862318060134486"},{"terminal":"P5882","noPendaftaran":"DBKL/JKEW/01/H/2024/43(S)","sn":"PB0B22CS20043","sim":"8944502401191692922","imei":"862318060135707"},{"terminal":"P5883","noPendaftaran":"DBKL/JKEW/01/H/2024/44(S)","sn":"PB0B22CT20344","sim":"8944502401191692981","imei":"862318060142901"},{"terminal":"P5884","noPendaftaran":"DBKL/JKEW/01/H/2024/45(S)","sn":"PB0B22CU20901","sim":"8944502401191692973","imei":"862318060162685"},{"terminal":"P5885","noPendaftaran":"DBKL/JKEW/01/H/2024/46(S)","sn":"PB0B22CS20102","sim":"8944502401191692965","imei":"862318060134288"},{"terminal":"P5886","noPendaftaran":"DBKL/JKEW/01/H/2024/47(S)","sn":"PB0B22CU21296","sim":"8944502401191693328","imei":"862318060171264"},{"terminal":"P5887","noPendaftaran":"DBKL/JKEW/01/H/2024/48(S)","sn":"PB0B22CV20036","sim":"8944502401191693369","imei":"862318060144063"},{"terminal":"P5888","noPendaftaran":"DBKL/JKEW/01/H/2024/49(S)","sn":"PB0B231320009","sim":"8944502401191694995","imei":"862318060172262"},{"terminal":"P5889","noPendaftaran":"DBKL/JKEW/01/H/2024/50(S)","sn":"PB0B22CU20495","sim":"8944502401191693559","imei":"862318060154807"},{"terminal":"P5890","noPendaftaran":"DBKL/JKEW/01/H/2024/51(S)","sn":"PB0B231320033","sim":"8944502401191693484","imei":"862318060172783"},{"terminal":"P5891","noPendaftaran":"DBKL/JKEW/01/H/2024/52(S)","sn":"PB0B22CU21262","sim":"8944502401191693476","imei":"862318060154161"},{"terminal":"P5892","noPendaftaran":"DBKL/JKEW/01/H/2024/53(S)","sn":"PB0B22CV20025","sim":"8944502401191693351","imei":"862318060168823"},{"terminal":"P5893","noPendaftaran":"DBKL/JKEW/01/H/2024/54(S)","sn":"PB0B231420025","sim":"8944502401191693336","imei":"862318060173286"},{"terminal":"P5894","noPendaftaran":"DBKL/JKEW/01/H/2024/55(S)","sn":"PB0B22CU21308","sim":"8944502401191693344","imei":"862318060171488"},{"terminal":"P5895","noPendaftaran":"DBKL/JKEW/01/H/2024/56(S)","sn":"PB0B22CU20314","sim":"8944502401191693310","imei":"862318060152645"},{"terminal":"P5896","noPendaftaran":"DBKL/JKEW/01/H/2024/57(S)","sn":"PB0B22CU21077","sim":"8944502401191693450","imei":"862318060169144"},{"terminal":"P5897","noPendaftaran":"DBKL/JKEW/01/H/2024/58(S)","sn":"PB0B22CU21201","sim":"8944502401191693468","imei":"862318060166124"},{"terminal":"P5898","noPendaftaran":"DBKL/JKEW/01/H/2024/59(S)","sn":"PB0B22CU21225","sim":"8944502401191693567","imei":"862318060166744"},{"terminal":"P5899","noPendaftaran":"DBKL/JKEW/01/H/2024/60(S)","sn":"PB0B22CU21181","sim":"8944502401191693575","imei":"862318060159947"},{"terminal":"P5900","noPendaftaran":"DBKL/JKEW/01/H/2024/61(S)","sn":"PB0B22CU20014","sim":"8944502401191693591","imei":"862318060145664"},{"terminal":"P5901","noPendaftaran":"DBKL/JKEW/01/H/2024/62(S)","sn":"PB0B22CU20426","sim":"8944502401191693609","imei":"862318060155242"},{"terminal":"P5902","noPendaftaran":"DBKL/JKEW/01/H/2024/63(S)","sn":"PB0B22CT20214","sim":"8944502401191693583","imei":"862318060140541"},{"terminal":"P5903","noPendaftaran":"DBKL/JKEW/01/H/2024/64(S)","sn":"PB0B22CT20280","sim":"8944502401191693625","imei":"862318060141804"},{"terminal":"P5904","noPendaftaran":"DBKL/JKEW/01/H/2024/65(S)","sn":"PB0B22CU20070","sim":"8944502401191693617","imei":"862318060145482"},{"terminal":"P5905","noPendaftaran":"DBKL/JKEW/01/H/2024/66(S)","sn":"PB0B22CV20020","sim":"8944502401191693633","imei":"862318060172221"},{"terminal":"P5906","noPendaftaran":"DBKL/JKEW/01/H/2024/67(S)","sn":"PB0B22CT20071","sim":"8944502401191693286","imei":"862318060137562"},{"terminal":"P5907","noPendaftaran":"DBKL/JKEW/01/H/2024/68(S)","sn":"PB0B22CT20292","sim":"8944502401191693294","imei":"862318060142042"},{"terminal":"P5908","noPendaftaran":"DBKL/JKEW/01/H/2024/69(S)","sn":"PB0B22CU21135","sim":"8944502401191693245","imei":"862318060170126"},{"terminal":"P5909","noPendaftaran":"DBKL/JKEW/01/H/2024/70(S)","sn":"PB0B22CU20477","sim":"8944502401191693237","imei":"862318060152967"},{"terminal":"P5910","noPendaftaran":"DBKL/JKEW/01/H/2024/71(S)","sn":"PB0B22CU21156","sim":"8944502401191693211","imei":"862318060170902"},{"terminal":"P5911","noPendaftaran":"DBKL/JKEW/01/H/2024/72(S)","sn":"PB0B22CU21197","sim":"8944502401191693229","imei":"862318060166264"},{"terminal":"P5912","noPendaftaran":"DBKL/JKEW/01/H/2024/73(S)","sn":"PB0B22CU21126","sim":"8944502401191692379","imei":"862318060170324"},{"terminal":"P5913","noPendaftaran":"DBKL/JKEW/01/H/2024/74(S)","sn":"PB0B22CS20070","sim":"8944502401191693278","imei":"862318060135269"},{"terminal":"P5914","noPendaftaran":"DBKL/JKEW/01/H/2024/75(S)","sn":"PB0B22CU20042","sim":"8944502401191693260","imei":"862318060146647"},{"terminal":"P5915","noPendaftaran":"DBKL/JKEW/01/H/2024/76(S)","sn":"PB0B22CU20947","sim":"8944502401191693252","imei":"862318060164723"}];
-
-        const DIRECT_SHEET_ID = '1m86bzi3WoIGk85nHaWN18N_lW1rxILKHRxh8BrECUO4';
-        const DIRECT_ASET_GID = '1766422424';
-        let directSheetConnected = false;
-
-        const devicePresets = {};
-        function rebuildDevicePresetsMap() {
-            Object.keys(devicePresets).forEach(k => delete devicePresets[k]);
-            MASTER_DEVICES.forEach(d => {
-                const termKey = normalizeTerminalId(d.terminal);
-                if (!termKey || termKey === '-') return;
-                if (!d.sn || d.sn === '-') return;
-                devicePresets[termKey] = {
-                    key: termKey,
-                    label: `${d.terminal} — ${d.noPendaftaran} (${d.sn})`,
-                    perantiNama: 'HANDHELD\nPOS EZPAY\nSUNMI P2',
-                    devTerminal: d.terminal,
-                    devNoPendaftaran: d.noPendaftaran,
-                    devSn: d.sn,
-                    devImei: d.imei,
-                    devSim: d.sim,
-                    sheetStatus: d.sheetStatus || '',
-                    sheetBorrower: d.sheetBorrower || ''
-                };
-            });
-        }
-        rebuildDevicePresetsMap();
-
-        function populatePresetDropdowns() {
-            const selectEl = document.getElementById('devicePresetSelect');
-            if (!selectEl) return;
-            const prevVal = selectEl.value;
-            selectEl.innerHTML = '<option value="">-- SILA PILIH TERMINAL HANDHELD (P5846 - P5915) --</option>';
-
-            Object.keys(devicePresets).forEach(termKey => {
-                const preset = devicePresets[termKey];
-                const opt = document.createElement('option');
-                opt.value = termKey;
-                opt.textContent = `${preset.devTerminal} — ${preset.devNoPendaftaran} (S/N: ${preset.devSn})`;
-                selectEl.appendChild(opt);
-            });
-
-            if (prevVal && devicePresets[prevVal]) {
-                selectEl.value = prevVal;
-            }
-        }
-
-        window.fetchDirectFromGoogleSheetGviz = function(notify = false) {
-            return new Promise((resolve) => {
-                const callbackName = 'gvizAsetCallback_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-                const script = document.createElement('script');
-                const timeoutId = setTimeout(() => {
-                    cleanup();
-                    if (notify) showToast('Masa tamat membaca Google Sheet.');
-                    resolve(false);
-                }, 8000);
-
-                function cleanup() {
-                    clearTimeout(timeoutId);
-                    delete window[callbackName];
-                    if (script.parentNode) script.parentNode.removeChild(script);
-                }
-
-                window[callbackName] = function(response) {
-                    cleanup();
-                    try {
-                        if (!response || !response.table || !Array.isArray(response.table.rows)) {
-                            resolve(false);
-                            return;
-                        }
-                        const rows = response.table.rows;
-                        const parsedDevices = [];
-                        rows.forEach(row => {
-                            const c = row.c || [];
-                            const getVal = (idx) => {
-                                if (!c[idx] || c[idx].v === null || c[idx].v === undefined) return '';
-                                return String(c[idx].f || c[idx].v).replace(/^'+/, '').trim();
-                            };
-                            const bil = getVal(0);
-                            const terminal = getVal(1).toUpperCase();
-                            const noPendaftaran = getVal(2).toUpperCase();
-                            const sn = getVal(3).toUpperCase();
-                            const sim = getVal(4);
-                            const imei = getVal(5);
-                            const sheetStatus = getVal(6);
-                            const sheetBorrower = getVal(7);
-
-                            if (!terminal || terminal === '-' || terminal === 'TERMINAL' || !sn || sn === '-') return;
-
-                            parsedDevices.push({ bil, terminal, noPendaftaran, sn, sim, imei, sheetStatus, sheetBorrower });
-                        });
-
-                        if (parsedDevices.length > 0) {
-                            MASTER_DEVICES.length = 0;
-                            parsedDevices.forEach(d => MASTER_DEVICES.push(d));
-                            rebuildDevicePresetsMap();
-                            populatePresetDropdowns();
-                            directSheetConnected = true;
-                            lastSyncTimeStr = 'Sheet ASET: ' + new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                            updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
-                            updateDeviceAvailabilityOptions(false);
-                            if (notify) showToast(`Berjaya membaca ${parsedDevices.length} Terminal!`);
-                            resolve(true);
-                        } else {
-                            resolve(false);
-                        }
-                    } catch (err) {
-                        resolve(false);
-                    }
-                };
-
-                script.onerror = function() {
-                    cleanup();
-                    resolve(false);
-                };
-
-                script.src = `https://docs.google.com/spreadsheets/d/${DIRECT_SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${callbackName}&gid=${DIRECT_ASET_GID}&_t=${Date.now()}`;
-                document.body.appendChild(script);
-            });
-        };
-
-        window.syncAllFromSheetNow = async function(notify = true) {
-            await fetchDirectFromGoogleSheetGviz(notify);
-            if (googleSheetWebhookUrl) {
-                await fetchRecordsFromGoogleSheet(false);
-            }
-        };
-
+        const canvasIds = ['sigPenerima', 'sigUmkmTerima', 'sigPemulang', 'sigUmkmPulang'];
         const signaturePads = {};
 
         class SignaturePad {
@@ -1050,21 +1094,13 @@ SUNMI P2</textarea>
                 this.ctx.lineCap = 'round';
                 this.ctx.lineJoin = 'round';
 
-                if (tempImage) {
-                    this.loadFromDataURL(tempImage);
-                }
+                if (tempImage) this.loadFromDataURL(tempImage);
             }
 
             getCoordinates(e) {
                 const rect = this.canvas.getBoundingClientRect();
-                let clientX, clientY;
-                if (e.touches && e.touches.length > 0) {
-                    clientX = e.touches[0].clientX;
-                    clientY = e.touches[0].clientY;
-                } else {
-                    clientX = e.clientX;
-                    clientY = e.clientY;
-                }
+                const clientX = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : e.clientX;
+                const clientY = (e.touches && e.touches.length > 0) ? e.touches[0].clientY : e.clientY;
                 return { x: clientX - rect.left, y: clientY - rect.top };
             }
 
@@ -1085,13 +1121,11 @@ SUNMI P2</textarea>
             draw(e) {
                 if (!this.isDrawing) return;
                 if (e.cancelable) e.preventDefault();
-
                 const coords = this.getCoordinates(e);
                 this.ctx.beginPath();
                 this.ctx.moveTo(this.lastX, this.lastY);
                 this.ctx.lineTo(coords.x, coords.y);
                 this.ctx.stroke();
-
                 this.lastX = coords.x;
                 this.lastY = coords.y;
             }
@@ -1111,8 +1145,7 @@ SUNMI P2</textarea>
             }
 
             toDataURL() {
-                if (!this.hasDrawn) return '';
-                return this.canvas.toDataURL('image/png');
+                return this.hasDrawn ? this.canvas.toDataURL('image/png') : '';
             }
 
             loadFromDataURL(dataUrl) {
@@ -1123,9 +1156,7 @@ SUNMI P2</textarea>
                 const rect = this.canvas.getBoundingClientRect();
                 const img = new Image();
                 if (dataUrl.startsWith('http')) img.crossOrigin = 'anonymous';
-                img.onload = () => {
-                    this.ctx.drawImage(img, 0, 0, rect.width || 320, rect.height || 85);
-                };
+                img.onload = () => this.ctx.drawImage(img, 0, 0, rect.width || 320, rect.height || 85);
                 img.src = dataUrl;
             }
 
@@ -1133,7 +1164,6 @@ SUNMI P2</textarea>
                 this.canvas.addEventListener('mousedown', (e) => this.startDrawing(e));
                 this.canvas.addEventListener('mousemove', (e) => this.draw(e));
                 window.addEventListener('mouseup', () => this.stopDrawing());
-
                 this.canvas.addEventListener('touchstart', (e) => this.startDrawing(e), { passive: false });
                 this.canvas.addEventListener('touchmove', (e) => this.draw(e), { passive: false });
                 this.canvas.addEventListener('touchend', () => this.stopDrawing());
@@ -1141,25 +1171,20 @@ SUNMI P2</textarea>
         }
 
         populatePresetDropdowns();
-        canvasIds.forEach(id => {
-            signaturePads[id] = new SignaturePad(id);
-        });
+        canvasIds.forEach(id => signaturePads[id] = new SignaturePad(id));
 
         let resizeTimeout;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(() => {
-                canvasIds.forEach(id => {
-                    if (signaturePads[id]) signaturePads[id].setupCanvasResolution();
-                });
+                canvasIds.forEach(id => signaturePads[id]?.setupCanvasResolution());
             }, 250);
         });
 
         async function initFirebase() {
             if (!firebaseConfig) {
                 updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
-                updateDeviceAvailabilityOptions(false);
-                if (googleSheetWebhookUrl) await fetchRecordsFromGoogleSheet(false);
+                if (googleSheetWebhookUrl) fetchRecordsFromGoogleSheet(false);
                 return;
             }
             try {
@@ -1174,14 +1199,12 @@ SUNMI P2</textarea>
                 onAuthStateChanged(auth, (user) => {
                     if (user) {
                         currentUser = user;
-                        updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
                         subscribeToRecords();
                         loadGoogleSheetConfig();
                     }
                 });
             } catch (error) {
                 updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
-                updateDeviceAvailabilityOptions(false);
             }
         }
 
@@ -1190,9 +1213,7 @@ SUNMI P2</textarea>
             const recordsRef = collection(db, 'artifacts', appId, 'public', 'data', 'ezpay_handheld_records');
             onSnapshot(recordsRef, (snapshot) => {
                 const items = [];
-                snapshot.forEach((docSnap) => {
-                    items.push({ id: docSnap.id, ...docSnap.data() });
-                });
+                snapshot.forEach((docSnap) => items.push({ id: docSnap.id, ...docSnap.data() }));
                 items.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
                 allRecords = items;
                 document.getElementById('recordCountBadge').textContent = allRecords.length;
@@ -1266,7 +1287,9 @@ SUNMI P2</textarea>
 
             try {
                 const now = Date.now();
+                const wasEditing = Boolean(currentEditingId);
                 let savedRecordId = currentEditingId;
+
                 if (currentUser && db) {
                     if (currentEditingId) {
                         await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ezpay_handheld_records', currentEditingId), { ...data, updatedAt: now }, { merge: true });
@@ -1275,8 +1298,9 @@ SUNMI P2</textarea>
                         currentEditingId = docRef.id;
                         savedRecordId = docRef.id;
                     }
-                } else {
-                    if (!savedRecordId) { savedRecordId = 'EZP-' + now; currentEditingId = savedRecordId; }
+                } else if (!savedRecordId) {
+                    savedRecordId = 'EZP-' + now;
+                    currentEditingId = savedRecordId;
                 }
 
                 const localRecordObj = { id: savedRecordId, ...data, updatedAt: now };
@@ -1287,8 +1311,11 @@ SUNMI P2</textarea>
                 document.getElementById('recordCountBadge').textContent = allRecords.length;
                 updateDeviceAvailabilityOptions();
                 renderRecordsList();
-                await syncRecordToGoogleSheet({ recordId: savedRecordId, ...data });
-                openSaveSuccessModal(data, Boolean(currentEditingId), true);
+                updateFormModeUI(currentEditingId, data.status);
+                openSaveSuccessModal(data, wasEditing);
+
+                // Segerak ke Google Sheet di latar belakang supaya tidak melambatkan UI
+                syncRecordToGoogleSheet({ recordId: savedRecordId, ...data });
             } catch (error) {
                 showToast("Gagal menyimpan rekod.");
             } finally {
@@ -1306,7 +1333,7 @@ SUNMI P2</textarea>
                     localStorage.setItem('umkb_ezpay_google_sheet_url', googleSheetWebhookUrl);
                 }
                 updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
-                if (googleSheetWebhookUrl) await fetchRecordsFromGoogleSheet(false);
+                if (googleSheetWebhookUrl) fetchRecordsFromGoogleSheet(false);
             } catch (e) {}
         }
 
@@ -1314,28 +1341,79 @@ SUNMI P2</textarea>
             const statusEl = document.getElementById('connectionStatus');
             if (!statusEl) return;
             const asetCount = Object.keys(devicePresets).length;
-            const adminLinkHtml = isAdminLoggedIn ? ` • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline cursor-pointer">Tetapan Google Sheet</button>` : '';
+            const adminLinkHtml = isAdminLoggedIn
+                ? ` • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline cursor-pointer">Tetapan Google Sheet</button>`
+                : '';
+
             if (connected) {
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Google Sheet Aktif${adminLinkHtml}`;
+                const syncInfo = isSyncingNow
+                    ? 'Menyegerak...'
+                    : (lastSyncTimeStr ? `Segerak: ${lastSyncTimeStr} • Auto: ${syncCountdownSeconds}s` : `Auto-Sync: ${syncCountdownSeconds}s`);
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full ${isSyncingNow ? 'bg-blue-500 animate-ping' : 'bg-emerald-500'} inline-block"></span> Sheet ASET (${asetCount} Terminal) • <strong class="text-emerald-700">Google Sheet Aktif</strong> <span class="text-slate-400 text-[11px]">(${syncInfo})</span>${adminLinkHtml}`;
             } else {
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Memuatkan Sheet ASET (${asetCount} Terminal)${adminLinkHtml}`;
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> <strong class="text-emerald-700">Sedia (${asetCount} Terminal ASET)</strong>${adminLinkHtml}`;
             }
         }
 
+        function startAutoSyncTimer() {
+            if (autoSyncIntervalId) clearInterval(autoSyncIntervalId);
+            syncCountdownSeconds = 60;
+            autoSyncIntervalId = setInterval(() => {
+                if (!googleSheetWebhookUrl || document.hidden) return;
+                syncCountdownSeconds--;
+                if (syncCountdownSeconds <= 0) {
+                    syncCountdownSeconds = 60;
+                    fetchRecordsFromGoogleSheet(false);
+                } else {
+                    updateSheetConnectionBadge(true);
+                }
+            }, 1000);
+        }
+
         window.fetchRecordsFromGoogleSheet = async function(notify = false) {
-            if (!googleSheetWebhookUrl) return;
+            if (!googleSheetWebhookUrl) {
+                if (notify) showToast('URL Google Sheet belum ditetapkan.');
+                return;
+            }
             if (isSyncingNow) return;
             isSyncingNow = true;
+            updateSheetConnectionBadge(true);
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 8000);
+
             try {
-                const res = await fetch(googleSheetWebhookUrl + '&_t=' + Date.now(), { method: 'GET', cache: 'no-store' });
+                // Betulkan sintaks parameter query (? atau &)
+                const separator = googleSheetWebhookUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${googleSheetWebhookUrl}${separator}_t=${Date.now()}`, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
                 const result = await res.json();
                 if (result && Array.isArray(result.records)) {
-                    allRecords = result.records;
+                    const mapById = new Map();
+                    allRecords.forEach(item => mapById.set(item.id, item));
+                    result.records.forEach(sheetRec => {
+                        if (!sheetRec.id) return;
+                        const existing = mapById.get(sheetRec.id);
+                        mapById.set(sheetRec.id, existing ? { ...existing, ...sheetRec } : sheetRec);
+                    });
+                    allRecords = Array.from(mapById.values());
+                    lastSyncTimeStr = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
+                    syncCountdownSeconds = 60;
                     document.getElementById('recordCountBadge').textContent = allRecords.length;
                     updateDeviceAvailabilityOptions();
                     renderRecordsList();
+                    if (notify) showToast(`Berjaya memuatkan ${result.records.length} rekod!`);
                 }
-            } catch (err) {} finally { isSyncingNow = false; }
+            } catch (err) {
+                if (notify) showToast('Sambungan Google Sheet mengambil masa atau tiada tindak balas.');
+            } finally {
+                clearTimeout(timeoutId);
+                isSyncingNow = false;
+                updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
+            }
         };
 
         window.openGoogleSheetModal = function() {
@@ -1355,8 +1433,15 @@ SUNMI P2</textarea>
             const urlVal = document.getElementById('googleSheetWebhookUrl').value.trim();
             googleSheetWebhookUrl = urlVal;
             localStorage.setItem('umkb_ezpay_google_sheet_url', urlVal);
+            if (currentUser && db) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'ezpay_google_sheet'), { webhookUrl: urlVal, updatedAt: Date.now() }, { merge: true });
+                } catch (e) {}
+            }
+            updateSheetConnectionBadge(Boolean(urlVal));
             closeGoogleSheetModal();
-            showToast('Tetapan disimpan!');
+            showToast(urlVal ? 'Google Sheet disambungkan!' : 'Sambungan dinyahaktifkan.');
+            if (urlVal) fetchRecordsFromGoogleSheet(true);
         };
 
         window.loadRecordIntoForm = function(recordId) {
@@ -1379,8 +1464,11 @@ SUNMI P2</textarea>
             document.getElementById('noTelefon').value = record.noTelefon || '';
             document.getElementById('tarikhPinjam').value = record.tarikhPinjam || '';
             document.getElementById('tarikhPulang').value = record.tarikhPulang || '';
+            document.getElementById('tarikhPenerima').value = record.tarikhPenerima || record.tarikhPinjam || '';
+            document.getElementById('tarikhUmkmTerima').value = record.tarikhUmkmTerima || record.tarikhPinjam || '';
             document.getElementById('namaPemulang').value = record.namaPemulang || '';
             document.getElementById('tarikhPemulang').value = record.tarikhPemulang || '';
+            document.getElementById('tarikhUmkmPulang').value = record.tarikhUmkmPulang || '';
             document.getElementById('ulasanUmkm').value = record.ulasanUmkm || '';
 
             setIdCardPreview('penerima', record.idCards?.penerima || '');
@@ -1413,24 +1501,37 @@ SUNMI P2</textarea>
             const formActionBar = document.getElementById('formActionBar');
             const bottomActionBar = document.getElementById('bottomActionBar');
             const recordsView = document.getElementById('recordsView');
+            const tabBtnForm = document.getElementById('tabBtnForm');
+            const tabBtnRecords = document.getElementById('tabBtnRecords');
 
             if (tabName === 'form') {
                 formContainer.classList.remove('hidden');
                 formActionBar.classList.remove('hidden');
                 bottomActionBar.classList.remove('hidden');
                 recordsView.classList.add('hidden');
+                tabBtnForm.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer";
+                tabBtnRecords.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center justify-center gap-1.5";
                 setTimeout(() => canvasIds.forEach(id => signaturePads[id]?.setupCanvasResolution()), 40);
             } else {
                 formContainer.classList.add('hidden');
                 formActionBar.classList.add('hidden');
                 bottomActionBar.classList.add('hidden');
                 recordsView.classList.remove('hidden');
+                tabBtnRecords.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5";
+                tabBtnForm.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer";
                 renderRecordsList();
             }
         };
 
         window.setStatusFilter = function(status) {
             currentStatusFilter = status;
+            const btns = { 'ALL': 'filterAll', 'Sedang Dipinjam': 'filterBorrowed', 'Telah Dipulangkan': 'filterReturned' };
+            Object.keys(btns).forEach(k => {
+                const el = document.getElementById(btns[k]);
+                if (el) el.className = (k === status)
+                    ? "flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-xs transition cursor-pointer"
+                    : "flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer";
+            });
             renderRecordsList();
         };
 
@@ -1443,21 +1544,23 @@ SUNMI P2</textarea>
                 const normalizedStatus = isRecReturned ? 'Telah Dipulangkan' : 'Sedang Dipinjam';
                 if (currentStatusFilter !== 'ALL' && normalizedStatus !== currentStatusFilter) return false;
                 if (!queryText) return true;
-                return [rec.namaPemohon, rec.noGaji, rec.devTerminal, rec.devSn].join(' ').toLowerCase().includes(queryText);
+                return [rec.namaPemohon, rec.noGaji, rec.devTerminal, rec.devSn, rec.jabatan].join(' ').toLowerCase().includes(queryText);
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">Tiada rekod ditemui.</div>`;
+                container.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">Tiada rekod pinjaman ditemui.</div>`;
                 return;
             }
 
             container.innerHTML = filtered.map(rec => {
                 const isReturned = isRecordReturned(rec);
-                const badgeHtml = isReturned ? `<span class="px-2 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-800 rounded-full">Dipulangkan</span>` : `<span class="px-2 py-0.5 text-xs font-semibold bg-amber-100 text-amber-800 rounded-full">Dipinjam</span>`;
+                const badgeHtml = isReturned
+                    ? `<span class="px-2 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-800 rounded-full">Telah Dipulangkan</span>`
+                    : `<span class="px-2 py-0.5 text-xs font-semibold bg-amber-100 text-amber-800 rounded-full">Sedang Dipinjam</span>`;
                 const adminBtns = isAdminLoggedIn ? `
-                    <button type="button" onclick="confirmDeleteRecord('${rec.id}')" class="px-2 py-1 text-xs text-red-600 hover:bg-red-50 rounded">Padam</button>
-                    <button type="button" onclick="loadRecordIntoForm('${rec.id}')" class="px-3 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded">Proses Pemulangan / Lihat</button>
-                ` : `<span class="text-xs text-slate-400">🔒 Akses Admin</span>`;
+                    <button type="button" onclick="confirmDeleteRecord('${rec.id}', '${escapeHtml(rec.namaPemohon || 'rekod ini').replace(/'/g, "\\'")}')" class="px-2 py-1 text-xs text-red-600 hover:bg-red-50 rounded cursor-pointer">Padam</button>
+                    <button type="button" onclick="loadRecordIntoForm('${rec.id}')" class="px-3 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded cursor-pointer">Proses Pemulangan / Lihat</button>
+                ` : `<span class="text-xs text-slate-400">🔒 Akses Admin Sahaja</span>`;
 
                 return `
                     <div class="border border-slate-200 rounded-xl p-3.5 bg-white shadow-2xs">
@@ -1470,16 +1573,18 @@ SUNMI P2</textarea>
                         </div>
                         <div class="flex justify-between items-center text-xs text-slate-600 pt-2 border-t border-slate-100">
                             <span>Pinjam: ${formatDisplayDate(rec.tarikhPinjam)}</span>
-                            <div class="flex gap-1.5">${adminBtns}</div>
+                            <div class="flex gap-1.5 items-center">${adminBtns}</div>
                         </div>
                     </div>
                 `;
             }).join('');
         };
 
-        window.confirmDeleteRecord = function(id) {
-            if (!isAdminLoggedIn) { openAdminLoginModal(() => window.confirmDeleteRecord(id)); return; }
+        window.confirmDeleteRecord = function(id, name = 'rekod ini') {
+            if (!isAdminLoggedIn) { openAdminLoginModal(() => window.confirmDeleteRecord(id, name)); return; }
             recordIdToDelete = id;
+            const targetEl = document.getElementById('deleteTargetName');
+            if (targetEl) targetEl.textContent = name;
             document.getElementById('deleteRecordModal').classList.remove('hidden');
             document.getElementById('deleteRecordModal').classList.add('flex');
         };
@@ -1496,6 +1601,8 @@ SUNMI P2</textarea>
             try {
                 if (currentUser && db) await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ezpay_handheld_records', targetId));
                 allRecords = allRecords.filter(r => r.id !== targetId);
+                document.getElementById('recordCountBadge').textContent = allRecords.length;
+                updateDeviceAvailabilityOptions();
                 renderRecordsList();
                 showToast("Rekod dipadam.");
             } catch (e) {} finally { closeDeleteModal(); }
@@ -1555,6 +1662,34 @@ SUNMI P2</textarea>
             reader.readAsDataURL(file);
         };
 
+        window.downloadGoogleSheetTemplate = function() {
+            if (!isAdminLoggedIn) { openAdminLoginModal(() => window.downloadGoogleSheetTemplate()); return; }
+            const headers = ['ID REKOD', 'MASA KEMASKINI', 'STATUS', 'UNIT & BAHAGIAN', 'JABATAN', 'PERANTI', 'NO. TERMINAL', 'NO. SIRI PENDAFTARAN', 'NO. SIRI ASET / S/N', 'IMEI1', 'SIMCARD NUMBER', 'NAMA PEMOHON', 'JAWATAN & GRED', 'NO GAJI / ID', 'TUJUAN KEGUNAAN', 'NO TELEFON', 'TARIKH PINJAM', 'TARIKH PULANG', 'NAMA PEMULANG', 'TARIKH PEMULANG', 'ULASAN UMKB'];
+            const csvContent = '\ufeff' + headers.join(',') + '\n';
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Templat_Rekod_Handheld_eZpay_GoogleSheet.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Templat Sheet dimuat turun.');
+        };
+
+        window.exportAllToCsv = function() {
+            if (!allRecords || allRecords.length === 0) { showToast('Tiada rekod untuk dieksport.'); return; }
+            const headers = ['ID REKOD', 'STATUS', 'UNIT & BAHAGIAN', 'JABATAN', 'NO. TERMINAL', 'NO. SIRI ASET', 'NAMA PEMOHON', 'NO GAJI', 'TARIKH PINJAM', 'TARIKH PULANG'];
+            const rows = allRecords.map(r => [r.id, r.status, r.unitBahagian, r.jabatan, r.devTerminal, r.devSn, r.namaPemohon, r.noGaji, r.tarikhPinjam, r.tarikhPulang].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+            const blob = new Blob(['\ufeff' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Rekod_eZpay_UMKB_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Fail CSV dieksport.');
+        };
+
         function formatDisplayDate(isoDate) {
             if (!isoDate) return '-';
             const parts = isoDate.split('-');
@@ -1565,8 +1700,7 @@ SUNMI P2</textarea>
             return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
-        window.printDocument = async function() {
-            showToast('Menyediakan cetakan 1 muka surat...');
+        window.printDocument = function() {
             window.print();
         };
 
@@ -1689,6 +1823,7 @@ SUNMI P2</textarea>
         };
 
         updateAdminUI();
+        startAutoSyncTimer();
         fetchDirectFromGoogleSheetGviz(false);
         initFirebase();
     </script>

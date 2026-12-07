@@ -1400,6 +1400,7 @@ function doPost(e) {
                 this.lastY = 0;
                 this.hasDrawn = false;
                 this.savedDataUrl = null;
+                this.loadToken = 0; // Token untuk mengelakkan imej lama bertindih
 
                 this.setupCanvasResolution();
                 this.bindEvents();
@@ -1414,6 +1415,7 @@ function doPost(e) {
 
                 this.canvas.width = rect.width * dpr;
                 this.canvas.height = rect.height * dpr;
+                this.ctx.setTransform(1, 0, 0, 1, 0, 0);
                 this.ctx.scale(dpr, dpr);
 
                 this.ctx.strokeStyle = '#0f172a';
@@ -1444,6 +1446,7 @@ function doPost(e) {
 
             startDrawing(e) {
                 if (e.cancelable) e.preventDefault();
+                this.loadToken++; // Batalkan sebarang proses muat turun imej lama
                 this.isDrawing = true;
                 this.hasDrawn = true;
                 const coords = this.getCoordinates(e);
@@ -1478,8 +1481,11 @@ function doPost(e) {
             }
 
             clear() {
-                const rect = this.canvas.getBoundingClientRect();
-                this.ctx.clearRect(0, 0, rect.width || 400, rect.height || 150);
+                this.loadToken++; // Batalkan sebarang img.onload yang belum selesai
+                this.ctx.save();
+                this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.ctx.restore();
                 this.hasDrawn = false;
                 this.savedDataUrl = null;
             }
@@ -1492,14 +1498,18 @@ function doPost(e) {
             loadFromDataURL(dataUrl) {
                 this.clear();
                 if (!dataUrl) return;
+
+                const currentToken = ++this.loadToken;
                 this.savedDataUrl = dataUrl;
                 this.hasDrawn = true;
-                const rect = this.canvas.getBoundingClientRect();
+
                 const img = new Image();
                 if (dataUrl.startsWith('http')) {
                     img.crossOrigin = 'anonymous';
                 }
                 img.onload = () => {
+                    if (currentToken !== this.loadToken) return;
+                    const rect = this.canvas.getBoundingClientRect();
                     const targetW = rect.width || 320;
                     const targetH = rect.height || 110;
                     this.ctx.drawImage(img, 0, 0, targetW, targetH);

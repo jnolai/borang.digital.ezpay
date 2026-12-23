@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Borang Akuan Penerimaan Peranti Handheld eZpay (Sunmi P2) - UMKB DBKL</title>
     <!-- Muat turun Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -11,10 +11,12 @@
     <!-- Fon Google: Inter & Arial fallback untuk dokumen rasmi -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
+        html, body {
             font-family: 'Inter', Arial, sans-serif;
             background-color: #f1f5f9;
             color: #000000;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
         /* Pastikan semua medan teks & pilihan pada borang menggunakan HURUF BESAR */
@@ -29,7 +31,7 @@
             text-transform: uppercase;
         }
 
-        /* Gaya Kertas A4 pada skrin desktop */
+        /* Gaya Kertas A4 responsif pada skrin desktop, tablet & telefon */
         .a4-paper {
             width: 100%;
             max-width: 210mm;
@@ -48,9 +50,10 @@
             background: transparent;
             outline: none;
             width: 100%;
-            padding: 2px 4px;
+            padding: 3px 4px;
             font-size: 13.5px;
             color: #000000;
+            border-radius: 0;
         }
 
         .form-input-line:focus {
@@ -61,13 +64,15 @@
         .official-table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: fixed;
         }
 
         .official-table th,
         .official-table td {
             border: 1px solid #000000;
-            padding: 5px 8px;
+            padding: 6px 8px;
             vertical-align: middle;
+            word-wrap: break-word;
         }
 
         .table-input {
@@ -75,9 +80,10 @@
             border: none;
             background: transparent;
             outline: none;
-            padding: 3px 6px;
+            padding: 5px 6px;
             font-size: 13.5px;
             color: #000000;
+            box-sizing: border-box;
         }
 
         .table-input:focus {
@@ -91,12 +97,39 @@
             touch-action: none;
             cursor: crosshair;
             display: block;
+            background-color: #fafcff;
+            border-radius: 4px;
         }
 
+        /* Pelarasan responsif untuk tablet */
+        @media (max-width: 1024px) {
+            .a4-paper {
+                padding: 12mm 14mm;
+            }
+        }
+
+        /* Pelarasan responsif untuk telefon pintar */
         @media (max-width: 640px) {
             .a4-paper {
-                padding: 16px;
+                padding: 14px 12px;
                 min-height: auto;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            }
+
+            .official-table th,
+            .official-table td {
+                padding: 5px 6px;
+                font-size: 12px;
+            }
+
+            .table-input,
+            .form-input-line {
+                font-size: 12.5px;
+                padding: 5px 4px;
+            }
+
+            .sig-canvas {
+                height: 95px;
             }
         }
 
@@ -169,6 +202,7 @@
 
             .sig-canvas {
                 height: 68px !important;
+                background-color: transparent !important;
             }
 
             .id-card-preview-img {
@@ -204,108 +238,108 @@
         }
     </style>
 </head>
-<body class="py-4 sm:py-8 px-2 sm:px-4">
+<body class="py-3 sm:py-6 lg:py-8 px-2 sm:px-4">
 
     <!-- Bar Kawalan Atas & Navigasi Tab (Disembunyikan semasa cetakan) -->
-    <div class="no-print max-w-[210mm] mx-auto mb-4 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="no-print max-w-[210mm] mx-auto mb-3 sm:mb-4 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <!-- Bahagian Tajuk & Tab -->
-        <div class="p-3 sm:p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
+        <div class="p-3 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                     </svg>
                 </div>
-                <div>
-                    <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">Sistem Borang Digital Peranti Handheld eZpay (UMKB)</h1>
-                    <p id="connectionStatus" class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight truncate">Sistem Borang Digital Peranti Handheld eZpay (UMKB)</h1>
+                    <p id="connectionStatus" class="text-[11px] sm:text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
                         <span class="w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse"></span>
-                        Menyambung ke pangkalan data...
+                        Menyambung ke DB...
                     </p>
                 </div>
             </div>
 
             <!-- Navigasi Tab Utama -->
-            <div class="flex bg-slate-100 p-1 rounded-lg w-full sm:w-auto">
-                <button type="button" id="tabBtnForm" onclick="switchTab('form')" class="flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer">
-                    Borang Pinjaman / Pemulangan
+            <div class="flex bg-slate-100 p-1 rounded-lg w-full sm:w-auto shrink-0">
+                <button type="button" id="tabBtnForm" onclick="switchTab('form')" class="flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer">
+                    Borang Pinjaman
                 </button>
-                <button type="button" id="tabBtnRecords" onclick="switchTab('records')" class="flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center justify-center gap-1.5">
-                    <span>Senarai Rekod &amp; Carian</span>
+                <button type="button" id="tabBtnRecords" onclick="switchTab('records')" class="flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <span>Senarai Rekod</span>
                     <span id="recordCountBadge" class="px-1.5 py-0.2 bg-blue-100 text-blue-700 text-[11px] font-bold rounded-full">0</span>
                 </button>
             </div>
         </div>
 
         <!-- Bar Tindakan Khusus untuk Tab Borang -->
-        <div id="formActionBar" class="px-3 sm:px-4 py-2.5 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-            <div id="editingModeBanner" class="flex items-center gap-2 text-xs">
+        <div id="formActionBar" class="px-3 sm:px-4 py-2.5 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div id="editingModeBanner" class="flex flex-wrap items-center gap-2 text-xs">
                 <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Mod: Borang Baru</span>
-                <span class="text-slate-500 hidden sm:inline">Pilih Terminal (P5846-P5915) &amp; tandatangan penerimaan.</span>
+                <span class="text-slate-500 hidden md:inline">Pilih Terminal (P5846-P5915) &amp; tandatangan penerimaan.</span>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-                <button type="button" onclick="openResetModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button type="button" onclick="openResetModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                     </svg>
-                    Borang Baru (Reset)
+                    <span>Reset</span>
                 </button>
 
-                <button type="button" id="saveRecordBtn" onclick="saveFormRecord()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <button type="button" onclick="printDocument()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition cursor-pointer sm:order-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    <span>Cetak / PDF</span>
+                </button>
+
+                <button type="button" id="saveRecordBtn" onclick="saveFormRecord()" class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition cursor-pointer sm:order-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                     </svg>
                     <span id="saveRecordBtnText">Simpan Rekod Pinjaman</span>
-                </button>
-
-                <button type="button" onclick="printDocument()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                    </svg>
-                    Cetak / PDF
                 </button>
             </div>
         </div>
     </div>
 
     <!-- PAPARAN TAB 2: SENARAI REKOD & CARIAN (Disembunyikan semasa cetakan) -->
-    <section id="recordsView" class="no-print hidden max-w-[210mm] mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+    <section id="recordsView" class="no-print hidden max-w-[210mm] mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-3.5 sm:p-6">
+        <div class="flex flex-col gap-3 mb-4 sm:mb-5">
             <div>
                 <h2 class="text-base sm:text-lg font-bold text-slate-800">Rekod Pinjaman &amp; Pemulangan Peranti Handheld eZpay</h2>
-                <p class="text-xs text-slate-500">Cari rekod menggunakan Nama Pemohon, No. Gaji, ID Terminal (cth: P5846), No. Siri Aset atau IMEI.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Cari rekod menggunakan Nama Pemohon, No. Gaji, ID Terminal (cth: P5846), No. Siri Aset atau IMEI.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <div class="flex flex-wrap items-center gap-2">
                 <!-- Butang Kawalan Log Masuk / Log Keluar Admin -->
-                <button type="button" id="adminToggleBtn" onclick="handleAdminButtonClick()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition cursor-pointer">
+                <button type="button" id="adminToggleBtn" onclick="handleAdminButtonClick()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition cursor-pointer">
                     <span>🔐 Mod Admin</span>
                 </button>
-                <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition cursor-pointer">
-                    <span>🔄 Segerak Sekarang</span>
+                <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition cursor-pointer">
+                    <span>🔄 Segerak DB</span>
                 </button>
                 <!-- Hanya dipaparkan apabila Admin Log Masuk -->
-                <button type="button" id="btnGoogleSheetSetting" onclick="openGoogleSheetModal()" class="admin-only-control hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <button type="button" id="btnGoogleSheetSetting" onclick="openGoogleSheetModal()" class="admin-only-control hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <span>Tetapan Google Sheet</span>
+                    <span>Tetapan DB</span>
                 </button>
                 <!-- Hanya dipaparkan apabila Admin Log Masuk -->
-                <button type="button" id="btnTemplatSheet" onclick="downloadGoogleSheetTemplate()" class="admin-only-control hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition cursor-pointer">
-                    <span>📄 Templat Sheet</span>
+                <button type="button" id="btnTemplatSheet" onclick="downloadGoogleSheetTemplate()" class="admin-only-control hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition cursor-pointer">
+                    <span>📄 Templat DB</span>
                 </button>
-                <button type="button" onclick="exportAllToCsv()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition cursor-pointer">
+                <button type="button" onclick="exportAllToCsv()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition cursor-pointer">
                     <span>⬇ Eksport CSV</span>
                 </button>
-                <button type="button" onclick="startNewFormFromRecords()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition cursor-pointer">
+                <button type="button" onclick="startNewFormFromRecords()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition cursor-pointer w-full sm:w-auto sm:ml-auto">
                     + Daftar Pinjaman Baru
                 </button>
             </div>
         </div>
 
         <!-- Bar Carian Masa Nyata & Penapis Status -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3 mb-4 sm:mb-5">
             <div class="md:col-span-7 relative">
                 <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -320,7 +354,7 @@
                     Semua
                 </button>
                 <button type="button" onclick="setStatusFilter('Sedang Dipinjam')" id="filterBorrowed" class="flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">
-                    Sedang Dipinjam
+                    Dipinjam
                 </button>
                 <button type="button" onclick="setStatusFilter('Telah Dipulangkan')" id="filterReturned" class="flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">
                     Dipulangkan
@@ -330,21 +364,21 @@
 
         <!-- Senarai Kad / Jadual Rekod -->
         <div id="recordsContainer" class="space-y-3">
-            <div class="text-center py-10 text-sm text-slate-400">Memuatkan rekod dari awan...</div>
+            <div class="text-center py-10 text-sm text-slate-400">Memuatkan rekod dari DB...</div>
         </div>
     </section>
 
     <!-- PAPARAN TAB 1: KERTAS BORANG RASMI A4 -->
-    <main class="a4-paper rounded-none sm:rounded-sm" id="formContainer">
+    <main class="a4-paper rounded-xl sm:rounded-sm" id="formContainer">
         
         <!-- 1. Kepala Borang -->
         <header class="text-center mb-4">
-            <!-- Jata / Emblem Rasmi DBKL (Menggunakan fail logo.png di GitHub sebagai sumber utama) -->
+            <!-- Jata / Emblem Rasmi DBKL -->
             <div class="flex flex-col items-center justify-center mb-2 relative group">
-                <div id="logoWrapper" class="w-24 h-24 flex items-center justify-center">
-                    <img id="customLogoImg" src="logo.png" alt="Jata Rasmi Dewan Bandaraya Kuala Lumpur" class="max-h-24 max-w-24 object-contain" onerror="if(this.src.indexOf('wikimedia')===-1){this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Coat_of_arms_of_Kuala_Lumpur.svg/250px-Coat_of_arms_of_Kuala_Lumpur.svg.png';}else{this.classList.add('hidden');document.getElementById('defaultDbklEmblem').classList.remove('hidden');}">
-                    <!-- SVG Jata Rasmi DBKL (Sandaran hanya jika fail logo.png tiada & luar talian) -->
-                    <svg id="defaultDbklEmblem" viewBox="0 0 260 300" class="hidden w-24 h-24" xmlns="http://www.w3.org/2000/svg">
+                <div id="logoWrapper" class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+                    <img id="customLogoImg" src="logo.png" alt="Jata Rasmi Dewan Bandaraya Kuala Lumpur" class="max-h-20 sm:max-h-24 max-w-20 sm:max-w-24 object-contain" onerror="if(this.src.indexOf('wikimedia')===-1){this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Coat_of_arms_of_Kuala_Lumpur.svg/250px-Coat_of_arms_of_Kuala_Lumpur.svg.png';}else{this.classList.add('hidden');document.getElementById('defaultDbklEmblem').classList.remove('hidden');}">
+                    <!-- SVG Jata Rasmi DBKL -->
+                    <svg id="defaultDbklEmblem" viewBox="0 0 260 300" class="hidden w-20 h-20 sm:w-24 sm:h-24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M95 58 C84 48, 82 28, 96 16 C108 6, 134 5, 148 12 C154 10, 160 12, 158 18 C155 24, 162 34, 158 46 C154 56, 146 62, 138 64 L95 62 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="2.2"/>
                         <path d="M96 34 L82 40 L90 48 L104 45 Z" fill="#dc2626" stroke="#0f172a" stroke-width="1.5"/>
                         <path d="M84 44 Q92 50 100 45" fill="#ef4444" stroke="#0f172a" stroke-width="1.2"/>
@@ -388,36 +422,35 @@
                         <text x="130" y="264" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="Georgia, serif" letter-spacing="0.4">Dewan Bandaraya Kuala Lumpur</text>
                     </svg>
                 </div>
-                <!-- Butang tukar logo rasmi jika pengguna ingin muat naik imej logo sendiri -->
                 <label class="no-print mt-1 text-[11px] text-blue-600 hover:underline cursor-pointer">
                     <span>[Tukar Logo Rasmi]</span>
                     <input type="file" id="logoUploader" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
                 </label>
             </div>
 
-            <h2 class="text-[15px] sm:text-[16px] font-bold text-black leading-snug">
+            <h2 class="text-[14px] sm:text-[16px] font-bold text-black leading-snug">
                 Unit Maklumat Kewangan Berkomputer (UMKB)
             </h2>
-            <p class="text-[14px] sm:text-[15px] font-bold text-black leading-snug">
+            <p class="text-[13px] sm:text-[15px] font-bold text-black leading-snug">
                 Jabatan Kewangan, Dewan Bandaraya Kuala Lumpur
             </p>
-            <hr class="border-t-[1.5px] border-black my-3">
-            <h3 class="text-[15px] sm:text-[16px] font-bold text-black tracking-wide uppercase mt-3 mb-2">
+            <hr class="border-t-[1.5px] border-black my-2.5 sm:my-3">
+            <h3 class="text-[13.5px] sm:text-[16px] font-bold text-black tracking-wide uppercase mt-2 sm:mt-3 mb-1 sm:mb-2">
                 BORANG AKUAN PENERIMAAN PERANTI HANDHELD EZPAY
             </h3>
         </header>
 
         <!-- 2. Maklumat Jabatan -->
-        <section class="mb-4 text-[13.5px]">
-            <div class="grid grid-cols-12 items-center gap-y-1.5">
+        <section class="mb-3.5 sm:mb-4 text-[12.5px] sm:text-[13.5px]">
+            <div class="grid grid-cols-12 items-center gap-y-2">
                 <label for="unitBahagian" class="col-span-4 sm:col-span-3 font-medium text-black">Unit &amp; Bahagian</label>
-                <div class="col-span-8 sm:col-span-9 flex items-center gap-2">
+                <div class="col-span-8 sm:col-span-9 flex items-center gap-1.5 sm:gap-2">
                     <span class="font-bold">:</span>
                     <input type="text" id="unitBahagian" class="form-input-line" placeholder="Masukkan Unit & Bahagian...">
                 </div>
 
                 <label for="jabatan" class="col-span-4 sm:col-span-3 font-medium text-black">Jabatan</label>
-                <div class="col-span-8 sm:col-span-9 flex items-center gap-2">
+                <div class="col-span-8 sm:col-span-9 flex items-center gap-1.5 sm:gap-2">
                     <span class="font-bold">:</span>
                     <select id="jabatan" class="form-input-line bg-transparent cursor-pointer">
                         <option value="">-- Sila Pilih Jabatan --</option>
@@ -452,65 +485,65 @@
             </div>
         </section>
 
-        <!-- Pilihan Terminal eZpay (Sumber terus dari Sheet ASET gid=1766422424) - Disembunyikan semasa cetakan -->
-        <div class="no-print mb-2.5 p-2.5 bg-blue-50/80 border border-blue-200 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
+        <!-- Pilihan Terminal eZpay (Sumber terus dari DB ASET) - Disembunyikan semasa cetakan -->
+        <div class="no-print mb-2.5 p-2.5 bg-blue-50/80 border border-blue-200 rounded-lg flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-1.5 text-blue-900 font-semibold shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
-                <label for="devicePresetSelect">Pilih Terminal eZpay (Sheet ASET):</label>
+                <label for="devicePresetSelect">Pilih Terminal eZpay (DB ASET):</label>
             </div>
-            <div class="flex-1 min-w-[260px] flex items-center gap-1.5">
-                <select id="devicePresetSelect" onchange="applyDevicePreset(this.value, false)" class="w-full bg-white border border-blue-300 text-slate-800 rounded-md px-3 py-1.5 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer uppercase">
+            <div class="flex-1 w-full sm:w-auto sm:min-w-[260px] flex items-center gap-1.5">
+                <select id="devicePresetSelect" onchange="applyDevicePreset(this.value, false)" class="w-full min-w-0 bg-white border border-blue-300 text-slate-800 rounded-md px-2.5 py-2 sm:py-1.5 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer uppercase text-xs">
                     <option value="">-- SILA PILIH TERMINAL HANDHELD (P5846 - P5915) --</option>
                 </select>
-                <button type="button" onclick="syncAllFromSheetNow(true)" title="Muat semula data terkini dari Google Sheet ASET" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-semibold cursor-pointer shrink-0">🔄</button>
+                <button type="button" onclick="syncAllFromSheetNow(true)" title="Muat semula data terkini dari DB ASET" class="px-3 py-2 sm:py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-semibold cursor-pointer shrink-0">🔄</button>
             </div>
             <div id="deviceAvailabilityHint" class="w-full text-[11px] text-slate-600 hidden"></div>
         </div>
 
-        <!-- 3. Jadual Peranti & Maklumat (Dipadankan terus dengan Sheet ASET) -->
-        <section class="mb-4">
-            <table class="official-table text-[13.5px]">
+        <!-- 3. Jadual Peranti & Maklumat (Dipadankan terus dengan DB ASET) -->
+        <section class="mb-3.5 sm:mb-4">
+            <table class="official-table text-[12.5px] sm:text-[13.5px]">
                 <thead>
                     <tr>
-                        <th class="w-[26%] text-center font-bold bg-white">Peranti</th>
-                        <th class="w-[74%] text-center font-bold bg-white">Maklumat</th>
+                        <th class="w-[30%] sm:w-[26%] text-center font-bold bg-white">Peranti</th>
+                        <th class="w-[70%] sm:w-[74%] text-center font-bold bg-white">Maklumat</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td class="font-bold align-middle">
-                            <textarea id="perantiNama" rows="3" class="table-input font-bold resize-none leading-snug uppercase" aria-label="Nama Peranti">HANDHELD
+                            <textarea id="perantiNama" rows="3" class="table-input font-bold resize-none leading-snug uppercase text-center sm:text-left" aria-label="Nama Peranti">HANDHELD
 POS EZPAY
 SUNMI P2</textarea>
                         </td>
                         <td class="p-2">
-                            <div class="space-y-1 text-[13px] leading-tight">
-                                <div class="flex flex-wrap items-center">
-                                    <span class="w-44 font-medium">NO. TERMINAL</span>
-                                    <span class="mr-1.5">:</span>
-                                    <input type="text" id="devTerminal" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                            <div class="space-y-1.5 sm:space-y-1 text-[12px] sm:text-[13px] leading-tight">
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-0">
+                                    <span class="sm:w-44 font-medium shrink-0">NO. TERMINAL</span>
+                                    <span class="hidden sm:inline mr-1.5">:</span>
+                                    <input type="text" id="devTerminal" value="" class="w-full flex-1 font-bold bg-slate-50 sm:bg-transparent outline-none focus:bg-blue-50 px-1.5 py-0.5 sm:px-1 rounded">
                                 </div>
-                                <div class="flex flex-wrap items-center">
-                                    <span class="w-44 font-medium">NO. SIRI PENDAFTARAN</span>
-                                    <span class="mr-1.5">:</span>
-                                    <input type="text" id="devNoPendaftaran" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-0">
+                                    <span class="sm:w-44 font-medium shrink-0">NO. SIRI PENDAFTARAN</span>
+                                    <span class="hidden sm:inline mr-1.5">:</span>
+                                    <input type="text" id="devNoPendaftaran" value="" class="w-full flex-1 font-bold bg-slate-50 sm:bg-transparent outline-none focus:bg-blue-50 px-1.5 py-0.5 sm:px-1 rounded">
                                 </div>
-                                <div class="flex flex-wrap items-center">
-                                    <span class="w-44 font-medium">NO. SIRI ASET / S/N</span>
-                                    <span class="mr-1.5">:</span>
-                                    <input type="text" id="devSn" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-0">
+                                    <span class="sm:w-44 font-medium shrink-0">NO. SIRI ASET / S/N</span>
+                                    <span class="hidden sm:inline mr-1.5">:</span>
+                                    <input type="text" id="devSn" value="" class="w-full flex-1 font-bold bg-slate-50 sm:bg-transparent outline-none focus:bg-blue-50 px-1.5 py-0.5 sm:px-1 rounded">
                                 </div>
-                                <div class="flex flex-wrap items-center">
-                                    <span class="w-44 font-medium">IMEI 1</span>
-                                    <span class="mr-1.5">:</span>
-                                    <input type="text" id="devImei" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-0">
+                                    <span class="sm:w-44 font-medium shrink-0">IMEI 1</span>
+                                    <span class="hidden sm:inline mr-1.5">:</span>
+                                    <input type="text" id="devImei" value="" class="w-full flex-1 font-bold bg-slate-50 sm:bg-transparent outline-none focus:bg-blue-50 px-1.5 py-0.5 sm:px-1 rounded">
                                 </div>
-                                <div class="flex flex-wrap items-center">
-                                    <span class="w-44 font-medium">SIM CARD NO</span>
-                                    <span class="mr-1.5">:</span>
-                                    <input type="text" id="devSim" value="" class="flex-1 font-bold bg-transparent outline-none focus:bg-blue-50 px-1 rounded">
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-0">
+                                    <span class="sm:w-44 font-medium shrink-0">SIM CARD NO</span>
+                                    <span class="hidden sm:inline mr-1.5">:</span>
+                                    <input type="text" id="devSim" value="" class="w-full flex-1 font-bold bg-slate-50 sm:bg-transparent outline-none focus:bg-blue-50 px-1.5 py-0.5 sm:px-1 rounded">
                                 </div>
                             </div>
                         </td>
@@ -521,11 +554,11 @@ SUNMI P2</textarea>
 
         <!-- 4. Jadual Maklumat Pemohon -->
         <section class="mb-3">
-            <table class="official-table text-[13.5px]">
+            <table class="official-table text-[12px] sm:text-[13.5px]">
                 <tbody>
                     <!-- Baris 1: Nama Pemohon -->
                     <tr>
-                        <td class="w-[26%] font-medium">Nama Pemohon</td>
+                        <td class="w-[30%] sm:w-[26%] font-medium">Nama Pemohon</td>
                         <td colspan="3" class="p-0">
                             <input type="text" id="namaPemohon" class="table-input" placeholder="Nama penuh pemohon">
                         </td>
@@ -533,12 +566,12 @@ SUNMI P2</textarea>
                     <!-- Baris 2: Jawatan & Gred / Peranan | No. Gaji / ID Pengguna -->
                     <tr>
                         <td class="font-medium">Jawatan &amp; Gred / Peranan</td>
-                        <td class="w-[34%] p-0">
+                        <td class="w-[30%] sm:w-[34%] p-0">
                             <input type="text" id="jawatanGred" class="table-input" placeholder="Cth: Pegawai Kutipan / N29">
                         </td>
-                        <td class="w-[17%] font-medium">No. Gaji / ID</td>
-                        <td class="w-[23%] p-0">
-                            <input type="text" id="noGaji" class="table-input" placeholder="No. Gaji / ID eZpay">
+                        <td class="w-[18%] sm:w-[17%] font-medium">No. Gaji / ID</td>
+                        <td class="w-[22%] sm:w-[23%] p-0">
+                            <input type="text" id="noGaji" class="table-input" placeholder="No. Gaji / ID">
                         </td>
                     </tr>
                     <!-- Baris 3: Tujuan Kegunaan -->
@@ -568,23 +601,23 @@ SUNMI P2</textarea>
                     </tr>
                 </tbody>
             </table>
-            <p class="text-[12px] italic text-black mt-1">
+            <p class="text-[11.5px] sm:text-[12px] italic text-black mt-1">
                 *Diisi oleh peminjam semasa penerimaan peranti handheld eZpay.
             </p>
         </section>
 
         <!-- 5. Bahagian Perakuan Penerimaan Barang Oleh Peminjam -->
         <section class="mb-4">
-            <h4 class="text-[13.5px] font-bold uppercase text-black mb-1">
+            <h4 class="text-[12.5px] sm:text-[13.5px] font-bold uppercase text-black mb-1">
                 PERAKUAN PENERIMAAN BARANG OLEH PEMINJAM
             </h4>
-            <ol class="list-decimal list-inside text-[13px] text-black space-y-0.5 mb-2 pl-1">
+            <ol class="list-decimal list-inside text-[12px] sm:text-[13px] text-black space-y-0.5 mb-2 pl-1">
                 <li>Saya mengaku telah menerima peranti handheld eZpay beserta aksesori seperti tertera di atas dalam keadaan baik.</li>
                 <li>Dengan ini saya bertanggungjawab di atas sebarang kerosakan atau kehilangan peranti ini sepanjang tempoh penggunaan.</li>
             </ol>
 
             <!-- Dua Kotak Tandatangan Bersebelahan -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 border border-dashed border-gray-400 sig-box">
+            <div class="grid grid-cols-1 sm:grid-cols-2 border border-dashed border-gray-400 sig-box rounded-lg sm:rounded-none overflow-hidden">
                 <!-- Kotak Kiri: Penerima -->
                 <div class="p-3 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between relative">
                     <div class="flex justify-between items-center no-print mb-1">
@@ -597,17 +630,17 @@ SUNMI P2</textarea>
                         <canvas id="sigPenerima" class="sig-canvas"></canvas>
                         <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
                     </div>
-                    <p class="text-center text-[13px] font-medium text-black mt-1 mb-3">
+                    <p class="text-center text-[12.5px] sm:text-[13px] font-medium text-black mt-1 mb-3">
                         Tandatangan &amp; No.Gaji Penerima
                     </p>
-                    <div class="flex items-center gap-2 text-[13px]">
+                    <div class="flex items-center gap-2 text-[12.5px] sm:text-[13px]">
                         <label for="tarikhPenerima" class="font-medium whitespace-nowrap">Tarikh :</label>
                         <input type="date" id="tarikhPenerima" class="form-input-line text-xs">
                     </div>
 
                     <!-- Ruang Gambar Kad Pekerja (Penerima) -->
                     <div class="mt-2.5 pt-2 border-t border-dotted border-gray-300">
-                        <div class="flex items-center justify-between gap-1 mb-1">
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
                             <span class="text-[11px] font-semibold text-black">Gambar Kad Pekerja (Penerima):</span>
                             <div class="no-print flex items-center gap-1">
                                 <label class="text-[10px] px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded font-medium cursor-pointer">
@@ -638,10 +671,10 @@ SUNMI P2</textarea>
                         <canvas id="sigUmkmTerima" class="sig-canvas"></canvas>
                         <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
                     </div>
-                    <p class="text-center text-[13px] font-medium text-black mt-1 mb-3">
+                    <p class="text-center text-[12.5px] sm:text-[13px] font-medium text-black mt-1 mb-3">
                         Tandatangan &amp; No.Gaji wakil UMKB
                     </p>
-                    <div class="flex items-center gap-2 text-[13px]">
+                    <div class="flex items-center gap-2 text-[12.5px] sm:text-[13px]">
                         <label for="tarikhUmkmTerima" class="font-medium whitespace-nowrap">Tarikh :</label>
                         <input type="date" id="tarikhUmkmTerima" class="form-input-line text-xs">
                     </div>
@@ -651,18 +684,18 @@ SUNMI P2</textarea>
 
         <!-- Garisan Pemisah & Nota Pemulangan -->
         <hr class="border-t-[1.5px] border-black mt-4 mb-1">
-        <p class="text-[12px] italic text-black mb-2">
+        <p class="text-[11.5px] sm:text-[12px] italic text-black mb-2">
             *Diisi oleh peminjam semasa pemulangan peranti.
         </p>
 
         <!-- 6. Bahagian Pengesahan Penerimaan Barang Oleh UMKB -->
         <section>
-            <h4 class="text-[13.5px] font-bold uppercase text-black mb-1.5">
+            <h4 class="text-[12.5px] sm:text-[13.5px] font-bold uppercase text-black mb-1.5">
                 PENGESAHAN PENERIMAAN BARANG OLEH UMKB
             </h4>
 
             <!-- Dua Kotak Tandatangan Bersebelahan -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 border border-dashed border-gray-400 sig-box">
+            <div class="grid grid-cols-1 sm:grid-cols-2 border border-dashed border-gray-400 sig-box rounded-lg sm:rounded-none overflow-hidden">
                 <!-- Kotak Kiri: Pemulang -->
                 <div class="p-3 border-b sm:border-b-0 sm:border-r border-dashed border-gray-400 flex flex-col justify-between relative">
                     <div class="flex justify-between items-center no-print mb-1">
@@ -675,10 +708,10 @@ SUNMI P2</textarea>
                         <canvas id="sigPemulang" class="sig-canvas"></canvas>
                         <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
                     </div>
-                    <p class="text-center text-[13px] font-medium text-black mt-1 mb-3">
+                    <p class="text-center text-[12.5px] sm:text-[13px] font-medium text-black mt-1 mb-3">
                         Tandatangan &amp; No.Gaji Pemulang
                     </p>
-                    <div class="space-y-1.5 text-[13px]">
+                    <div class="space-y-1.5 text-[12.5px] sm:text-[13px]">
                         <div class="flex items-center gap-2">
                             <label for="namaPemulang" class="font-medium w-14 whitespace-nowrap">Nama :</label>
                             <input type="text" id="namaPemulang" class="form-input-line text-xs" placeholder="Nama pemulang">
@@ -691,7 +724,7 @@ SUNMI P2</textarea>
 
                     <!-- Ruang Gambar Kad Pekerja (Pemulang) -->
                     <div class="mt-2.5 pt-2 border-t border-dotted border-gray-300">
-                        <div class="flex items-center justify-between gap-1 mb-1">
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
                             <span class="text-[11px] font-semibold text-black">Gambar Kad Pekerja (Pemulang):</span>
                             <div class="no-print flex items-center gap-1">
                                 <label class="text-[10px] px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded font-medium cursor-pointer">
@@ -722,10 +755,10 @@ SUNMI P2</textarea>
                         <canvas id="sigUmkmPulang" class="sig-canvas"></canvas>
                         <div class="border-b border-dotted border-black w-4/5 mx-auto"></div>
                     </div>
-                    <p class="text-center text-[13px] font-medium text-black mt-1 mb-3">
+                    <p class="text-center text-[12.5px] sm:text-[13px] font-medium text-black mt-1 mb-3">
                         Tandatangan &amp; No.Gaji wakil UMKB
                     </p>
-                    <div class="space-y-1.5 text-[13px]">
+                    <div class="space-y-1.5 text-[12.5px] sm:text-[13px]">
                         <div class="flex items-center gap-2">
                             <label for="tarikhUmkmPulang" class="font-medium w-14 whitespace-nowrap">Tarikh :</label>
                             <input type="date" id="tarikhUmkmPulang" class="form-input-line text-xs">
@@ -741,13 +774,13 @@ SUNMI P2</textarea>
     </main>
 
     <!-- Bar Kawalan Bawah (Disembunyikan semasa cetakan) -->
-    <div id="bottomActionBar" class="no-print max-w-[210mm] mx-auto mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 px-1">
-        <p>Tip: Simpan rekod selepas peminjam menandatangani borang supaya terminal dikunci &amp; mudah dicari semasa pemulangan.</p>
-        <div class="flex items-center gap-2">
-            <button type="button" onclick="saveFormRecord()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold shadow-xs transition cursor-pointer">
+    <div id="bottomActionBar" class="no-print max-w-[210mm] mx-auto mt-3 sm:mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-slate-500 px-1">
+        <p class="text-center sm:text-left">Tip: Simpan rekod selepas peminjam menandatangani borang supaya terminal dikunci &amp; mudah dicari semasa pemulangan.</p>
+        <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
+            <button type="button" onclick="saveFormRecord()" class="px-4 py-2 sm:py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold shadow-xs transition cursor-pointer">
                 Simpan Rekod
             </button>
-            <button type="button" onclick="printDocument()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg font-medium shadow-xs transition cursor-pointer">
+            <button type="button" onclick="printDocument()" class="px-4 py-2 sm:py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg font-medium shadow-xs transition cursor-pointer">
                 Cetak / PDF
             </button>
         </div>
@@ -755,7 +788,7 @@ SUNMI P2</textarea>
 
     <!-- Modal Log Masuk Admin -->
     <div id="adminLoginModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-slate-100">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center gap-3 text-amber-600 mb-3">
                 <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -768,7 +801,7 @@ SUNMI P2</textarea>
                 </div>
             </div>
             <p class="text-xs text-slate-600 mb-3 leading-relaxed">
-                Sila masukkan kata laluan pentadbir untuk mengakses fungsi <strong>Tetapan Google Sheet</strong>, <strong>Templat Sheet</strong>, dan <strong>Proses Pemulangan / Kemaskini / Lihat</strong>.
+                Sila masukkan kata laluan pentadbir untuk mengakses fungsi <strong>Tetapan DB</strong>, <strong>Templat DB</strong>, dan <strong>Proses Pemulangan / Kemaskini / Lihat</strong>.
             </p>
             <form onsubmit="submitAdminLogin(event)" class="space-y-4">
                 <div>
@@ -825,7 +858,7 @@ SUNMI P2</textarea>
                 <h3 class="text-base font-bold text-slate-800">Padam Rekod Kekal?</h3>
             </div>
             <p class="text-sm text-slate-600 mb-5 leading-relaxed">
-                Adakah anda pasti ingin memadam rekod pinjaman <strong id="deleteTargetName" class="text-slate-800">ini</strong> daripada pangkalan data? Tindakan ini tidak boleh dikembalikan.
+                Adakah anda pasti ingin memadam rekod pinjaman <strong id="deleteTargetName" class="text-slate-800">ini</strong> daripada DB? Tindakan ini tidak boleh dikembalikan.
             </p>
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
@@ -840,7 +873,7 @@ SUNMI P2</textarea>
 
     <!-- Modal Popup Pengesahan Rekod Telah Disimpan -->
     <div id="saveSuccessModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4 transition-opacity">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-100 transform transition-all max-h-[90vh] overflow-y-auto">
             <div class="flex flex-col items-center text-center mb-4">
                 <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3 ring-4 ring-emerald-50">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -849,7 +882,7 @@ SUNMI P2</textarea>
                 </div>
                 <h3 id="saveModalTitle" class="text-lg font-bold text-slate-900">Rekod Telah Disimpan!</h3>
                 <p id="saveModalSubtitle" class="text-xs sm:text-sm text-slate-500 mt-1">
-                    Maklumat borang dan tandatangan digital telah berjaya direkodkan ke dalam sistem.
+                    Maklumat borang dan tandatangan digital telah berjaya direkodkan ke dalam DB.
                 </p>
             </div>
 
@@ -872,7 +905,7 @@ SUNMI P2</textarea>
                     <span id="savedSummaryStatusBadge" class="px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">Sedang Dipinjam</span>
                 </div>
                 <div class="flex justify-between items-center gap-2 pt-1 border-t border-slate-200/70">
-                    <span class="text-slate-500">Integrasi Google Sheet:</span>
+                    <span class="text-slate-500">Integrasi DB:</span>
                     <span id="savedSummarySheetStatus" class="font-semibold text-slate-600 text-right">Belum disambung</span>
                 </div>
             </div>
@@ -892,7 +925,7 @@ SUNMI P2</textarea>
         </div>
     </div>
 
-    <!-- Modal Tetapan Integrasi Google Sheets (Apps Script Webhook) -->
+    <!-- Modal Tetapan Integrasi DB (Apps Script Webhook) -->
     <div id="googleSheetModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between gap-3 mb-3">
@@ -903,7 +936,7 @@ SUNMI P2</textarea>
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-slate-900">Simpan Automatik ke Google Sheet</h3>
+                        <h3 class="text-base font-bold text-slate-900">Simpan Automatik ke DB</h3>
                         <p class="text-xs text-slate-500">Hantar setiap rekod pinjaman &amp; pemulangan handheld eZpay ke tab REKOD_PINJAMAN.</p>
                     </div>
                 </div>
@@ -912,15 +945,15 @@ SUNMI P2</textarea>
 
             <div class="space-y-3 text-xs text-slate-700">
                 <div>
-                    <label for="googleSheetWebhookUrl" class="block font-semibold text-slate-800 mb-1">URL Web App Google Apps Script:</label>
+                    <label for="googleSheetWebhookUrl" class="block font-semibold text-slate-800 mb-1">URL Web App DB (Apps Script):</label>
                     <input type="url" id="googleSheetWebhookUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 text-xs">
-                    <p class="text-[11px] text-slate-500 mt-1">Setiap kali butang <strong>Simpan Rekod</strong> diklik, rekod akan disimpan ke tab <strong>REKOD_PINJAMAN</strong> dalam Google Sheet <em>Templat_Rekod_eZpay_UMKB_GoogleSheet</em> serta mengemaskini status di tab <strong>ASET</strong>.</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Setiap kali butang <strong>Simpan Rekod</strong> diklik, rekod akan disimpan ke tab <strong>REKOD_PINJAMAN</strong> dalam DB serta mengemaskini status di tab <strong>ASET</strong>.</p>
                 </div>
 
                 <details class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                    <summary class="font-semibold text-blue-700 cursor-pointer select-none">Panduan &amp; Kod Google Apps Script (Klik untuk buka)</summary>
+                    <summary class="font-semibold text-blue-700 cursor-pointer select-none">Panduan &amp; Kod Apps Script DB (Klik untuk buka)</summary>
                     <ol class="list-decimal list-inside space-y-1 mt-2 text-[11px] text-slate-600 leading-relaxed">
-                        <li>Buka <strong>Google Sheets (Templat_Rekod_eZpay_UMKB_GoogleSheet)</strong> &rarr; klik menu <strong>Extensions &gt; Apps Script</strong>.</li>
+                        <li>Buka <strong>DB (Templat_Rekod_eZpay_UMKB)</strong> &rarr; klik menu <strong>Extensions &gt; Apps Script</strong>.</li>
                         <li>Padam kod sedia ada dan tampal kod di bawah, kemudian klik <strong>Save</strong>.</li>
                         <li>Klik <strong>Deploy &gt; New deployment &gt; Web app</strong>.</li>
                         <li>Tetapkan <em>Execute as</em>: <strong>Me</strong> dan <em>Who has access</em>: <strong>Anyone</strong>, kemudian salin <strong>Web app URL</strong> ke ruangan di atas.</li>
@@ -1019,7 +1052,7 @@ function doGet(e) {
         sigPemulang: String(r[25] || "").trim(),
         sigUmkmPulang: String(r[26] || "").trim()
       },
-      source: "GoogleSheet"
+      source: "DB"
     };
   }).filter(function(rec) { return rec.id !== "" || rec.namaPemohon !== ""; });
   return ContentService.createTextOutput(JSON.stringify({ records: records.reverse(), devices: asetDevices })).setMimeType(ContentService.MimeType.JSON);
@@ -1112,24 +1145,24 @@ function doPost(e) {
                 </details>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-5 pt-3 border-t border-slate-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mt-5 pt-3 border-t border-slate-100">
                 <div class="flex flex-wrap items-center gap-1.5">
                     <button type="button" onclick="downloadGoogleSheetTemplate()" class="px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg cursor-pointer">
-                        📄 Templat Kosong
+                        📄 Templat DB
                     </button>
                     <button type="button" onclick="fetchRecordsFromGoogleSheet(true)" class="px-3 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg cursor-pointer">
-                        🔄 Muat Dari Sheet
+                        🔄 Muat Dari DB
                     </button>
                     <button type="button" onclick="exportAllToCsv()" class="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
                         ⬇ Eksport Rekod
                     </button>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center justify-end gap-2">
                     <button type="button" onclick="closeGoogleSheetModal()" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">
                         Batal
                     </button>
                     <button type="button" onclick="saveGoogleSheetWebhook()" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs cursor-pointer">
-                        Simpan &amp; Sambung Sheet
+                        Simpan &amp; Sambung DB
                     </button>
                 </div>
             </div>
@@ -1137,7 +1170,7 @@ function doPost(e) {
     </div>
 
     <!-- Notifikasi Toast -->
-    <div id="toastNotification" class="no-print fixed bottom-5 right-5 bg-slate-800 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <div id="toastNotification" class="no-print fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm bg-slate-800 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg transform translate-y-24 opacity-0 transition-all duration-300 z-50 text-center sm:text-left">
         Tindakan berjaya.
     </div>
 
@@ -1152,7 +1185,7 @@ function doPost(e) {
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
 
         // =========================================================================
-        // KAWALAN AKSES ADMIN (Tetapan Sheet, Templat Sheet, & Proses Pemulangan/Kemaskini)
+        // KAWALAN AKSES ADMIN (Tetapan DB, Templat DB, & Proses Pemulangan/Kemaskini)
         // =========================================================================
         const ADMIN_PASSCODE = 'umkb13813'; // Kata laluan admin
         let isAdminLoggedIn = sessionStorage.getItem('umkb_ezpay_admin_auth') === 'true';
@@ -1165,13 +1198,13 @@ function doPost(e) {
             if (isAdminLoggedIn) {
                 if (adminBtn) {
                     adminBtn.innerHTML = '<span>🔓 Admin Aktif (Log Keluar)</span>';
-                    adminBtn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 rounded-lg transition cursor-pointer';
+                    adminBtn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 rounded-lg transition cursor-pointer';
                 }
                 adminControls.forEach(el => el.classList.remove('hidden'));
             } else {
                 if (adminBtn) {
                     adminBtn.innerHTML = '<span>🔐 Mod Admin</span>';
-                    adminBtn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition cursor-pointer';
+                    adminBtn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition cursor-pointer';
                 }
                 adminControls.forEach(el => el.classList.add('hidden'));
             }
@@ -1246,7 +1279,7 @@ function doPost(e) {
         let lastSyncTimeStr = '';
 
         // =========================================================================
-        // MASTER DATA ASET (SUMBER UTAMA DARI GOOGLE SHEET ASET)
+        // MASTER DATA ASET (SUMBER UTAMA DARI DB ASET)
         // =========================================================================
         const MASTER_DEVICES = [{"terminal":"P5846","noPendaftaran":"DBKL/JKEW/01/H/2024/07(S)","sn":"PB0B22CU20514","sim":"8944502401191693096","imei":"862318060158709"},{"terminal":"P5847","noPendaftaran":"DBKL/JKEW/01/H/2024/08(S)","sn":"PB0B22CU20868","sim":"8944502401191693088","imei":"862318060166223"},{"terminal":"P5848","noPendaftaran":"DBKL/JKEW/01/H/2024/09(S)","sn":"PB0B22CU20939","sim":"8944502401191693005","imei":"862318060161927"},{"terminal":"P5849","noPendaftaran":"DBKL/JKEW/01/H/2024/10(S)","sn":"PB0B22CU20988","sim":"8944502401191692890","imei":"862318060168369"},{"terminal":"P5850","noPendaftaran":"DBKL/JKEW/01/H/2024/11(S)","sn":"PB0B22CU20519","sim":"8944502401191692924","imei":"862318060158386"},{"terminal":"P5851","noPendaftaran":"DBKL/JKEW/01/H/2024/12(S)","sn":"PB0B22CT20040","sim":"8944502401191692932","imei":"862318060136887"},{"terminal":"P5852","noPendaftaran":"DBKL/JKEW/01/H/2024/13(S)","sn":"PB0B22CU20177","sim":"8944502401191693070","imei":"862318060147082"},{"terminal":"P5853","noPendaftaran":"DBKL/JKEW/01/H/2024/14(S)","sn":"PB0B22CU20699","sim":"8944502401191693104","imei":"862318060162701"},{"terminal":"P5854","noPendaftaran":"DBKL/JKEW/01/H/2024/15(S)","sn":"PB0B22CU20726","sim":"8944502401191692957","imei":"862318060157040"},{"terminal":"P5855","noPendaftaran":"DBKL/JKEW/01/H/2024/16(S)","sn":"PB0B22CT20077","sim":"8944502401191692940","imei":"862318060137661"},{"terminal":"P5856","noPendaftaran":"DBKL/JKEW/01/H/2024/17(S)","sn":"PB0B22CU21058","sim":"8944502401191693138","imei":"862318060169961"},{"terminal":"P5857","noPendaftaran":"DBKL/JKEW/01/H/2024/18(S)","sn":"PB0B22CU20697","sim":"8944502401191693120","imei":"862318060157289"},{"terminal":"P5858","noPendaftaran":"DBKL/JKEW/01/H/2024/19(S)","sn":"PB0B22CT20263","sim":"8944502401191693112","imei":"862318060141481"},{"terminal":"P5859","noPendaftaran":"DBKL/JKEW/01/H/2024/20(S)","sn":"PB0B22CU20776","sim":"8944502401191693153","imei":"862318060164509"},{"terminal":"P5860","noPendaftaran":"DBKL/JKEW/01/H/2024/21(S)","sn":"PB0B22CU20136","sim":"8944502401191693146","imei":"862318060148882"},{"terminal":"P5861","noPendaftaran":"DBKL/JKEW/01/H/2024/22(S)","sn":"PB0B231320002","sim":"8944502401191693187","imei":"862318060160325"},{"terminal":"P5862","noPendaftaran":"DBKL/JKEW/01/H/2024/23(S)","sn":"PB0B22CT20048","sim":"8944502401191693203","imei":"862318060136788"},{"terminal":"P5863","noPendaftaran":"DBKL/JKEW/01/H/2024/24(S)","sn":"PB0B22CT20001","sim":"8944502401191693195","imei":"862318060136044"},{"terminal":"P5864","noPendaftaran":"DBKL/JKEW/01/H/2024/25(S)","sn":"PB0B22CT20281","sim":"8944502401191693161","imei":"862318060141820"},{"terminal":"P5865","noPendaftaran":"DBKL/JKEW/01/H/2024/26(S)","sn":"PB0B22CU21122","sim":"8944502401191693179","imei":"862318060170183"},{"terminal":"P5866","noPendaftaran":"DBKL/JKEW/01/H/2024/27(S)","sn":"PB0B22CT20068","sim":"8944502401191693377","imei":"862318060137448"},{"terminal":"P5867","noPendaftaran":"DBKL/JKEW/01/H/2024/28(S)","sn":"PB0B22CU20977","sim":"8944502401191694896","imei":"862318060168120"},{"terminal":"P5868","noPendaftaran":"DBKL/JKEW/01/H/2024/29(S)","sn":"PB0B22CU20714","sim":"8944502401191694888","imei":"862318060163204"},{"terminal":"P5869","noPendaftaran":"DBKL/JKEW/01/H/2024/30(S)","sn":"PB0B22CS20045","sim":"8944502401191693393","imei":"862318060135665"},{"terminal":"P5870","noPendaftaran":"DBKL/JKEW/01/H/2024/31(S)","sn":"PB0B22CT20055","sim":"8944502401191693385","imei":"862318060137182"},{"terminal":"P5871","noPendaftaran":"DBKL/JKEW/01/H/2024/32(S)","sn":"PB0B22CT20457","sim":"8944502401191693427","imei":"862318060145029"},{"terminal":"P5872","noPendaftaran":"DBKL/JKEW/01/H/2024/33(S)","sn":"PB0B22CT20418","sim":"8944502401191693419","imei":"862318060144626"},{"terminal":"P5873","noPendaftaran":"DBKL/JKEW/01/H/2024/34(S)","sn":"PB0B22CT20375","sim":"8944502401191693401","imei":"862318060143362"},{"terminal":"P5874","noPendaftaran":"DBKL/JKEW/01/H/2024/35(S)","sn":"PB0B22CU20205","sim":"8944502401191693443","imei":"862318060150201"},{"terminal":"P5875","noPendaftaran":"DBKL/JKEW/01/H/2024/36(S)","sn":"PB0B22CT20236","sim":"8944502401191693435","imei":"862318060140665"},{"terminal":"P5876","noPendaftaran":"DBKL/JKEW/01/H/2024/37(S)","sn":"PB0B22CU20133","sim":"8944502401191693062","imei":"862318060148767"},{"terminal":"P5877","noPendaftaran":"DBKL/JKEW/01/H/2024/38(S)","sn":"PB0B22CU20778","sim":"8944502401191693054","imei":"862318060164681"},{"terminal":"P5878","noPendaftaran":"DBKL/JKEW/01/H/2024/39(S)","sn":"PB0B22CU20077","sim":"8944502401191693047","imei":"862318060145763"},{"terminal":"P5879","noPendaftaran":"DBKL/JKEW/01/H/2024/40(S)","sn":"PPB0B2CT20183","sim":"8944502401191693039","imei":"862318060139725"},{"terminal":"P5880","noPendaftaran":"DBKL/JKEW/01/H/2024/41(S)","sn":"PB0B22CU20080","sim":"8944502401191693021","imei":"862318060145821"},{"terminal":"P5881","noPendaftaran":"DBKL/JKEW/01/H/2024/42(S)","sn":"PB0B22CS20018","sim":"8944502401191693013","imei":"862318060134486"},{"terminal":"P5882","noPendaftaran":"DBKL/JKEW/01/H/2024/43(S)","sn":"PB0B22CS20043","sim":"8944502401191692922","imei":"862318060135707"},{"terminal":"P5883","noPendaftaran":"DBKL/JKEW/01/H/2024/44(S)","sn":"PB0B22CT20344","sim":"8944502401191692981","imei":"862318060142901"},{"terminal":"P5884","noPendaftaran":"DBKL/JKEW/01/H/2024/45(S)","sn":"PB0B22CU20901","sim":"8944502401191692973","imei":"862318060162685"},{"terminal":"P5885","noPendaftaran":"DBKL/JKEW/01/H/2024/46(S)","sn":"PB0B22CS20102","sim":"8944502401191692965","imei":"862318060134288"},{"terminal":"P5886","noPendaftaran":"DBKL/JKEW/01/H/2024/47(S)","sn":"PB0B22CU21296","sim":"8944502401191693328","imei":"862318060171264"},{"terminal":"P5887","noPendaftaran":"DBKL/JKEW/01/H/2024/48(S)","sn":"PB0B22CV20036","sim":"8944502401191693369","imei":"862318060144063"},{"terminal":"P5888","noPendaftaran":"DBKL/JKEW/01/H/2024/49(S)","sn":"PB0B231320009","sim":"8944502401191694995","imei":"862318060172262"},{"terminal":"P5889","noPendaftaran":"DBKL/JKEW/01/H/2024/50(S)","sn":"PB0B22CU20495","sim":"8944502401191693559","imei":"862318060154807"},{"terminal":"P5890","noPendaftaran":"DBKL/JKEW/01/H/2024/51(S)","sn":"PB0B231320033","sim":"8944502401191693484","imei":"862318060172783"},{"terminal":"P5891","noPendaftaran":"DBKL/JKEW/01/H/2024/52(S)","sn":"PB0B22CU21262","sim":"8944502401191693476","imei":"862318060154161"},{"terminal":"P5892","noPendaftaran":"DBKL/JKEW/01/H/2024/53(S)","sn":"PB0B22CV20025","sim":"8944502401191693351","imei":"862318060168823"},{"terminal":"P5893","noPendaftaran":"DBKL/JKEW/01/H/2024/54(S)","sn":"PB0B231420025","sim":"8944502401191693336","imei":"862318060173286"},{"terminal":"P5894","noPendaftaran":"DBKL/JKEW/01/H/2024/55(S)","sn":"PB0B22CU21308","sim":"8944502401191693344","imei":"862318060171488"},{"terminal":"P5895","noPendaftaran":"DBKL/JKEW/01/H/2024/56(S)","sn":"PB0B22CU20314","sim":"8944502401191693310","imei":"862318060152645"},{"terminal":"P5896","noPendaftaran":"DBKL/JKEW/01/H/2024/57(S)","sn":"PB0B22CU21077","sim":"8944502401191693450","imei":"862318060169144"},{"terminal":"P5897","noPendaftaran":"DBKL/JKEW/01/H/2024/58(S)","sn":"PB0B22CU21201","sim":"8944502401191693468","imei":"862318060166124"},{"terminal":"P5898","noPendaftaran":"DBKL/JKEW/01/H/2024/59(S)","sn":"PB0B22CU21225","sim":"8944502401191693567","imei":"862318060166744"},{"terminal":"P5899","noPendaftaran":"DBKL/JKEW/01/H/2024/60(S)","sn":"PB0B22CU21181","sim":"8944502401191693575","imei":"862318060159947"},{"terminal":"P5900","noPendaftaran":"DBKL/JKEW/01/H/2024/61(S)","sn":"PB0B22CU20014","sim":"8944502401191693591","imei":"862318060145664"},{"terminal":"P5901","noPendaftaran":"DBKL/JKEW/01/H/2024/62(S)","sn":"PB0B22CU20426","sim":"8944502401191693609","imei":"862318060155242"},{"terminal":"P5902","noPendaftaran":"DBKL/JKEW/01/H/2024/63(S)","sn":"PB0B22CT20214","sim":"8944502401191693583","imei":"862318060140541"},{"terminal":"P5903","noPendaftaran":"DBKL/JKEW/01/H/2024/64(S)","sn":"PB0B22CT20280","sim":"8944502401191693625","imei":"862318060141804"},{"terminal":"P5904","noPendaftaran":"DBKL/JKEW/01/H/2024/65(S)","sn":"PB0B22CU20070","sim":"8944502401191693617","imei":"862318060145482"},{"terminal":"P5905","noPendaftaran":"DBKL/JKEW/01/H/2024/66(S)","sn":"PB0B22CV20020","sim":"8944502401191693633","imei":"862318060172221"},{"terminal":"P5906","noPendaftaran":"DBKL/JKEW/01/H/2024/67(S)","sn":"PB0B22CT20071","sim":"8944502401191693286","imei":"862318060137562"},{"terminal":"P5907","noPendaftaran":"DBKL/JKEW/01/H/2024/68(S)","sn":"PB0B22CT20292","sim":"8944502401191693294","imei":"862318060142042"},{"terminal":"P5908","noPendaftaran":"DBKL/JKEW/01/H/2024/69(S)","sn":"PB0B22CU21135","sim":"8944502401191693245","imei":"862318060170126"},{"terminal":"P5909","noPendaftaran":"DBKL/JKEW/01/H/2024/70(S)","sn":"PB0B22CU20477","sim":"8944502401191693237","imei":"862318060152967"},{"terminal":"P5910","noPendaftaran":"DBKL/JKEW/01/H/2024/71(S)","sn":"PB0B22CU21156","sim":"8944502401191693211","imei":"862318060170902"},{"terminal":"P5911","noPendaftaran":"DBKL/JKEW/01/H/2024/72(S)","sn":"PB0B22CU21197","sim":"8944502401191693229","imei":"862318060166264"},{"terminal":"P5912","noPendaftaran":"DBKL/JKEW/01/H/2024/73(S)","sn":"PB0B22CU21126","sim":"8944502401191692379","imei":"862318060170324"},{"terminal":"P5913","noPendaftaran":"DBKL/JKEW/01/H/2024/74(S)","sn":"PB0B22CS20070","sim":"8944502401191693278","imei":"862318060135269"},{"terminal":"P5914","noPendaftaran":"DBKL/JKEW/01/H/2024/75(S)","sn":"PB0B22CU20042","sim":"8944502401191693260","imei":"862318060146647"},{"terminal":"P5915","noPendaftaran":"DBKL/JKEW/01/H/2024/76(S)","sn":"PB0B22CU20947","sim":"8944502401191693252","imei":"862318060164723"}];
 
@@ -1302,7 +1335,7 @@ function doPost(e) {
                 const script = document.createElement('script');
                 const timeoutId = setTimeout(() => {
                     cleanup();
-                    if (notify) showToast('Masa tamat membaca Google Sheet. Menggunakan data sandaran tempatan.');
+                    if (notify) showToast('Masa tamat membaca DB. Menggunakan data sandaran tempatan.');
                     resolve(false);
                 }, 8000);
 
@@ -1356,23 +1389,23 @@ function doPost(e) {
                             rebuildDevicePresetsMap();
                             populatePresetDropdowns();
                             directSheetConnected = true;
-                            lastSyncTimeStr = 'Sheet ASET: ' + new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                            lastSyncTimeStr = 'DB ASET: ' + new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                             updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
                             updateDeviceAvailabilityOptions(false);
-                            if (notify) showToast(`Berjaya membaca ${parsedDevices.length} Terminal dari Google Sheet ASET!`);
+                            if (notify) showToast(`Berjaya membaca ${parsedDevices.length} Terminal dari DB ASET!`);
                             resolve(true);
                         } else {
                             resolve(false);
                         }
                     } catch (err) {
-                        console.error('Ralat memproses data Google Sheet ASET:', err);
+                        console.error('Ralat memproses data DB ASET:', err);
                         resolve(false);
                     }
                 };
 
                 script.onerror = function() {
                     cleanup();
-                    if (notify) showToast('Tidak dapat mencapai Google Sheet. Pastikan tetapan perkongsian helaian adalah "Anyone with the link".');
+                    if (notify) showToast('Tidak dapat mencapai DB. Pastikan tetapan perkongsian adalah "Anyone with the link".');
                     resolve(false);
                 };
 
@@ -1400,7 +1433,7 @@ function doPost(e) {
                 this.lastY = 0;
                 this.hasDrawn = false;
                 this.savedDataUrl = null;
-                this.loadToken = 0; // Token untuk mengelakkan imej lama bertindih
+                this.loadToken = 0;
 
                 this.setupCanvasResolution();
                 this.bindEvents();
@@ -1446,7 +1479,7 @@ function doPost(e) {
 
             startDrawing(e) {
                 if (e.cancelable) e.preventDefault();
-                this.loadToken++; // Batalkan sebarang proses muat turun imej lama
+                this.loadToken++;
                 this.isDrawing = true;
                 this.hasDrawn = true;
                 const coords = this.getCoordinates(e);
@@ -1481,7 +1514,7 @@ function doPost(e) {
             }
 
             clear() {
-                this.loadToken++; // Batalkan sebarang img.onload yang belum selesai
+                this.loadToken++;
                 this.ctx.save();
                 this.ctx.setTransform(1, 0, 0, 1, 0, 0);
                 this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -1774,7 +1807,7 @@ function doPost(e) {
                     await fetchRecordsFromGoogleSheet(false);
                 }
             } catch (e) {
-                console.warn('Gagal memuatkan tetapan Google Sheet:', e);
+                console.warn('Gagal memuatkan tetapan DB:', e);
                 if (googleSheetWebhookUrl) {
                     updateSheetConnectionBadge(true);
                     await fetchRecordsFromGoogleSheet(false);
@@ -1787,18 +1820,18 @@ function doPost(e) {
             if (!statusEl) return;
             const asetCount = Object.keys(devicePresets).length;
             const adminLinkHtml = isAdminLoggedIn
-                ? ` • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Tetapan Google Sheet</button>`
+                ? ` • <button type="button" onclick="openGoogleSheetModal()" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Tetapan DB</button>`
                 : '';
 
             if (connected) {
                 const syncText = isSyncingNow
                     ? 'Menyegerak...'
                     : (lastSyncTimeStr ? `${lastSyncTimeStr} • Seterusnya: ${syncCountdownSeconds}s` : `Auto-Sync: ${syncCountdownSeconds}s`);
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full ${isSyncingNow ? 'bg-blue-500 animate-ping' : 'bg-emerald-500 animate-pulse'} inline-block"></span> Sheet ASET (${asetCount} Terminal) • <strong class="text-emerald-700">Google Sheet Aktif</strong> <span class="text-slate-400 text-[11px]">(${syncText})</span>`;
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full ${isSyncingNow ? 'bg-blue-500 animate-ping' : 'bg-emerald-500 animate-pulse'} inline-block"></span> DB ASET (${asetCount} Terminal) • <strong class="text-emerald-700">DB Aktif</strong> <span class="text-slate-400 text-[11px]">(${syncText})</span>`;
             } else if (directSheetConnected) {
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block"></span> <strong class="text-emerald-700">Sheet ASET Terhubung (${asetCount} Terminal)</strong>${adminLinkHtml}`;
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block"></span> <strong class="text-emerald-700">DB ASET Terhubung (${asetCount} Terminal)</strong>${adminLinkHtml}`;
             } else {
-                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Memuatkan Sheet ASET (${asetCount} Terminal)...${adminLinkHtml}`;
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Memuatkan DB ASET (${asetCount} Terminal)...${adminLinkHtml}`;
             }
         }
 
@@ -1831,14 +1864,14 @@ function doPost(e) {
 
         window.fetchRecordsFromGoogleSheet = async function(notify = false) {
             if (!googleSheetWebhookUrl) {
-                if (notify) showToast('Sambungan Google Sheet belum ditetapkan oleh Admin.');
+                if (notify) showToast('Sambungan DB belum ditetapkan oleh Admin.');
                 return;
             }
             if (isSyncingNow) return;
             isSyncingNow = true;
             updateSheetConnectionBadge(true);
             try {
-                if (notify) showToast('Menyegerakkan rekod dari Google Sheet...');
+                if (notify) showToast('Menyegerakkan rekod dari DB...');
                 const cacheBustUrl = googleSheetWebhookUrl + (googleSheetWebhookUrl.includes('?') ? '&' : '?') + '_t=' + Date.now();
                 const response = await fetch(cacheBustUrl, { method: 'GET', cache: 'no-store' });
                 const result = await response.json();
@@ -1876,11 +1909,11 @@ function doPost(e) {
                     document.getElementById('recordCountBadge').textContent = allRecords.length;
                     updateDeviceAvailabilityOptions();
                     renderRecordsList();
-                    if (notify) showToast(`Berjaya memuatkan ${result.records.length} rekod dari Google Sheet!`);
+                    if (notify) showToast(`Berjaya memuatkan ${result.records.length} rekod dari DB!`);
                 }
             } catch (err) {
-                console.warn('Tidak dapat membaca GET daripada Google Sheet (pastikan doGet telah di-deploy):', err);
-                if (notify) showToast('Gagal membaca dari Google Sheet. Pastikan kod doGet telah di-deploy.');
+                console.warn('Tidak dapat membaca GET daripada DB (pastikan doGet telah di-deploy):', err);
+                if (notify) showToast('Gagal membaca dari DB. Pastikan kod doGet telah di-deploy.');
             } finally {
                 isSyncingNow = false;
                 updateSheetConnectionBadge(Boolean(googleSheetWebhookUrl));
@@ -1911,7 +1944,7 @@ function doPost(e) {
             }
             const urlVal = document.getElementById('googleSheetWebhookUrl').value.trim();
             if (urlVal && !urlVal.startsWith('https://script.google.com/')) {
-                showToast('Sila masukkan URL Web App Google Apps Script yang sah (https://script.google.com/...).');
+                showToast('Sila masukkan URL Web App DB yang sah (https://script.google.com/...).');
                 return;
             }
             googleSheetWebhookUrl = urlVal;
@@ -1921,16 +1954,16 @@ function doPost(e) {
                     const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'ezpay_google_sheet');
                     await setDoc(configRef, { webhookUrl: urlVal, updatedAt: Date.now() }, { merge: true });
                 } catch (e) {
-                    console.error('Ralat menyimpan URL Google Sheet:', e);
+                    console.error('Ralat menyimpan URL DB:', e);
                 }
             }
             updateSheetConnectionBadge(Boolean(urlVal));
             closeGoogleSheetModal();
             if (urlVal) {
-                showToast('Pangkalan data Google Sheet disambungkan!');
+                showToast('Pangkalan data (DB) disambungkan!');
                 await fetchRecordsFromGoogleSheet(true);
             } else {
-                showToast('Sambungan Google Sheet dinyahaktifkan.');
+                showToast('Sambungan DB dinyahaktifkan.');
             }
         };
 
@@ -2029,13 +2062,13 @@ function doPost(e) {
                     : 'bg-amber-100 text-amber-800';
                 banner.innerHTML = `
                     <span class="px-2 py-0.5 rounded-full ${badgeClass} font-semibold">Mod Kemaskini (${escapeHtml(status)})</span>
-                    <span class="text-slate-600 hidden sm:inline">Anda boleh mengubah maklumat permohonan &amp; klik Simpan.</span>
+                    <span class="text-slate-600 hidden md:inline">Anda boleh mengubah maklumat permohonan &amp; klik Simpan.</span>
                 `;
-                btnText.textContent = "Simpan &amp; Kemaskini Rekod";
+                btnText.textContent = "Simpan & Kemaskini Rekod";
             } else {
                 banner.innerHTML = `
                     <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Mod: Borang Baru</span>
-                    <span class="text-slate-500 hidden sm:inline">Pilih Terminal (P5846-P5915) &amp; tandatangan penerimaan.</span>
+                    <span class="text-slate-500 hidden md:inline">Pilih Terminal (P5846-P5915) &amp; tandatangan penerimaan.</span>
                 `;
                 btnText.textContent = "Simpan Rekod Pinjaman";
             }
@@ -2055,8 +2088,8 @@ function doPost(e) {
                 bottomActionBar.classList.remove('hidden');
                 recordsView.classList.add('hidden');
 
-                tabBtnForm.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer";
-                tabBtnRecords.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center justify-center gap-1.5";
+                tabBtnForm.className = "flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer";
+                tabBtnRecords.className = "flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center justify-center gap-1.5";
 
                 setTimeout(() => {
                     canvasIds.forEach(id => signaturePads[id]?.setupCanvasResolution());
@@ -2067,8 +2100,8 @@ function doPost(e) {
                 bottomActionBar.classList.add('hidden');
                 recordsView.classList.remove('hidden');
 
-                tabBtnRecords.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5";
-                tabBtnForm.className = "flex-1 sm:flex-initial px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer";
+                tabBtnRecords.className = "flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-blue-700 shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5";
+                tabBtnForm.className = "flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer";
                 renderRecordsList();
             }
         };
@@ -2131,10 +2164,10 @@ function doPost(e) {
             container.innerHTML = filtered.map(rec => {
                 const isReturned = isRecordReturned(rec);
                 const badgeHtml = isReturned
-                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Telah Dipulangkan
                        </span>`
-                    : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
                          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Sedang Dipinjam
                        </span>`;
 
@@ -2148,17 +2181,17 @@ function doPost(e) {
                             Padam
                         </button>
                         <button type="button" onclick="loadRecordIntoForm('${rec.id}')" class="px-3.5 py-1.5 text-xs font-semibold text-white ${isReturned ? 'bg-slate-700 hover:bg-slate-800' : 'bg-blue-600 hover:bg-blue-700'} rounded-lg shadow-2xs transition cursor-pointer">
-                            Proses / Kemaskini / Lihat
+                            Proses / Kemaskini
                         </button>
                       `
                     : `<span class="px-2.5 py-1 text-[11px] font-medium text-slate-400 bg-slate-100 border border-slate-200 rounded-lg select-none">🔒 Akses Admin Sahaja</span>`;
 
                 return `
-                    <div class="border border-slate-200 hover:border-blue-300 rounded-xl p-4 bg-white shadow-2xs transition">
+                    <div class="border border-slate-200 hover:border-blue-300 rounded-xl p-3.5 sm:p-4 bg-white shadow-2xs transition">
                         <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
-                            <div>
-                                <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(rec.namaPemohon || 'Tanpa Nama')}</h3>
-                                <p class="text-xs text-slate-500">
+                            <div class="min-w-0">
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900 break-words">${escapeHtml(rec.namaPemohon || 'Tanpa Nama')}</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">
                                     No. Gaji/ID: <strong class="text-slate-700">${escapeHtml(rec.noGaji || '-')}</strong> • ${escapeHtml(unitJabatan)}
                                 </p>
                             </div>
@@ -2171,7 +2204,7 @@ function doPost(e) {
                                 <span class="font-bold text-blue-700">${escapeHtml(rec.devTerminal || '-')}</span>
                             </div>
                             <div>
-                                <span class="text-slate-400 block text-[11px]">No. Siri Aset / Daftar</span>
+                                <span class="text-slate-400 block text-[11px]">No. Siri Aset</span>
                                 <span class="font-medium text-slate-700 truncate block" title="${escapeHtml(rec.devNoPendaftaran || '')}">${escapeHtml(rec.devSn || '-')}</span>
                             </div>
                             <div>
@@ -2185,12 +2218,12 @@ function doPost(e) {
                         </div>
 
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
                                 <span>Tel: ${escapeHtml(rec.noTelefon || '-')}</span>
                                 ${hasCardPenerima ? '<span class="px-1.5 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded font-medium">🪪 Kad Penerima</span>' : ''}
                                 ${hasCardPemulang ? '<span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded font-medium">🪪 Kad Pemulang</span>' : ''}
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 ml-auto">
                                 ${adminActionButtonsHtml}
                             </div>
                         </div>
@@ -2589,7 +2622,7 @@ function doPost(e) {
             titleEl.textContent = isUpdate ? 'Rekod Telah Dikemaskini & Disimpan!' : 'Rekod Telah Disimpan!';
             subtitleEl.textContent = data.status === 'Telah Dipulangkan'
                 ? 'Pengesahan pemulangan peranti handheld eZpay dan tandatangan digital telah berjaya direkodkan.'
-                : 'Maklumat pinjaman peranti handheld eZpay dan tandatangan digital telah berjaya disimpan ke dalam sistem.';
+                : 'Maklumat pinjaman peranti handheld eZpay dan tandatangan digital telah berjaya disimpan ke dalam DB.';
 
             nameEl.textContent = data.namaPemohon || '-';
             const deptInfo = [data.noGaji ? `${data.noGaji}` : '', data.jabatan || data.unitBahagian].filter(Boolean).join(' • ');
@@ -2604,13 +2637,13 @@ function doPost(e) {
             }
 
             if (sheetSynced) {
-                sheetStatusEl.textContent = '✓ Dihantar ke Google Sheet';
+                sheetStatusEl.textContent = '✓ Dihantar ke DB';
                 sheetStatusEl.className = 'font-semibold text-emerald-700 text-right';
             } else if (googleSheetWebhookUrl) {
                 sheetStatusEl.textContent = '⚠ Cuba semula nanti';
                 sheetStatusEl.className = 'font-semibold text-amber-600 text-right';
             } else if (isAdminLoggedIn) {
-                sheetStatusEl.innerHTML = `<button type="button" onclick="closeSaveSuccessModal(); openGoogleSheetModal();" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Sambung URL Sheet</button>`;
+                sheetStatusEl.innerHTML = `<button type="button" onclick="closeSaveSuccessModal(); openGoogleSheetModal();" class="text-blue-600 underline hover:text-blue-800 cursor-pointer">Sambung URL DB</button>`;
             } else {
                 sheetStatusEl.textContent = 'Disimpan di Sistem';
                 sheetStatusEl.className = 'font-semibold text-slate-600 text-right';
@@ -2716,7 +2749,7 @@ function doPost(e) {
             const preset = normTerm && devicePresets[normTerm] ? devicePresets[normTerm] : null;
             if (preset && String(preset.sheetStatus || '').toUpperCase().includes('PINJAM') && !currentEditingId) {
                 return {
-                    namaPemohon: preset.sheetBorrower || 'PEMINJAM (SHEET ASET)',
+                    namaPemohon: preset.sheetBorrower || 'PEMINJAM (DB ASET)',
                     devSn: preset.devSn,
                     devTerminal: preset.devTerminal
                 };
@@ -2832,10 +2865,10 @@ function doPost(e) {
         window.showToast = function(message) {
             const toast = document.getElementById('toastNotification');
             toast.textContent = message;
-            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.remove('translate-y-24', 'opacity-0');
             
             setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.add('translate-y-24', 'opacity-0');
             }, 3200);
         };
 
@@ -2853,7 +2886,7 @@ function doPost(e) {
                 });
                 return true;
             } catch (err) {
-                console.error('Gagal menghantar data ke Google Sheet:', err);
+                console.error('Gagal menghantar data ke DB:', err);
                 return false;
             }
         }
@@ -2866,7 +2899,7 @@ function doPost(e) {
             textarea.select();
             document.execCommand('copy');
             document.body.removeChild(textarea);
-            showToast('Kod Google Apps Script berjaya disalin!');
+            showToast('Kod Apps Script DB berjaya disalin!');
         };
 
         window.exportAllToCsv = function() {
@@ -2901,7 +2934,7 @@ function doPost(e) {
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            showToast('Fail CSV sedia untuk dibuka dalam Google Sheets!');
+            showToast('Fail CSV sedia untuk dibuka dalam DB!');
         };
 
         window.downloadGoogleSheetTemplate = function() {
@@ -2929,12 +2962,12 @@ function doPost(e) {
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'Templat_Rekod_Handheld_eZpay_GoogleSheet.csv';
+            link.download = 'Templat_Rekod_Handheld_eZpay_DB.csv';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            showToast('Templat Google Sheet berjaya dimuat turun!');
+            showToast('Templat DB berjaya dimuat turun!');
         };
 
         window.syncTarikhPenerimaanFromPinjam = function(tarikhVal) {
